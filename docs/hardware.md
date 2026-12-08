@@ -167,7 +167,7 @@ Each takes a 4-wire ribbon from one group of the module's PWM pins (the yellow r
 | J19 | 8-11 | U1 IN5-IN7 (RGB 1), U2 IN5 (RGB 2 red) |
 | J20 | 12-15 | U2 IN6-IN7 (RGB 2 green, blue); 14-15 spare |
 
-### J21: spare GPIO (1×16 header, right edge)
+### J21: spare GPIO (1×14 header, right edge)
 
 | Pin | Signal | Notes |
 |---|---|---|
@@ -175,14 +175,14 @@ Each takes a 4-wire ribbon from one group of the module's PWM pins (the yellow r
 | 2 | GND | |
 | 3 | SDA (GPIO1) | I²C bus, for extra sensors |
 | 4 | SCL (GPIO2) | |
-| 5-9 | GPIO4, 5, 6, 7, 9 | Analog inputs (ADC1, which works with Wi-Fi on), or general purpose |
-| 10-12 | GPIO21, 39, 47 | General purpose |
-| 13 | TX (GPIO43) | Shared with the USB serial port used for flashing |
-| 14 | RX (GPIO44) | |
-| 15 | GND | |
-| 16 | 5V | ESP32's 5 V (after D2), power only |
+| 5-7 | GPIO6, 7, 9 | Analog inputs (ADC1, which works with Wi-Fi on), or general purpose |
+| 8-10 | GPIO21, 39, 47 | General purpose |
+| 11 | TX (GPIO43) | Shared with the USB serial port used for flashing |
+| 12 | RX (GPIO44) | |
+| 13 | GND | |
+| 14 | 5V | ESP32's 5 V (after D2), power only |
 
-All signals are 3.3 V logic. These five are the ESP32's only free analog pins: GPIO1 and 2 carry I²C, GPIO8 reads the pixel supply and GPIO10 the thermistor. The wall switches use digital-only pins (11-18) to keep them free. GPIO8 reads the pixel supply (R4, R5). Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
+All signals are 3.3 V logic. GPIO6, 7 and 9 are the ESP32's only free analog pins: GPIO1 and 2 carry I²C, GPIO4 and 5 read the light-bank supplies, GPIO8 the pixel supply and GPIO10 the thermistor. The wall switches use digital-only pins (11-18) to keep the analog pins free. Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
 
 ### J22: USB-C power out (1×4 header, right edge)
 
@@ -216,6 +216,8 @@ Fit a shunt on two adjacent pins. **Set them before connecting lights.** 5 V lig
 | JP2 | Rooms 5-8 and RGB 2 (LIGHT2+) | as JP1 | as JP1 |
 | JP3 | Pixel strip (PIX+) | WS2815, WS2814 | WS2812B, SK6812 |
 
+The firmware measures all three supplies (after F4 and F5 for the banks) and shows the setting in Home Assistant, so a missing jumper or a tripped bank fuse is easy to spot.
+
 ## Protection
 
 | Ref | Part | Protects against |
@@ -230,6 +232,7 @@ Fit a shunt on two adjacent pins. **Set them before connecting lights.** 5 V lig
 | R10-R17 | 4.7 kΩ | 12 V reaching a switch wire (limits it to about 2 mA) and static |
 | R1 | 10 kΩ | Lights flashing on at power-up before the firmware runs |
 | R4 + R5 | 47 kΩ / 10 kΩ divider to GPIO8 | A pixel strip overloading the 5 V supply: the firmware measures JP3's setting and caps 5 V strips |
+| R6 + R7, R8 + R9 | 47 kΩ / 10 kΩ dividers to GPIO4, GPIO5 | Silent faults: each bank's supply is measured after its fuse, so a missing JP1/JP2 or a tripped F4/F5 shows in Home Assistant |
 | ULN COM | Internal diodes | Switch-off spikes from the lights |
 
 ## Current budget
@@ -258,7 +261,7 @@ The firmware measures the pixel supply and caps each pixel channel so the whole 
 | J12 | JST-XH 2-pin vertical (B2B-XH-A) | through-hole | 1 |
 | J14 | Pin header 1×5, 2.54 mm | through-hole | 1 |
 | J15, J16, J19, J20, J22, J23 | Pin header 1×4, 2.54 mm | through-hole | 6 |
-| J21 | Pin header 1×16, 2.54 mm | through-hole | 1 |
+| J21 | Pin header 1×14, 2.54 mm | through-hole | 1 |
 | JP1-JP3 | Pin header 1×3 + shunt | through-hole | 3 |
 | F1 | Polyfuse 3 A hold (Bourns MF-RHT300 or similar, 5 mm leads, 16 V or more) | radial | 1 |
 | F2 | Polyfuse 2 A (MF-RHT200) | radial | 1 |
@@ -275,6 +278,8 @@ The firmware measures the pixel supply and caps each pixel channel so the whole 
 | R3 | 330 Ω | axial | 1 |
 | R4 | 47 kΩ | axial, mounted upright | 1 |
 | R5 | 10 kΩ | axial, mounted upright | 1 |
+| R6, R8 | 47 kΩ | axial, mounted upright | 2 |
+| R7, R9 | 10 kΩ | axial, mounted upright | 2 |
 | R10-R17 | 4.7 kΩ | axial, mounted upright | 8 |
 | | 4-wire ribbon (×4) and 5-wire ribbon (×1), female-female | | 5 |
 | | XN005 USB-C socket breakout (for J22) | | 1 |

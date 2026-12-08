@@ -13,12 +13,12 @@ OUT = Path(__file__).resolve().parent
 COL = {
     "12V": "#eab308", "5V": "#dc2626", "3V3": "#f97316", "GND": "#1f2328",
     "SDA": "#7c3aed", "SCL": "#6b7280", "OE": "#ffffff", "PWM": "#2563eb",
-    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2",
+    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#7c3aed",
 }
 NAME = {
     "12V": "12 V", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
     "OE": "PCA9685 OE", "PWM": "PWM channel", "RET": "Light return (switched to ground)", "SW": "Wall switch",
-    "DATA": "Pixel data", "UART": "Serial (UART)",
+    "DATA": "Pixel data", "UART": "Serial (UART)", "SENSE": "Supply sense (analog)",
 }
 FONT = "font-family='Helvetica, Arial, sans-serif'"
 
@@ -191,7 +191,7 @@ d.note(20, 268, ["D2 stops the board's 5 V flowing back into a computer plugged 
 d.save("circuit_esp32_power.svg")
 
 # ---- 4. One zone (room) -----------------------------------------------------------------------------
-d = D(900, 410, "One zone: light and wall switch (room 1 shown; all eight are the same)",
+d = D(900, 515, "One zone: light and wall switch (room 1 shown; all eight are the same)",
       "Room connector J3: 1 LIGHT+, 2 LIGHT−, 3 GND, 4 SW. The other rooms are listed in docs/circuits.md.")
 d.box(20, 80, 150, 100, "U5 PCA9685", "16-channel PWM")
 d.pin(170, 150, "CH 0", "r")
@@ -220,6 +220,14 @@ d.note(20, 215, ["The firmware sets PCA channel 0's duty", "cycle (0-100 %, 1 kH
                  "so the light dims smoothly.", "COM (pin 9) protects the ULN from", "the light's switch-off spikes."], 10.5)
 d.note(20, 398, ["Wall switch: the tactile button joins SW and GND. The ESP32's internal pull-up holds the pin high and a press",
                  "pulls it low. R10 limits the current if 12 V ever reaches the switch wire."], 10.5)
+# bank supply sense, once per bank
+d.wire([(230, 450), (405, 450)], "12V", "LIGHT1+ (after F4)", 0)
+r6 = d.part(430, 450, "R", "R6", "47 kΩ")
+d.wire([r6[1], (560, 450)], "SENSE"); d.dot(500, 450, "SENSE")
+r7 = d.part(585, 450, "R", "R7", "10 kΩ")
+d.wire([r7[1], (640, 450), (640, 470)], "GND"); d.gnd(640, 470)
+d.wire([(500, 450), (500, 492), (330, 492)], "SENSE", "to ESP32 GPIO4 (bank 1 sense)", 1, 0, 14)
+d.note(680, 440, ["Bank sense, one per bank (bank 2:", "R8, R9 on GPIO5): reads 12 V, 5 V,", "or 0 V for a missing JP1 / tripped F4."], 10.5)
 d.save("circuit_zone.svg")
 
 # ---- 5. RGB strip --------------------------------------------------------------------------------
@@ -287,10 +295,10 @@ d.wire([(330, 210), (380, 210)], "12V", "+12V", 0); d.wire([(330, 240), (380, 24
 d.wire([(470, 215), (700, 215)], "12V", "PIX+", 0, 60)
 d.dot(600, 215, "12V"); d.dot(520, 215, "12V")
 r4 = d.part(520, 290, "R", "R4", "47 kΩ", vertical=True)
-d.wire([(520, 215), r4[0]], "12V"); d.wire([r4[1], (520, 345)], "DATA"); d.dot(520, 345, "DATA")
+d.wire([(520, 215), r4[0]], "12V"); d.wire([r4[1], (520, 345)], "SENSE"); d.dot(520, 345, "SENSE")
 r5 = d.part(520, 395, "R", "R5", "10 kΩ", vertical=True)
-d.wire([(520, 345), r5[0]], "DATA"); d.wire([r5[1], (520, 440)], "GND"); d.gnd(520, 440)
-d.wire([(520, 345), (290, 345)], "DATA", "to ESP32 GPIO8 (pixel sense)", 0)
+d.wire([(520, 345), r5[0]], "SENSE"); d.wire([r5[1], (520, 440)], "GND"); d.gnd(520, 440)
+d.wire([(520, 345), (290, 345)], "SENSE", "to ESP32 GPIO8 (pixel sense)", 0)
 c4 = d.part(600, 260, "CP", "C4", "1000 µF 25 V", vertical=True)
 d.wire([(600, 215), c4[0]], "12V"); d.wire([c4[1], (600, 295)], "GND"); d.gnd(600, 295)
 d.wire([(700, 270), (685, 270), (685, 300)], "GND"); d.gnd(685, 300)
@@ -333,7 +341,7 @@ d.box(720, 80, 120, 170, "J23  RS-485", "to the module")
 for c, a, b, y in [("3V3", "3V3", "1 3V3", 125), ("UART", "GPIO40 TX", "2 TX", 160), ("UART", "GPIO41 RX", "3 RX", 195)]:
     d.pin(650, y, a, "r"); d.pin(720, y, b, "l"); d.wire([(650, y), (720, y)], c)
 d.pin(720, 230, "4 GND", "l"); d.wire([(720, 230), (700, 230), (700, 255)], "GND"); d.gnd(700, 255)
-d.note(20, 285, ["J21 (16 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 4, 5, 6, 7, 9 (analog), 21, 39, 47,",
+d.note(20, 285, ["J21 (14 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 6, 7, 9 (analog), 21, 39, 47,",
                  "TX 43, RX 44, GND, 5V. TX 43 / RX 44 share the USB serial port used for flashing. Boot pins (0, 3, 45, 46),",
                  "USB (19, 20), PSRAM (35-37) and the on-board LED (48) are left off."], 11)
 d.save("circuit_expansion.svg")

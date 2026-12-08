@@ -12,6 +12,8 @@ substitutions:
   pixel_pin: GPIO38
   num_pixels: "30"
   pixel_sense_pin: GPIO8        # R4/R5 divider from PIX+ (dollhouse_pixel_power.yaml)
+  bank1_sense_pin: GPIO4        # R6/R7 divider from LIGHT1+ (dollhouse_light_power.yaml)
+  bank2_sense_pin: GPIO5        # R8/R9 divider from LIGHT2+
   pixel_supply: "5V"            # the fitted strip: "5V" (SK6812, WS2812B) or "12V" (WS2815, WS2814)
   pixel_max_ma: "80"            # one pixel at full white, all channels: SK6812 RGBW 80, WS2812B 60, WS2815 15
   pixel_budget_5v_ma: "1200"    # what the LM2596 has left after the ESP32 and the touch remote
@@ -57,3 +59,4 @@ packages:
   thermostat: !include dollhouse_thermostat.yaml
   remote_link: !include dollhouse_remote_link.yaml
   pixel_power: !include dollhouse_pixel_power.yaml
+  light_power: !include dollhouse_light_power.yaml

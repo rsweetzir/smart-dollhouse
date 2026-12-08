@@ -58,6 +58,7 @@ All eight rooms are identical; room 1 is drawn.
 | U1 GND (pin 8) → GND | |
 | J3 pin 4 (SW) → R10 (4.7 kΩ) → GPIO11 | The wall switch input. The ESP32's internal pull-up holds the pin at 3.3 V; pressing the switch pulls it to about 0.3 V. R10 limits the current to about 2 mA if 12 V ever touches the switch wire |
 | J3 pin 3 → GND | The other side of the wall switch |
+| LIGHT1+ → R6 (47 kΩ) → GPIO4 → R7 (10 kΩ) → GND | Bank supply sense, one per bank (bank 2: R8, R9 on GPIO5). The firmware reads 12 V, 5 V, or 0 V for a missing jumper or a tripped fuse |
 
 At the room end, the light connects to pins 1 and 2, and the tactile button in the [wall switch](printed-parts.md) connects to pins 3 and 4. A 4-core cable, or two twisted pairs, runs to each room.
 
@@ -139,6 +140,6 @@ The display is for show: it says HEAT below 21 °C and COOL above, and lights a 
 |---|---|
 | +5V → F3 (1 A) → J22 V | 5 V for the touch remote through a USB-C socket. Data pins are not connected |
 | 3V3, GPIO40, GPIO41, GND → J23 | Power and serial (UART1) for an RS-485 module; reserved for a future wired link |
-| J21 | Unused ESP32 pins and power, for future additions |
+| J21 | Unused ESP32 pins and power, for future additions: analog GPIO6, 7, 9 and digital 21, 39, 47 |
 
 GPIO43 and 44 (TX/RX on J21) are also the ESP32's USB serial port. Anything connected there can interfere with flashing, which is why RS-485 uses GPIO40 and 41 instead.

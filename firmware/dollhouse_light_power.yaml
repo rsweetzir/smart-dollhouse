@@ -1,0 +1,61 @@
+# Light-bank supply check.
+# Each ULN2003A bank's supply (LIGHT1+ for rooms 1-4 and RGB 1, LIGHT2+ for rooms 5-8 and RGB 2) is set by
+# JP1 / JP2 and passes through the bank's polyfuse (F4 / F5). The carrier board measures it after the fuse
+# through a 47k / 10k divider: R6/R7 on ${bank1_sense_pin}, R8/R9 on ${bank2_sense_pin}.
+# The state shows the jumper setting (12V or 5V), or "No supply" when the jumper is missing, the 12 V input
+# is off, or the fuse has tripped on a short.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+sensor:
+  - platform: adc
+    id: bank1_v
+    name: "Light bank 1 supply"
+    pin: ${bank1_sense_pin}
+    attenuation: 12db
+    update_interval: 2s
+    accuracy_decimals: 1
+    unit_of_measurement: V
+    device_class: voltage
+    entity_category: diagnostic
+    filters:
+      - multiply: 5.7                # (47k + 10k) / 10k
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+    on_value:
+      - lambda: |-
+          std::string s = x < 2.5f ? "No supply (JP1, 12 V input or F4)" : x < 8.0f ? "5V" : "12V";
+          if (s != id(bank1_state).state) {
+            if (x < 2.5f) ESP_LOGW("lights", "Bank 1 (rooms 1-4, RGB 1) has no supply: check JP1, the 12 V input, or F4 tripped by a short");
+            else ESP_LOGI("lights", "Bank 1 supply %.1f V (%s)", x, s.c_str());
+            id(bank1_state).publish_state(s);
+          }
+  - platform: adc
+    id: bank2_v
+    name: "Light bank 2 supply"
+    pin: ${bank2_sense_pin}
+    attenuation: 12db
+    update_interval: 2s
+    accuracy_decimals: 1
+    unit_of_measurement: V
+    device_class: voltage
+    entity_category: diagnostic
+    filters:
+      - multiply: 5.7
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+    on_value:
+      - lambda: |-
+          std::string s = x < 2.5f ? "No supply (JP2, 12 V input or F5)" : x < 8.0f ? "5V" : "12V";
+          if (s != id(bank2_state).state) {
+            if (x < 2.5f) ESP_LOGW("lights", "Bank 2 (rooms 5-8, RGB 2) has no supply: check JP2, the 12 V input, or F5 tripped by a short");
+            else ESP_LOGI("lights", "Bank 2 supply %.1f V (%s)", x, s.c_str());
+            id(bank2_state).publish_state(s);
+          }
+
+text_sensor:
+  - platform: template
+    id: bank1_state
+    name: "Light bank 1 setting"
+    entity_category: diagnostic
+  - platform: template
+    id: bank2_state
+    name: "Light bank 2 setting"
+    entity_category: diagnostic

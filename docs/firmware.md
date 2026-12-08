@@ -12,6 +12,7 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_thermostat.yaml` | Thermistor, temperature, set point and the OLED thermostat display |
 | `dollhouse_remote_link.yaml` | The controller's side of the link to the touch remote |
 | `dollhouse_pixel_power.yaml` | Measures the pixel supply and limits the strip's current |
+| `dollhouse_light_power.yaml` | Measures each light bank's supply (JP1/JP2 setting, tripped fuse) |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
 | `remote/` | The remote's touch and calibration code, and its house artwork (generated) |
@@ -53,6 +54,7 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `pixel_pin` | GPIO38 | Pixel data |
 | `num_pixels` | 30 | Pixel count |
 | `pixel_sense_pin` | GPIO8 | Pixel supply divider (R4, R5) |
+| `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R6/R7, R8/R9) |
 | `pixel_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
 | `pixel_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
 | `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
@@ -92,6 +94,10 @@ Every 2 s the controller measures PIX+ through R4 and R5, and compares it with `
 
 The limit is the budget divided by `num_pixels × pixel_max_ma`, applied to every colour channel. With the defaults (30 SK6812 pixels on 5 V) every channel tops out at 50 %, so the whole strip at full white draws about 1.2 A. Single colours are limited the same way, which errs on the safe side.
 
+### Light-bank supplies
+
+Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. About 12 V or 5 V shows the jumper setting; near 0 V means **No supply**: the jumper is missing, the 12 V input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
+
 ### Thermostat display
 
 The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is below the set point (21 °C by default) or **COOL** above it, and a grid with a square for each lit zone around a small house icon. It is decoration: nothing is heated or cooled.
@@ -111,6 +117,8 @@ The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is b
 | All off | Button |
 | Pixel supply | Sensor, V (diagnostic) |
 | Pixel supply setting | Text: 5V, 12V, No supply, or a warning (diagnostic) |
+| Light bank 1 supply, Light bank 2 supply | Sensor, V (diagnostic) |
+| Light bank 1 setting, Light bank 2 setting | Text: 12V, 5V, or No supply (diagnostic) |
 
 ## Web page
 
