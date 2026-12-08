@@ -25,4 +25,9 @@ text_sensor:
     name: "Light guard"
     entity_category: diagnostic
     update_interval: 500ms
-    lambda: 'return dhg::status();'
+    lambda: |-                       # checked every 0.5 s, published only when it changes
+      static std::string last;
+      std::string s = dhg::status();
+      if (s == last) return {};
+      last = s;
+      return s;
