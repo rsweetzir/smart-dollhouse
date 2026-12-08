@@ -23,7 +23,7 @@ sensor:
     device_class: voltage
     entity_category: diagnostic
     filters:
-      - multiply: 5.7                # (47k + 10k) / 10k
+      - multiply: ${pixel_sense_ratio}   # (top + bottom) / bottom
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
     on_value:
       - lambda: |-
@@ -31,7 +31,7 @@ sensor:
           const float n = ${num_pixels}, max_ma = ${pixel_max_ma};
           std::string state;
           float budget;
-          if (x < 2.5f) {                                        // JP3 not fitted, or no 12 V input
+          if (x < 3.5f) {                                        // JP3 not fitted, or no 12 V input
             state = "No supply (check JP3)";
             budget = ${pixel_budget_5v_ma};
           } else if (x < 8.0f) {                                 // about 5 V

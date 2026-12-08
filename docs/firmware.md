@@ -55,7 +55,7 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `num_pixels` | 30 | Pixel count |
 | `pixel_sense_pin` | GPIO8 | Pixel supply divider (R4, R5) |
 | `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R6/R7, R8/R9) |
-| `bank1_sense_ratio`, `bank2_sense_ratio` | 5.7 | Each divider's (top + bottom) / bottom. Change it if you fit other resistor values |
+| `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel_sense_ratio` | 5.7 | Each divider's (top + bottom) / bottom. Change it if you fit other resistor values |
 | `pixel_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
 | `pixel_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
 | `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
@@ -98,7 +98,7 @@ The limit is the budget divided by `num_pixels × pixel_max_ma`, applied to ever
 
 ### Light-bank supplies
 
-Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. About 12 V or 5 V shows the jumper setting; near 0 V means **No supply**: the jumper is missing, the 12 V input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
+Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. About 12 V or 5 V shows the jumper setting; anything below 3.5 V means **No supply** (with no 12 V input, a couple of volts can leak back onto the rail): the jumper is missing, the 12 V input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
 
 ### Thermostat display
 

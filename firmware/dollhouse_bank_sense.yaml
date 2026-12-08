@@ -24,9 +24,9 @@ sensor:
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
     on_value:
       - lambda: |-
-          std::string s = x < 2.5f ? "No supply (${jumper}, 12 V input or ${fuse})" : x < 8.0f ? "5V" : "12V";
+          std::string s = x < 3.5f ? "No supply (${jumper}, 12 V input or ${fuse})" : x < 8.0f ? "5V" : "12V";
           if (s != id(bank${bank}_state).state) {
-            if (x < 2.5f) ESP_LOGW("lights", "Bank ${bank} (${rooms}) has no supply: check ${jumper}, the 12 V input, or ${fuse} tripped by a short");
+            if (x < 3.5f) ESP_LOGW("lights", "Bank ${bank} (${rooms}) has no supply: check ${jumper}, the 12 V input, or ${fuse} tripped by a short");
             else ESP_LOGI("lights", "Bank ${bank} supply %.1f V (%s)", x, s.c_str());
             id(bank${bank}_state).publish_state(s);
           }

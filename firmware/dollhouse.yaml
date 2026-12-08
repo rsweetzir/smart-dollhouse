@@ -16,6 +16,7 @@ substitutions:
   bank2_sense_pin: GPIO5        # R8/R9 divider from LIGHT2+
   bank1_sense_ratio: "5.7"     # (top + bottom) / bottom: (47k + 10k) / 10k
   bank2_sense_ratio: "5.7"
+  pixel_sense_ratio: "5.7"     # R4/R5: (47k + 10k) / 10k
   pixel_supply: "5V"            # the fitted strip: "5V" (SK6812, WS2812B) or "12V" (WS2815, WS2814)
   pixel_max_ma: "80"            # one pixel at full white, all channels: SK6812 RGBW 80, WS2812B 60, WS2815 15
   pixel_budget_5v_ma: "1200"    # what the LM2596 has left after the ESP32 and the touch remote
