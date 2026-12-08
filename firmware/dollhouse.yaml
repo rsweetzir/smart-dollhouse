@@ -11,9 +11,14 @@ substitutions:
   pca_oe: GPIO42
   bank1_sense_pin: GPIO4        # R6/R7 divider from LIGHT1+ (dollhouse_bank_sense.yaml)
   bank2_sense_pin: GPIO5        # R8/R9 divider from LIGHT2+
-  bank1_sense_ratio: "5.7"     # (top + bottom) / bottom: (47k + 10k) / 10k
-  bank2_sense_ratio: "5.7"
-  # Two pixel strips, each with its own 12V/5V jumper (JP3, JP4) and supply divider. The 5 V budget is shared:
+  bank1_sense_ratio: "11.0"    # (top + bottom) / bottom: (100k + 10k) / 10k
+  bank2_sense_ratio: "11.0"
+  # Supply meters on the 5 V buck module (dollhouse_supply_meter.yaml)
+  vin_sense_pin: GPIO7          # R21/R22 divider from VIN (the 12-24 V input, after D1)
+  vin_sense_ratio: "11.0"       # (100k + 10k) / 10k
+  v5_sense_pin: GPIO9           # R23/R24 divider from +5V (the buck module's output, after F2)
+  v5_sense_ratio: "3.2"         # (22k + 10k) / 10k
+  # Two pixel strips, each with its own VIN/5V jumper (JP3, JP4) and supply divider. The 5 V budget is shared:
   # keep pixel1_budget_5v_ma + pixel2_budget_5v_ma within about 1200 mA (what the LM2596 has spare).
   pixel1_pin: GPIO38            # 74AHCT125 buffer 1 -> R3 -> J13
   pixel1_num: "30"
@@ -21,22 +26,22 @@ substitutions:
   pixel1_rgbw: "true"
   pixel1_order: GRB
   pixel1_sense_pin: GPIO8       # R4/R5 divider from PIX1+
-  pixel1_sense_ratio: "5.7"     # (47k + 10k) / 10k
-  pixel1_supply: "5V"           # the fitted strip: "5V" or "12V"
+  pixel1_sense_ratio: "11.0"    # (100k + 10k) / 10k
+  pixel1_supply: "5V"           # the fitted strip: "5V", "12V" or "24V"
   pixel1_max_ma: "80"           # one pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15
   pixel1_budget_5v_ma: "600"
-  pixel1_budget_12v_ma: "750"
+  pixel1_budget_vin_ma: "750"
   pixel2_pin: GPIO21            # 74AHCT125 buffer 2 -> R18 -> J24
   pixel2_num: "30"
   pixel2_chipset: SK6812
   pixel2_rgbw: "true"
   pixel2_order: GRB
   pixel2_sense_pin: GPIO6       # R19/R20 divider from PIX2+
-  pixel2_sense_ratio: "5.7"
+  pixel2_sense_ratio: "11.0"
   pixel2_supply: "5V"
   pixel2_max_ma: "80"
   pixel2_budget_5v_ma: "600"
-  pixel2_budget_12v_ma: "750"
+  pixel2_budget_vin_ma: "750"
   sw1: GPIO11
   sw2: GPIO12
   sw3: GPIO13
@@ -82,15 +87,18 @@ packages:
     file: dollhouse_pixel_strip.yaml
     vars: { n: "1", pin: "${pixel1_pin}", num: "${pixel1_num}", chipset: "${pixel1_chipset}", rgbw: "${pixel1_rgbw}", order: "${pixel1_order}",
             sense_pin: "${pixel1_sense_pin}", ratio: "${pixel1_sense_ratio}", supply: "${pixel1_supply}", max_ma: "${pixel1_max_ma}",
-            budget_5v: "${pixel1_budget_5v_ma}", budget_12v: "${pixel1_budget_12v_ma}", jumper: JP3 }
+            budget_5v: "${pixel1_budget_5v_ma}", budget_vin: "${pixel1_budget_vin_ma}", jumper: JP3 }
   pixels2: !include
     file: dollhouse_pixel_strip.yaml
     vars: { n: "2", pin: "${pixel2_pin}", num: "${pixel2_num}", chipset: "${pixel2_chipset}", rgbw: "${pixel2_rgbw}", order: "${pixel2_order}",
             sense_pin: "${pixel2_sense_pin}", ratio: "${pixel2_sense_ratio}", supply: "${pixel2_supply}", max_ma: "${pixel2_max_ma}",
-            budget_5v: "${pixel2_budget_5v_ma}", budget_12v: "${pixel2_budget_12v_ma}", jumper: JP4 }
+            budget_5v: "${pixel2_budget_5v_ma}", budget_vin: "${pixel2_budget_vin_ma}", jumper: JP4 }
   bank1_sense: !include
     file: dollhouse_bank_sense.yaml
     vars: { bank: "1", pin: "${bank1_sense_pin}", ratio: "${bank1_sense_ratio}", jumper: JP1, fuse: F4, rooms: "rooms 1-4, RGB 1" }
+  supply_meter: !include
+    file: dollhouse_supply_meter.yaml
+    vars: { vin_pin: "${vin_sense_pin}", vin_ratio: "${vin_sense_ratio}", v5_pin: "${v5_sense_pin}", v5_ratio: "${v5_sense_ratio}" }
   bank2_sense: !include
     file: dollhouse_bank_sense.yaml
     vars: { bank: "2", pin: "${bank2_sense_pin}", ratio: "${bank2_sense_ratio}", jumper: JP2, fuse: F5, rooms: "rooms 5-8, RGB 2" }

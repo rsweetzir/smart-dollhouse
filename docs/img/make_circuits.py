@@ -3,7 +3,7 @@
 """Draws the simplified circuit diagrams in docs/img/ (circuit_*.svg).
 
 Wire colours follow the breadboard build:
-  yellow 12 V, red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE,
+  yellow VIN (the 12-24 V input), red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE,
   blue PWM channel, brown light return, green wall switch, teal pixel data, cyan serial.
 Run:  python3 docs/img/make_circuits.py
 """
@@ -16,7 +16,7 @@ COL = {
     "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#7c3aed",
 }
 NAME = {
-    "12V": "12 V", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
+    "12V": "VIN (12-24 V input)", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
     "OE": "PCA9685 OE", "PWM": "PWM channel", "RET": "Light return (switched to ground)", "SW": "Wall switch",
     "DATA": "Pixel data", "UART": "Serial (UART)", "SENSE": "Supply sense (analog)",
 }
@@ -134,26 +134,34 @@ class D:
 
 
 # ---- 1. 12 V input --------------------------------------------------------------------------------
-d = D(820, 260, "12 V input: J1, F1, D1, D4", "One 12 V DC supply feeds the whole board. The lights run directly from it.")
-d.box(20, 90, 120, 105, "J1", "12 V DC in")
-d.pin(140, 140, "1 +12V", "r"); d.pin(140, 175, "2 GND", "r")
+d = D(820, 360, "VIN input: J1, F1, D1, D4 and the VIN meter", "One 12-24 V DC supply feeds the whole board. Lights on the VIN setting run directly from it.")
+d.box(20, 90, 120, 105, "J1", "12-24 V DC in")
+d.pin(140, 140, "1 +VIN", "r"); d.pin(140, 175, "2 GND", "r")
 f1 = d.part(220, 140, "F", "F1", "4 A polyfuse")
 d.wire([(140, 140), f1[0]], "12V")
 d1 = d.part(340, 140, "Dio", "D1", "SB540")
 d.wire([f1[1], d1[0]], "12V")
-d.wire([d1[1], (660, 140)], "12V", "+12V bus", 0, 60)
+d.wire([d1[1], (660, 140)], "12V", "VIN bus", 0, 60)
 d.text(668, 136, "to U6 (5 V buck),", 11); d.text(668, 150, "JP1, JP2, JP3", 11)
 d.dot(450, 140, "12V")
-t = d.part(450, 190, "TVS", "D4", "1.5KE18A", vertical=True, flip=True)
+t = d.part(450, 190, "TVS", "D4", "1.5KE30A", vertical=True, flip=True)
 d.wire([(450, 140), t[1]], "12V"); d.wire([t[0], (450, 225)], "GND"); d.gnd(450, 225)
 d.wire([(140, 175), (170, 175), (170, 225)], "GND"); d.gnd(170, 225)
-d.note(530, 185, ["F1 trips on a short anywhere on the board.", "D1 blocks a supply connected backwards.",
-                  "D4 clamps spikes when the supply is", "plugged in or switched off."])
+# VIN meter: R21 100k / R22 10k to GPIO7
+d.dot(580, 140, "12V")
+r21 = d.part(580, 195, "R", "R21", "100 kΩ", vertical=True)
+d.wire([(580, 140), r21[0]], "12V"); d.wire([r21[1], (580, 255)], "SENSE"); d.dot(580, 255, "SENSE")
+r22 = d.part(580, 305, "R", "R22", "10 kΩ", vertical=True)
+d.wire([(580, 255), r22[0]], "SENSE"); d.wire([r22[1], (580, 350)], "GND"); d.gnd(580, 350)
+d.wire([(580, 255), (720, 255)], "SENSE", "to GPIO7", 0)
+d.note(20, 275, ["F1 trips on a short anywhere on the board.", "D1 blocks a supply connected backwards.",
+                 "D4 (25.6 V stand-off) clamps spikes when the", "supply is plugged in or switched off.",
+                 "R21 / R22 divide VIN by 11 for the ESP32:", "12 V reads 1.1 V, 24 V reads 2.2 V."])
 d.save("circuit_12v_input.svg")
 
 # ---- 2. 5 V supply --------------------------------------------------------------------------------
-d = D(840, 270, "5 V supply: U6 buck module, F2, D3, C1, C2", "An LM2596 module makes 5 V from the 12 V bus. Set it to 5.0 V before fitting.")
-d.wire([(20, 140), (120, 140)], "12V", "+12V", 0)
+d = D(840, 385, "5 V supply: U6 buck module, F2, D3, C1, C2 and the 5 V meter", "An LM2596 module makes 5 V from the VIN bus. Set it to 5.0 V before fitting.")
+d.wire([(20, 140), (120, 140)], "12V", "VIN", 0)
 d.box(120, 80, 150, 125, "U6 LM2596", "buck module, 5.0 V")
 d.pin(120, 140, "IN+", "l"); d.pin(120, 180, "IN-", "l"); d.pin(270, 140, "OUT+", "r"); d.pin(270, 180, "OUT-", "r")
 d.wire([(120, 180), (90, 180), (90, 225)], "GND"); d.gnd(90, 225)
@@ -166,8 +174,16 @@ for x, ref, val, kind in [(450, "D3", "SA5.0A", "TVS"), (540, "C1", "1000 µF", 
     p = d.part(x, 190, kind, ref, val, vertical=True, flip=(kind == "TVS"))
     d.wire([(x, 140), p[1] if kind == "TVS" else p[0]], "5V")
     d.wire([p[0] if kind == "TVS" else p[1], (x, 228)], "GND"); d.gnd(x, 228)
-d.note(712, 172, ["+5V feeds the ESP32", "(D2), 74AHCT125,", "JP1-JP4 and USB-C", "out (J22)."])
-d.note(20, 268, ["If U6 is ever set too high, D3 conducts above about 6 V and F2 trips, so the 5 V parts are protected."])
+# 5 V meter: R23 22k / R24 10k to GPIO9
+d.dot(720, 140, "5V")
+r23 = d.part(720, 195, "R", "R23", "22 kΩ", vertical=True)
+d.wire([(720, 140), r23[0]], "5V"); d.wire([r23[1], (720, 275)], "SENSE"); d.dot(720, 275, "SENSE")
+r24 = d.part(720, 320, "R", "R24", "10 kΩ", vertical=True)
+d.wire([(720, 275), r24[0]], "SENSE"); d.wire([r24[1], (720, 365)], "GND"); d.gnd(720, 365)
+d.wire([(720, 275), (590, 275)], "SENSE", "to GPIO9", 0)
+d.note(20, 300, ["+5V feeds the ESP32 (D2), the 74AHCT125, JP1-JP4 and USB-C out (J22).",
+                 "If U6 is ever set too high, D3 conducts above about 6 V and F2 trips, so the 5 V parts are protected.",
+                 "R23 / R24 divide +5V by 3.2: 5.0 V reads 1.56 V. The firmware flags it below 4.6 V or above 5.4 V."])
 d.save("circuit_5v_supply.svg")
 
 # ---- 3. ESP32 power and 3.3 V -----------------------------------------------------------------------
@@ -209,9 +225,9 @@ d.wire([(620, 205), (660, 205), (660, 175), (730, 175)], "12V")
 d.dot(660, 205, "12V")
 fz = d.part(570, 285, "F", "F4", "2 A polyfuse")
 d.wire([fz[1], (660, 285), (660, 205)], "12V")
-d.box(400, 255, 90, 60, "JP1", "12V / 5V")
+d.box(400, 255, 90, 60, "JP1", "VIN / 5V")
 d.wire([(490, 285), fz[0]], "12V")
-d.wire([(350, 270), (400, 270)], "12V", "+12V", 0); d.wire([(350, 300), (400, 300)], "5V", "+5V", 0, 0, 16)
+d.wire([(350, 270), (400, 270)], "12V", "VIN", 0); d.wire([(350, 300), (400, 300)], "5V", "+5V", 0, 0, 16)
 r = d.part(570, 350, "R", "R10", "4.7 kΩ")
 d.wire([(730, 290), (700, 290), (700, 350), r[1]], "SW")
 d.wire([r[0], (330, 350)], "SW", "to ESP32 GPIO11 (switch 1)", 0, -40)
@@ -219,15 +235,15 @@ d.wire([(730, 345), (712, 345), (712, 385)], "GND"); d.gnd(712, 385)
 d.note(20, 215, ["The firmware sets PCA channel 0's duty", "cycle (0-100 %, 1 kHz). The driver", "switches LIGHT− to ground with it,",
                  "so the light dims smoothly.", "COM (pin 9) protects the driver from", "the light's switch-off spikes."], 10.5)
 d.note(20, 398, ["Wall switch: the tactile button joins SW and GND. The ESP32's internal pull-up holds the pin high and a press",
-                 "pulls it low. R10 limits the current if 12 V ever reaches the switch wire."], 10.5)
+                 "pulls it low. R10 limits the current if VIN ever reaches the switch wire."], 10.5)
 # bank supply sense, once per bank
 d.wire([(230, 450), (405, 450)], "12V", "LIGHT1+ (after F4)", 0)
-r6 = d.part(430, 450, "R", "R6", "47 kΩ")
+r6 = d.part(430, 450, "R", "R6", "100 kΩ")
 d.wire([r6[1], (560, 450)], "SENSE"); d.dot(500, 450, "SENSE")
 r7 = d.part(585, 450, "R", "R7", "10 kΩ")
 d.wire([r7[1], (640, 450), (640, 470)], "GND"); d.gnd(640, 470)
 d.wire([(500, 450), (500, 492), (330, 492)], "SENSE", "to ESP32 GPIO4 (bank 1 sense)", 1, 0, 14)
-d.note(680, 440, ["Bank sense, one per bank (bank 2:", "R8, R9 on GPIO5): reads 12 V, 5 V,", "or 0 V for a missing JP1 / tripped F4."], 10.5)
+d.note(680, 440, ["Bank sense, one per bank (bank 2:", "R8, R9 on GPIO5): reads VIN, 5 V,", "or 0 V for a missing JP1 / tripped F4."], 10.5)
 d.save("circuit_zone.svg")
 
 # ---- 5. RGB strip --------------------------------------------------------------------------------
@@ -253,14 +269,14 @@ d.pin(900, 270, "12V", "l")
 d.wire([(570, 270), (690, 270)], "12V"); d.dot(640, 270, "12V")
 d.wire([(800, 270), (900, 270)], "12V", "cable", 0, -6)
 d.text(980, 205, "R, G and B LEDs", 11, "middle"); d.text(980, 221, "share the 12V pad", 11, "middle")
-d.box(380, 335, 90, 50, "JP1", "12V / 5V")
-d.wire([(330, 350), (380, 350)], "12V", "+12V", 0); d.wire([(330, 372), (380, 372)], "5V", "+5V", 0, 0, 16)
+d.box(380, 335, 90, 50, "JP1", "VIN / 5V")
+d.wire([(330, 350), (380, 350)], "12V", "VIN", 0); d.wire([(330, 372), (380, 372)], "5V", "+5V", 0, 0, 16)
 fz = d.part(560, 360, "F", "F4", "2 A polyfuse")
 d.wire([(470, 360), fz[0]], "12V")
 d.wire([fz[1], (640, 360), (640, 270)], "12V", "LIGHT1+", 0, 0, 16)
 d.note(20, 418, ["Each colour is one driver channel switching that colour's return to ground, so the strip's 12V pad stays on LIGHT1+ and the",
-                 "firmware's colour picker sets the three PWM channels. LIGHT1+ follows JP1 (12 V or 5 V) and shares F4 (1 A) with rooms 1-4.",
-                 "Keep each colour under 0.5 A (6 W at 12 V), or about 250 mA with a ULN2003A."], 11)
+                 "firmware's colour picker sets the three PWM channels. LIGHT1+ follows JP1 (VIN or 5 V) and shares F4 (2 A) with rooms 1-4.",
+                 "Keep each colour under 0.5 A (6 W at 12 V, 12 W at 24 V), or about 250 mA with a ULN2003A."], 11)
 d.save("circuit_rgb_strip.svg")
 
 # ---- 6. PCA9685 control -----------------------------------------------------------------------------
@@ -290,21 +306,21 @@ r3 = d.part(500, 140, "R", "R3", "330 Ω")
 d.wire([(430, 140), r3[0]], "DATA"); d.wire([r3[1], (700, 140)], "DATA", "5 V data", 0)
 d.box(700, 80, 140, 220, "J13  PIXELS 1", "JST-XH 3-pin")
 d.pin(700, 140, "2 DIN", "l"); d.pin(700, 215, "1 PIX+", "l"); d.pin(700, 270, "3 GND", "l")
-d.box(380, 195, 90, 60, "JP3", "12V / 5V")
-d.wire([(330, 210), (380, 210)], "12V", "+12V", 0); d.wire([(330, 240), (380, 240)], "5V", "+5V", 0, 0, 16)
+d.box(380, 195, 90, 60, "JP3", "VIN / 5V")
+d.wire([(330, 210), (380, 210)], "12V", "VIN", 0); d.wire([(330, 240), (380, 240)], "5V", "+5V", 0, 0, 16)
 d.wire([(470, 215), (700, 215)], "12V", "PIX+", 0, 60)
 d.dot(600, 215, "12V"); d.dot(520, 215, "12V")
-r4 = d.part(520, 290, "R", "R4", "47 kΩ", vertical=True)
+r4 = d.part(520, 290, "R", "R4", "100 kΩ", vertical=True)
 d.wire([(520, 215), r4[0]], "12V"); d.wire([r4[1], (520, 345)], "SENSE"); d.dot(520, 345, "SENSE")
 r5 = d.part(520, 395, "R", "R5", "10 kΩ", vertical=True)
 d.wire([(520, 345), r5[0]], "SENSE"); d.wire([r5[1], (520, 440)], "GND"); d.gnd(520, 440)
 d.wire([(520, 345), (290, 345)], "SENSE", "to ESP32 GPIO8 (pixel sense)", 0)
-c4 = d.part(600, 260, "CP", "C4", "1000 µF 25 V", vertical=True)
+c4 = d.part(600, 260, "CP", "C4", "330 µF 35 V", vertical=True)
 d.wire([(600, 215), c4[0]], "12V"); d.wire([c4[1], (600, 295)], "GND"); d.gnd(600, 295)
 d.wire([(700, 270), (685, 270), (685, 300)], "GND"); d.gnd(685, 300)
 d.note(20, 200, ["Buffer 2 drives strip 2. Unused buffers 3, 4:", "OE pins 10, 13 to 5 V (off), inputs 9, 12 to GND.", "",
-                 "5V setting: WS2812B / SK6812.", "12V setting: WS2815 / WS2814.", "Set JP3 / JP4 before connecting a strip."], 10.5)
-d.note(20, 395, ["R4 and R5 let the ESP32 measure PIX+: about 0.9 V on", "GPIO8 means 5 V, 2.1 V means 12 V, 0 V means JP3", "is missing. The firmware limits 5 V strips to the", "LM2596's budget and warns if JP3 doesn't match."], 10.5)
+                 "5V setting: WS2812B / SK6812.", "VIN setting: a strip made for the input", "voltage (WS2815 on 12 V, 24 V strips on 24 V).", "Set JP3 / JP4 before connecting a strip."], 10.5)
+d.note(20, 395, ["R4 and R5 let the ESP32 measure PIX+: 0.45 V on GPIO8", "means 5 V, 1.1 V 12 V, 2.2 V 24 V, 0 V means JP3", "is missing. The firmware limits 5 V strips to the", "LM2596's budget and warns if JP3 doesn't match."], 10.5)
 d.save("circuit_pixels.svg")
 
 # ---- 8. OLED and thermistor -----------------------------------------------------------------------
@@ -341,7 +357,7 @@ d.box(720, 80, 120, 170, "J23  RS-485", "to the module")
 for c, a, b, y in [("3V3", "3V3", "1 3V3", 125), ("UART", "GPIO40 TX", "2 TX", 160), ("UART", "GPIO41 RX", "3 RX", 195)]:
     d.pin(650, y, a, "r"); d.pin(720, y, b, "l"); d.wire([(650, y), (720, y)], c)
 d.pin(720, 230, "4 GND", "l"); d.wire([(720, 230), (700, 230), (700, 255)], "GND"); d.gnd(700, 255)
-d.note(20, 285, ["J21 (12 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 7, 9 (analog), 39, 47,"
+d.note(20, 285, ["J21 (10 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, 39, 47, "
                  "TX 43, RX 44, GND, 5V. TX 43 / RX 44 share the USB serial port used for flashing. Boot pins (0, 3, 45, 46),",
                  "USB (19, 20), PSRAM (35-37) and the on-board LED (48) are left off."], 11)
 d.save("circuit_expansion.svg")

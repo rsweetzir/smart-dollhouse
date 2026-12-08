@@ -29,8 +29,8 @@ default.SetViaDiameter(mm(0.9))
 default.SetViaDrill(mm(0.45))
 ns.ClearNetclassPatternAssignments()     # the project file keeps old assignments otherwise, and the first match wins
 CLASSES = {
-    # 12 V input path: up to 4 A (F1), 1.8 mm on 1 oz copper (IPC-2221, about 10 C rise)
-    "Input": (1.8, ["12V_IN", "12V_F", "+12V"]),
+    # VIN input path (12-24 V): up to 4 A (F1), 1.8 mm on 1 oz copper (IPC-2221, about 10 C rise)
+    "Input": (1.8, ["VIN_IN", "VIN_F", "VIN"]),
     # 5 V supply paths (about 2 A) and the two light-bank supplies (2 A each, F4 / F5)
     "Power": (1.0, ["5V_RAW", "+5V", "PIX1+", "PIX2+", "USB_5V", "LIGHT1+", "LIGHT2+", "LIGHT1_J", "LIGHT2_J"]),
     # light returns (up to 0.5 A per channel), ground, the ESP32's 5 V feed

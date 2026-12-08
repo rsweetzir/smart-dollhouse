@@ -1,0 +1,48 @@
+# Supply meters on the 5 V buck module (U6), on the last two ADC1 pins. Included by dollhouse.yaml with these vars:
+#   vin_pin, vin_ratio   divider from VIN, the 12-24 V input after D1 (R21 100k / R22 10k, ratio 11)
+#   v5_pin, v5_ratio     divider from +5V, the module's output after F2 (R23 22k / R24 10k, ratio 3.2)
+# "Input supply" shows the input voltage; "5V supply" the module's output, with a status that flags a module set
+# wrong or overloaded. Only the log and the status react: the hardware (F2, D3) protects the 5 V parts.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+sensor:
+  - platform: adc
+    id: vin_v
+    name: "Input supply"
+    pin: ${vin_pin}
+    attenuation: 12db
+    update_interval: 2s
+    accuracy_decimals: 1
+    unit_of_measurement: V
+    device_class: voltage
+    entity_category: diagnostic
+    filters:
+      - multiply: ${vin_ratio}
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+  - platform: adc
+    id: v5_v
+    name: "5V supply"
+    pin: ${v5_pin}
+    attenuation: 12db
+    update_interval: 2s
+    accuracy_decimals: 2
+    unit_of_measurement: V
+    device_class: voltage
+    entity_category: diagnostic
+    filters:
+      - multiply: ${v5_ratio}
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+    on_value:
+      - lambda: |-
+          std::string s = x < 4.6f ? "Low" : x > 5.4f ? "High: set the LM2596 to 5.0 V" : "OK";
+          if (s != id(v5_state).state) {
+            if (s != "OK") ESP_LOGW("power", "5V supply %.2f V: %s", x, s.c_str());
+            else ESP_LOGI("power", "5V supply %.2f V", x);
+            id(v5_state).publish_state(s);
+          }
+
+text_sensor:
+  - platform: template
+    id: v5_state
+    name: "5V supply status"
+    entity_category: diagnostic

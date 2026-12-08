@@ -10,13 +10,13 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 
 ## What it does
 
-- **8 room lights (zones):** 12 V or 5 V lights, dimmed smoothly by PWM. Each room has a 1:12 Decora-style wall switch: tap to toggle, double-click for full brightness, hold to dim up or down.
-- **2 RGB strips:** common-anode 12 V or 5 V strips with a colour picker.
-- **Addressable pixels:** two strips, each WS2812B / SK6812 (5 V) or WS2815 / WS2814 (12 V), with its own supply jumper.
+- **8 room lights (zones):** lights at the input voltage (12 V or 24 V) or 5 V, up to 6 W each on 12 V (12 W on 24 V), dimmed smoothly by PWM. Each room has a 1:12 Decora-style wall switch: tap to toggle, double-click for full brightness, hold to dim up or down.
+- **2 RGB strips:** common-anode strips at the input voltage or 5 V, with a colour picker.
+- **Addressable pixels:** two strips, each WS2812B / SK6812 (5 V), or a strip made for the input voltage (WS2815 on 12 V), with its own supply jumper.
 - **Thermostat display:** a tiny OLED inside the house shows the real dollhouse temperature, HEAT or COOL, and which rooms are lit.
 - **Touch remote:** a 2.8" touch screen showing a drawing of the house; tap a window to switch that room, drag to dim. It links to the controller by broadcast (ESP-NOW and UDP), so it also works at shows with no Wi-Fi.
 - **Web page:** the controller serves its own page with the same house drawing, accent-light faders and this documentation.
-- **Runs from one 12 V supply.** The board makes its own 5 V and 3.3 V.
+- **Runs from one 12 V or 24 V supply.** The board makes its own 5 V and 3.3 V, and meters both the input and its 5 V.
 
 ## Repository layout
 

@@ -357,15 +357,15 @@
     "netclass_patterns": [
       {
         "netclass": "Input",
-        "pattern": "12V_IN"
+        "pattern": "VIN_IN"
       },
       {
         "netclass": "Input",
-        "pattern": "12V_F"
+        "pattern": "VIN_F"
       },
       {
         "netclass": "Input",
-        "pattern": "+12V"
+        "pattern": "VIN"
       },
       {
         "netclass": "Power",

@@ -13,6 +13,7 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_remote_link.yaml` | The controller's side of the link to the touch remote |
 | `dollhouse_pixel_strip.yaml` | One pixel strip: its light, colour faders, supply check and current limit; included once per strip |
 | `dollhouse_bank_sense.yaml` | Measures one light bank's supply (JP1/JP2 setting, tripped fuse); included once per bank |
+| `dollhouse_supply_meter.yaml` | The input (VIN) and 5 V meters on the buck module |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
 | `remote/` | The remote's touch and calibration code, and its house artwork (generated) |
@@ -54,12 +55,14 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `pixel1_pin`, `pixel2_pin` | GPIO38, GPIO21 | Pixel data, through U3 buffers 1 and 2 |
 | `pixel1_sense_pin`, `pixel2_sense_pin` | GPIO8, GPIO6 | Pixel supply dividers (R4/R5, R19/R20) |
 | `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R6/R7, R8/R9) |
-| `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel1_sense_ratio`, `pixel2_sense_ratio` | 5.7 | Each divider's (top + bottom) / bottom. Change it if you fit other resistor values |
+| `vin_sense_pin`, `v5_sense_pin` | GPIO7, GPIO9 | Input and 5 V meters (R21/R22, R23/R24) |
+| `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel1_sense_ratio`, `pixel2_sense_ratio`, `vin_sense_ratio` | 11.0 | Each divider's (top + bottom) / bottom: (100k + 10k) / 10k. Change it if you fit other resistor values |
+| `v5_sense_ratio` | 3.2 | The 5 V meter: (22k + 10k) / 10k |
 | `pixelN_num` | 30 | Pixel count of strip N (1 or 2) |
 | `pixelN_chipset`, `pixelN_rgbw`, `pixelN_order` | SK6812, true, GRB | The strip type |
-| `pixelN_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
+| `pixelN_supply` | 5V | The fitted strip's voltage: `5V`, `12V` or `24V` |
 | `pixelN_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
-| `pixelN_budget_5v_ma`, `pixelN_budget_12v_ma` | 600, 750 | Current allowed for the strip on each supply. Both strips share the 5 V spare (about 1200 mA), so keep the two 5 V budgets within it |
+| `pixelN_budget_5v_ma`, `pixelN_budget_vin_ma` | 600, 750 | Current allowed for the strip on 5 V and on VIN. Both strips share the 5 V spare (about 1200 mA), so keep the two 5 V budgets within it |
 | `sw1` … `sw8` | GPIO11-18 | Wall switches 1-8 (internal pull-ups on). Digital-only pins, so the analog pins stay free |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
 | `thermistor_fixed` | 100 kΩ | Value of R2 |
@@ -89,17 +92,22 @@ Every 2 s the controller measures each strip's supply (PIX1+ through R4/R5, PIX2
 
 | Measured | `pixelN_supply` | Result |
 |---|---|---|
-| about 5 V | 5V | Normal. Limit from the 5 V budget |
-| about 12 V | 12V | Normal. Limit from the 12 V budget |
-| about 5 V | 12V | Warning (strip will be dim). 5 V budget used |
-| about 12 V | 5V | **Error:** the strip is switched off and the log says to unplug it and move its jumper (JP3 or JP4). A 5 V strip on 12 V is likely already damaged; the firmware can't prevent that |
-| below 3.5 V | either | "No supply": jumper missing or no 12 V input |
+| The same as `pixelN_supply` (5, 12 or 24 V) | | Normal. Limit from the 5 V budget, or the VIN budget for 12 V and 24 V |
+| Lower than `pixelN_supply` | | Warning (strip will be dim) |
+| Higher than `pixelN_supply` | | **Error:** the strip is switched off and the log says to unplug it and check its jumper (JP3 or JP4). A strip on too high a voltage is likely already damaged; the firmware can't prevent that |
+| below 3.5 V | | "No supply": jumper missing or no input |
+
+The measured supply is sorted into 5 V (3.5-8 V), 12 V (8-18 V) or 24 V (above 18 V).
 
 The limit is the strip's budget divided by `pixelN_num × pixelN_max_ma`, applied to every colour channel. With the defaults (30 SK6812 pixels on 5 V, 600 mA) every channel tops out at 25 %, so each strip at full white draws about 0.6 A. With only one strip fitted, raise its 5 V budget to 1200. Single colours are limited the same way, which errs on the safe side.
 
 ### Light-bank supplies
 
-Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. About 12 V or 5 V shows the jumper setting; anything below 3.5 V means **No supply** (with no 12 V input, a couple of volts can leak back onto the rail): the jumper is missing, the 12 V input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
+Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
+
+### Supply meters
+
+Every 2 s the controller measures the buck module's input (**Input supply**, VIN after D1, so about 0.4 V below the supply) and its output (**5V supply**). **5V supply status** reads OK between 4.6 V and 5.4 V, otherwise Low or High, and the log says what to check. Nothing is switched off: F2 and D3 protect the 5 V parts.
 
 ### Thermostat display
 
@@ -119,9 +127,11 @@ The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is b
 | Thermostat set point | Number, 15-28 °C |
 | All off | Button |
 | Pixels 1 supply, Pixels 2 supply | Sensor, V (diagnostic) |
-| Pixels 1 supply setting, Pixels 2 supply setting | Text: 5V, 12V, No supply, or a warning (diagnostic) |
+| Pixels 1 supply setting, Pixels 2 supply setting | Text: 5V, 12V, 24V, No supply, or a warning (diagnostic) |
 | Light bank 1 supply, Light bank 2 supply | Sensor, V (diagnostic) |
-| Light bank 1 setting, Light bank 2 setting | Text: 12V, 5V, or No supply (diagnostic) |
+| Light bank 1 setting, Light bank 2 setting | Text: 5V, 12V (VIN), 24V (VIN), or No supply (diagnostic) |
+| Input supply, 5V supply | Sensor, V (diagnostic) |
+| 5V supply status | Text: OK, Low or High (diagnostic) |
 
 ## Web page
 

@@ -3,13 +3,15 @@
 #   n            1 or 2                            pin         data pin (through the 74AHCT125)
 #   num          pixel count                       chipset, rgbw, order   the strip type (SK6812, true, GRB)
 #   sense_pin    supply divider pin                ratio       the divider's (top + bottom) / bottom
-#   supply       "5V" or "12V": the fitted strip   max_ma      one pixel at full white, all channels (mA)
-#   budget_5v, budget_12v   current this strip may draw on each supply (mA)
+#   supply       "5V", "12V" or "24V": the strip   max_ma      one pixel at full white, all channels (mA)
+#   budget_5v, budget_vin   current this strip may draw on 5V and on VIN (mA)
 #   jumper       its supply jumper (JP3 or JP4), named in the log
-# The carrier board measures each strip's supply (PIXn+, set by its jumper) through a 47k / 10k divider.
+# The carrier board measures each strip's supply (PIXn+, set by its jumper: VIN or 5V) through a 100k / 10k
+# divider, and sorts it into 5 V, 12 V or 24 V.
 # - The cap scales every channel so the whole strip at full white stays inside its supply's budget.
-# - If the measured supply and `supply` disagree, the firmware logs a warning and uses the 5 V budget.
-# - A 5 V strip with its jumper on 12V is an error: the strip is switched off and the state says so.
+# - A supply lower than the strip's `supply` is a warning (the strip will be dim).
+# - A supply higher than the strip's `supply` (a 5 V strip on VIN, a 12 V strip on a 24 V input) is an error:
+#   the strip is switched off and the state says so.
 # Copyright (c) 2026 JRS. GPL-3.0.
 
 light:
@@ -96,29 +98,29 @@ sensor:
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
     on_value:
       - lambda: |-
-          const std::string cfg = "${supply}";                   // "5V" or "12V"
+          const std::string cfg = "${supply}";                   // "5V", "12V" or "24V"
+          const int want = cfg == "24V" ? 24 : cfg == "12V" ? 12 : 5;
           const float n = ${num}, max_ma = ${max_ma};
+          // measured supply: 0 (none), 5, 12 or 24 V
+          const int got = x < 3.5f ? 0 : x < 8.0f ? 5 : x < 18.0f ? 12 : 24;
           std::string state;
           float budget;
-          if (x < 3.5f) {                                        // jumper not fitted, or no 12 V input
+          if (got == 0) {                                        // jumper not fitted, or no input
             state = "No supply (check ${jumper})";
             budget = ${budget_5v};
-          } else if (x < 8.0f) {                                 // about 5 V
-            state = cfg == "5V" ? "5V" : "5V (firmware says 12V)";
-            budget = ${budget_5v};
-          } else if (cfg == "5V") {                              // 12 V on a 5 V strip
-            state = "ERROR: ${jumper} on 12V, strip is 5V";
+          } else if (got > want) {                               // more than the strip is made for
+            state = "ERROR: " + std::to_string(got) + " V on a " + cfg + " strip";
             budget = 0;
           } else {
-            state = "12V";
-            budget = ${budget_12v};
+            state = std::to_string(got) + "V" + (got < want ? " (strip is " + cfg + ", will be dim)" : "");
+            budget = got == 5 ? ${budget_5v} : ${budget_vin};
           }
           const float cap = std::min(1.0f, budget / (n * max_ma));
           if (state != id(pix${n}_supply_state).state) {
             if (budget == 0)
-              ESP_LOGE("pixels", "${jumper} puts 12 V on pixel strip ${n} but it is a 5V strip: unplug it and move ${jumper} to 5V");
-            else if (state.find("says") != std::string::npos)
-              ESP_LOGW("pixels", "${jumper} is on 5V but pixel strip ${n} is set to 12V: using the 5 V limit");
+              ESP_LOGE("pixels", "Pixel strip ${n} gets %d V but is a %s strip: unplug it and check ${jumper}", got, cfg.c_str());
+            else if (got && got < want)
+              ESP_LOGW("pixels", "Pixel strip ${n} gets %d V but is set to %s: it will be dim", got, cfg.c_str());
             ESP_LOGI("pixels", "Pixel strip ${n} supply %.1f V: %s, channel limit %.0f %%", x, state.c_str(), cap * 100);
             id(pix${n}_supply_state).publish_state(state);
           }
