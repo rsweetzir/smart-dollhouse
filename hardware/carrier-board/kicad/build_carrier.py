@@ -228,12 +228,12 @@ place(load("Resistor_THT", R), "R1", "10k", (129.5, 32.4), rot=-90, padnets={"1"
 # 12 V 1.1 V, 5 V 0.45 V, no jumper 0 V, so the firmware knows where JP3 is and caps 5 V pixels.
 RV = R   # every resistor lies flat
 RS = "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"   # short-pitch flat, where space is tight
-place(load("Resistor_THT", RV), "R4", "100k", (168.5, 39.0), padnets={"1": "PIX1+", "2": "PIX1_SENSE"})
-place(load("Resistor_THT", RV), "R5", "10k", (168.5, 42.0), padnets={"1": "PIX1_SENSE", "2": "GND"})
+place(load("Resistor_THT", RV), "R4", "100k", (168.75, 32.4), rot=-90, padnets={"1": "PIX1+", "2": "PIX1_SENSE"})
+place(load("Resistor_THT", RV), "R5", "10k", (172.25, 32.4), rot=-90, padnets={"1": "PIX1_SENSE", "2": "GND"})
 # strip 2: R18 330R on buffer 2's output, and its supply divider R19/R20 on GPIO6 (ADC1)
 place(load("Resistor_THT", RV), "R18", "330R", (156.6, 52.0), padnets={"1": "PIX_2Y", "2": "PIX2_DIN"})
-place(load("Resistor_THT", RV), "R19", "100k", (168.5, 45.0), padnets={"1": "PIX2+", "2": "PIX2_SENSE"})
-place(load("Resistor_THT", RV), "R20", "10k", (168.5, 48.0), padnets={"1": "PIX2_SENSE", "2": "GND"})
+place(load("Resistor_THT", RV), "R19", "100k", (175.75, 32.4), rot=-90, padnets={"1": "PIX2+", "2": "PIX2_SENSE"})
+place(load("Resistor_THT", RV), "R20", "10k", (179.25, 32.4), rot=-90, padnets={"1": "PIX2_SENSE", "2": "GND"})
 # light-bank supply sense, same divider: LIGHTn+ (after JPn and its fuse) -> 100k -> BANKn_SENSE -> 10k -> GND,
 # read on GPIO4 / GPIO5 (ADC1). Shows each bank's VIN/5V jumper setting and a tripped F4 / F5.
 place(load("Resistor_THT", RS), "R6", "100k", (75.8, 69.0), padnets={"1": "LIGHT1+", "2": "BANK1_SENSE"})
@@ -382,14 +382,18 @@ for r in ("R6", "R7", "R8", "R9"):
     board.FindFootprintByReference(r).Reference().SetVisible(False)
 text("BANK 1 SENSE", 79.61, 74.6, 0.8, bold=True)
 text("BANK 2 SENSE", 103.61, 74.6, 0.8, bold=True)
-text("PIX1", 182.6, 40.5, 0.7, bold=True); text("SENSE", 182.6, 41.6, 0.6)
-text("PIX2", 182.6, 46.5, 0.7, bold=True); text("SENSE", 182.6, 47.6, 0.6)
-for ref_, val_, x_, y_ in (("R4", "100k", 168.5, 39.0), ("R5", "10k", 168.5, 42.0), ("R19", "100k", 168.5, 45.0),
-                           ("R20", "10k", 168.5, 48.0), ("R18", "330R", 156.6, 52.0), ("R6", "100k", 75.8, 69.0),
+text("PIX1", 170.5, 44.6, 0.7, bold=True); text("SENSE", 170.5, 45.8, 0.6)
+text("PIX2", 177.5, 44.6, 0.7, bold=True); text("SENSE", 177.5, 45.8, 0.6)
+board.FindFootprintByReference("R2").Reference().SetVisible(False)
+for ref_, val_, x_, y_ in (("R4", "100k", 168.75, 32.4), ("R5", "10k", 172.25, 32.4), ("R19", "100k", 175.75, 32.4),
+                           ("R20", "10k", 179.25, 32.4), ("R18", "330R", 156.6, 52.0), ("R6", "100k", 75.8, 69.0),
                            ("R7", "10k", 75.8, 72.0), ("R8", "100k", 99.8, 69.0), ("R9", "10k", 99.8, 72.0),
                            ("R21", "100k", 38.2, 65.5), ("R22", "10k", 38.2, 68.5), ("R23", "22k", 50.8, 65.5),
                            ("R24", "10k", 50.8, 68.5)):
-    text(f"{ref_} {val_}", x_ + (3.81 if ref_ in ("R6", "R7", "R8", "R9") else 5.08), y_, 0.6, bold=True)       # inside the resistor's outline
+    if ref_ in ("R4", "R5", "R19", "R20"):                        # standing in a row beside R2, read bottom to top
+        text(f"{ref_} {val_}", x_, y_ + 5.08, 0.6, bold=True, rot=90)
+    else:
+        text(f"{ref_} {val_}", x_ + (3.81 if ref_ in ("R6", "R7", "R8", "R9") else 5.08), y_, 0.6, bold=True)       # inside the resistor's outline
 for r_ in ("R21", "R22", "R23", "R24"):
     board.FindFootprintByReference(r_).Reference().SetVisible(False)
 text("VIN METER", 43.28, 70.6, 0.8, bold=True)
@@ -407,10 +411,11 @@ VALUES = [  # (text, x, y, rotation)
     ("100nF", 70.5, 72.6, 0), ("100nF", 94.9, 72.6, 0), ("100nF", 151.5, 54.6, 0), ("100nF", 33.0, 66.1, 0),
     ("TBD62003APG", 73.6, 58.5, 0), ("TBD62003APG", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
     ("330uF 35V", 184.6, 21.0, 90),
-    ("10k", 129.5, 37.5, 90), ("100k", 165.25, 37.5, 90), ("330R", 154.1, 48.6, 0),
+    ("10k", 129.5, 37.5, 90), ("330R", 154.1, 48.6, 0),
 ]
 for t, x, y, r in VALUES:
     text(t, x, y, 0.8, rot=r)
+text("R2 100k", 165.25, 37.48, 0.6, bold=True, rot=90)   # styled like R4, R5, R19, R20 beside it
 
 # board name, dedication (with a heart drawn as a silkscreen shape) and licence: three lines centred on one axis
 import math
