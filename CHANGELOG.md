@@ -13,6 +13,7 @@ First published version.
 - USB-C power out for the touch remote (J22), RS-485 module header (J23), 10-pin spare GPIO header (J21)
 - Supply meters on the 5 V buck module's input (GPIO7) and output (GPIO9)
 - Every resistor lies flat (no upright parts), each labelled with its reference and value on the silkscreen
+- No tracks or vias within 3.5 mm of the module standoff holes; colour-coded trace maps for review (`docs/img/traces_*.svg`)
 - Light guard: a rated voltage and brightness cap per room and RGB strip; lights on a higher supply than their rating are locked off
 - Part values and order numbers on the silkscreen; no-warranty notice with a QR code linking to WARRANTY.md
 - Supply sense dividers: each pixel strip's supply (R4/R5 to GPIO8, R19/R20 to GPIO6) and each light bank after its fuse (R6-R9 to GPIO4, GPIO5)

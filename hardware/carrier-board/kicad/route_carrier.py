@@ -54,7 +54,8 @@ for net in board.GetNetInfo().NetsByName().values():
 for t in list(board.GetTracks()):
     board.Remove(t)
 for z in list(board.Zones()):
-    board.Remove(z)
+    if not z.GetIsRuleArea():          # keep the standoff keepouts from build_carrier.py; only old pours go
+        board.Remove(z)
 
 P.SaveBoard(PCB, board)
 assert P.ExportSpecctraDSN(board, DSN), "DSN export failed"

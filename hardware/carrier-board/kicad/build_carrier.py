@@ -469,5 +469,28 @@ for i, line in enumerate(["HOBBYIST DESIGN", "MADE WITH CLAUDE", "NO WARRANTY", 
 text("github.com/rsweetzir/smart-dollhouse/blob/main/WARRANTY.md", 101.0, 97.6, 0.8, just=-1)
 
 board.SetCopperLayerCount(2)
+# ---- no tracks or vias under the metal standoffs and screw heads ------------------------------------------
+# M3 standoffs (5.5 mm across flats) and washers (7 mm) sit on both faces at the PCA9685 and LM2596 holes: keep
+# every track and via at least 3.5 mm from those hole centres, so a scratched mask can't short one to a standoff.
+# The ground pour may still fill there.
+import math as _m
+def standoff_keepout(x, y, r=3.5):
+    z = P.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowZoneFills(False); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    ls = P.LSET(); ls.AddLayer(P.F_Cu); ls.AddLayer(P.B_Cu); z.SetLayerSet(ls)
+    ol = z.Outline(); ol.NewOutline()
+    for k in range(24):
+        a = 2 * _m.pi * k / 24
+        ol.Append(mm(x + r * _m.cos(a)), mm(y + r * _m.sin(a)))
+    board.Add(z)
+for h in ("H5", "H6", "H7", "H8"):
+    c = board.FindFootprintByReference(h).GetPosition()
+    standoff_keepout(P.ToMM(c.x), P.ToMM(c.y))
+for pad in board.FindFootprintByReference("U6").Pads():
+    if pad.GetAttribute() == P.PAD_ATTRIB_NPTH:
+        standoff_keepout(P.ToMM(pad.GetPosition().x), P.ToMM(pad.GetPosition().y))
+
 P.SaveBoard(OUT, board)
 print("wrote", OUT, "footprints:", len(board.GetFootprints()), "nets:", len(nets))
