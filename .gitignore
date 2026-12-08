@@ -1,0 +1,20 @@
+# ESPHome build output and secrets
+firmware/.esphome/
+.esphome/
+secrets.yaml
+*.bin
+
+# Generated web bundle (run firmware/web/build.py)
+firmware/web/dollhouse.js
+
+# KiCad backups, locks and routing scratch files
+*.kicad_prl
+*-backups/
+*.lck
+fp-info-cache
+hardware/carrier-board/kicad/carrier.dsn
+hardware/carrier-board/kicad/carrier.ses
+
+# Python and OS clutter
+__pycache__/
+.DS_Store

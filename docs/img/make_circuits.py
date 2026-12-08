@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 JRS. CERN-OHL-S-2.0.
+"""Draws the simplified circuit diagrams in docs/img/ (circuit_*.svg).
+
+Wire colours follow the breadboard build:
+  yellow 12 V, red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE,
+  blue PWM channel, brown light return, green wall switch, teal pixel data, cyan serial.
+Run:  python3 docs/img/make_circuits.py
+"""
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent
+COL = {
+    "12V": "#eab308", "5V": "#dc2626", "3V3": "#f97316", "GND": "#1f2328",
+    "SDA": "#7c3aed", "SCL": "#6b7280", "OE": "#ffffff", "PWM": "#2563eb",
+    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2",
+}
+NAME = {
+    "12V": "12 V", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
+    "OE": "PCA9685 OE", "PWM": "PWM channel", "RET": "Light return (switched to ground)", "SW": "Wall switch",
+    "DATA": "Pixel data", "UART": "Serial (UART)",
+}
+FONT = "font-family='Helvetica, Arial, sans-serif'"
+
+
+class D:
+    def __init__(self, w, h, title, sub=""):
+        self.w, self.h, self.el, self.used = w, h + 46, [], []
+        self.text(16, 26, title, 17, weight="700")
+        if sub:
+            self.text(16, 45, sub, 12, fill="#57606a")
+
+    def use(self, c):
+        if c not in self.used:
+            self.used.append(c)
+
+    def text(self, x, y, s, size=12, anchor="start", weight="400", fill="#1f2328"):
+        s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        self.el.append(f"<text x='{x}' y='{y}' {FONT} font-size='{size}' font-weight='{weight}' "
+                       f"text-anchor='{anchor}' fill='{fill}'>{s}</text>")
+
+    def wire(self, pts, c, label=None, at=0, dx=0, dy=-6):
+        self.use(c)
+        d = "M" + " L".join(f"{x},{y}" for x, y in pts)
+        if c == "OE":                                     # white wire: thin black outline
+            self.el.append(f"<path d='{d}' fill='none' stroke='#1f2328' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>")
+            self.el.append(f"<path d='{d}' fill='none' stroke='#ffffff' stroke-width='3.6' stroke-linejoin='round' stroke-linecap='round'/>")
+        else:
+            self.el.append(f"<path d='{d}' fill='none' stroke='{COL[c]}' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>")
+        if label:
+            (x1, y1), (x2, y2) = pts[at], pts[at + 1]
+            self.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy, label, 11, "middle", "600", "#3d444d")
+
+    def dot(self, x, y, c):
+        self.el.append(f"<circle cx='{x}' cy='{y}' r='4.5' fill='{COL[c]}' stroke='#1f2328' stroke-width='1'/>")
+
+    def box(self, x, y, w, h, title, sub="", fill="#f6f8fa"):
+        self.el.append(f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='6' fill='{fill}' stroke='#1f2328' stroke-width='1.5'/>")
+        self.text(x + w / 2, y + 17, title, 12.5, "middle", "700")
+        if sub:
+            for i, line in enumerate(sub.split("\n")):
+                self.text(x + w / 2, y + 32 + 13 * i, line, 10.5, "middle", fill="#57606a")
+
+    def pin(self, x, y, label, side="l"):
+        """A pin name just inside a box edge at (x, y)."""
+        self.el.append(f"<circle cx='{x}' cy='{y}' r='3' fill='#1f2328'/>")
+        if side == "l":
+            self.text(x + 7, y + 4, label, 10.5, "start", "600")
+        elif side == "r":
+            self.text(x - 7, y + 4, label, 10.5, "end", "600")
+        elif side == "t":
+            self.text(x, y + 15, label, 10.5, "middle", "600")
+        else:
+            self.text(x, y - 8, label, 10.5, "middle", "600")
+
+    def part(self, x, y, kind, ref, val, vertical=False, flip=False):
+        """Two-terminal part centred on (x, y), 50 px long. Returns its two ends."""
+        a, b = ((x, y - 25), (x, y + 25)) if vertical else ((x - 25, y), (x + 25, y))
+        g = f"<g transform='translate({x},{y}) rotate({90 if vertical else 0}) rotate({180 if flip else 0})'>"
+        s = "stroke='#1f2328' stroke-width='1.6'"
+        if kind == "R":
+            body = f"<rect x='-16' y='-6' width='32' height='12' fill='#fff' {s}/>"
+        elif kind == "F":
+            body = f"<rect x='-16' y='-6' width='32' height='12' fill='#fff' {s}/><line x1='-16' y1='0' x2='16' y2='0' {s}/>"
+        elif kind in ("Dio", "TVS"):                      # anode on the left, cathode (bar) on the right
+            body = f"<polygon points='-10,-9 -10,9 8,0' fill='#fff' {s}/><line x1='8' y1='-9' x2='8' y2='9' {s}/>"
+            if kind == "TVS":
+                body += f"<line x1='8' y1='-9' x2='12' y2='-12' {s}/><line x1='8' y1='9' x2='4' y2='12' {s}/>"
+        elif kind == "C":
+            body = f"<line x1='-4' y1='-11' x2='-4' y2='11' {s}/><line x1='4' y1='-11' x2='4' y2='11' {s}/>"
+        elif kind == "CP":                                # + on the left plate
+            body = (f"<line x1='-4' y1='-11' x2='-4' y2='11' {s}/><path d='M5,-11 Q1,0 5,11' fill='none' {s}/>"
+                    f"<text x='-13' y='-6' {FONT} font-size='11' text-anchor='middle'>+</text>")
+        elif kind == "NTC":
+            body = (f"<rect x='-16' y='-6' width='32' height='12' fill='#fff' {s}/>"
+                    f"<line x1='-18' y1='10' x2='18' y2='-10' {s}/>")
+        lead = f"<line x1='-25' y1='0' x2='{-16 if kind in ('R', 'F', 'NTC') else -10 if kind in ('Dio', 'TVS') else -4}' y2='0' {s}/>" \
+               f"<line x1='{16 if kind in ('R', 'F', 'NTC') else 8 if kind in ('Dio', 'TVS') else 4}' y1='0' x2='25' y2='0' {s}/>"
+        self.el.append(g + lead + body + "</g>")
+        if vertical:
+            self.text(x + 18, y - 2, ref, 11, "start", "700")
+            self.text(x + 18, y + 11, val, 10.5, "start", fill="#57606a")
+        else:
+            self.text(x, y - 15, ref, 11, "middle", "700")
+            self.text(x, y + 24, val, 10.5, "middle", fill="#57606a")
+        return (b, a) if flip else (a, b)
+
+    def gnd(self, x, y):
+        self.use("GND")
+        self.el.append(f"<g stroke='#1f2328' stroke-width='2'><line x1='{x}' y1='{y}' x2='{x}' y2='{y + 8}'/>"
+                       f"<line x1='{x - 10}' y1='{y + 8}' x2='{x + 10}' y2='{y + 8}'/>"
+                       f"<line x1='{x - 6}' y1='{y + 12}' x2='{x + 6}' y2='{y + 12}'/>"
+                       f"<line x1='{x - 2}' y1='{y + 16}' x2='{x + 2}' y2='{y + 16}'/></g>")
+
+    def note(self, x, y, lines, size=11):
+        for i, line in enumerate(lines):
+            self.text(x, y + i * (size + 4), line, size, fill="#3d444d")
+
+    def save(self, name):
+        y = self.h - 22
+        x = 16
+        self.el.append(f"<line x1='12' y1='{y - 18}' x2='{self.w - 12}' y2='{y - 18}' stroke='#d0d7de'/>")
+        for c in self.used:
+            if c == "OE":
+                self.el.append(f"<rect x='{x}' y='{y - 7}' width='22' height='6' fill='#fff' stroke='#1f2328' stroke-width='1.2'/>")
+            else:
+                self.el.append(f"<rect x='{x}' y='{y - 7}' width='22' height='6' fill='{COL[c]}'/>")
+            self.text(x + 28, y, NAME[c], 11, fill="#3d444d")
+            x += 40 + 6.2 * len(NAME[c])
+        svg = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {self.w} {self.h}' width='{self.w}' height='{self.h}'>"
+               f"<rect width='100%' height='100%' fill='#ffffff'/>" + "".join(self.el) + "</svg>\n")
+        (OUT / name).write_text(svg, encoding="utf-8")
+        print("wrote", name)
+
+
+# ---- 1. 12 V input --------------------------------------------------------------------------------
+d = D(820, 260, "12 V input: J1, F1, D1, D4", "One 12 V DC supply feeds the whole board. The lights run directly from it.")
+d.box(20, 90, 120, 105, "J1", "12 V DC in")
+d.pin(140, 140, "1 +12V", "r"); d.pin(140, 175, "2 GND", "r")
+f1 = d.part(220, 140, "F", "F1", "3 A polyfuse")
+d.wire([(140, 140), f1[0]], "12V")
+d1 = d.part(340, 140, "Dio", "D1", "1N5822")
+d.wire([f1[1], d1[0]], "12V")
+d.wire([d1[1], (660, 140)], "12V", "+12V bus", 0, 60)
+d.text(668, 136, "to U6 (5 V buck),", 11); d.text(668, 150, "JP1, JP2, JP3", 11)
+d.dot(450, 140, "12V")
+t = d.part(450, 190, "TVS", "D4", "1.5KE18A", vertical=True, flip=True)
+d.wire([(450, 140), t[1]], "12V"); d.wire([t[0], (450, 225)], "GND"); d.gnd(450, 225)
+d.wire([(140, 175), (170, 175), (170, 225)], "GND"); d.gnd(170, 225)
+d.note(530, 185, ["F1 trips on a short anywhere on the board.", "D1 blocks a supply connected backwards.",
+                  "D4 clamps spikes when the supply is", "plugged in or switched off."])
+d.save("circuit_12v_input.svg")
+
+# ---- 2. 5 V supply --------------------------------------------------------------------------------
+d = D(840, 270, "5 V supply: U6 buck module, F2, D3, C1, C2", "An LM2596 module makes 5 V from the 12 V bus. Set it to 5.0 V before fitting.")
+d.wire([(20, 140), (120, 140)], "12V", "+12V", 0)
+d.box(120, 80, 150, 125, "U6 LM2596", "buck module, 5.0 V")
+d.pin(120, 140, "IN+", "l"); d.pin(120, 180, "IN-", "l"); d.pin(270, 140, "OUT+", "r"); d.pin(270, 180, "OUT-", "r")
+d.wire([(120, 180), (90, 180), (90, 225)], "GND"); d.gnd(90, 225)
+d.wire([(270, 180), (300, 180), (300, 225)], "GND"); d.gnd(300, 225)
+f2 = d.part(360, 140, "F", "F2", "2 A polyfuse")
+d.wire([(270, 140), f2[0]], "5V")
+d.wire([f2[1], (800, 140)], "5V", "+5V bus", 0, 150)
+for x, ref, val, kind in [(450, "D3", "SA5.0A", "TVS"), (540, "C1", "1000 µF", "CP"), (630, "C2", "1000 µF", "CP")]:
+    d.dot(x, 140, "5V")
+    p = d.part(x, 190, kind, ref, val, vertical=True, flip=(kind == "TVS"))
+    d.wire([(x, 140), p[1] if kind == "TVS" else p[0]], "5V")
+    d.wire([p[0] if kind == "TVS" else p[1], (x, 228)], "GND"); d.gnd(x, 228)
+d.note(712, 172, ["+5V feeds the ESP32", "(D2), 74AHCT125,", "JP1-JP3 and USB-C", "out (J22)."])
+d.note(20, 268, ["If U6 is ever set too high, D3 conducts above about 6 V and F2 trips, so the 5 V parts are protected."])
+d.save("circuit_5v_supply.svg")
+
+# ---- 3. ESP32 power and 3.3 V -----------------------------------------------------------------------
+d = D(840, 280, "ESP32 power and the 3.3 V rail: D2, C3", "The ESP32 runs from the 5 V bus or from its own USB-C socket, whichever is higher.")
+d.wire([(20, 130), (110, 130)], "5V", "+5V bus", 0)
+d2 = d.part(160, 130, "Dio", "D2", "SS34 Schottky")
+d.wire([(110, 130), d2[0]], "5V")
+d.wire([d2[1], (380, 130)], "5V", "ESP 5V", 0, 30)
+d.dot(270, 130, "5V")
+c3 = d.part(270, 180, "CP", "C3", "470 µF", vertical=True)
+d.wire([(270, 130), c3[0]], "5V"); d.wire([c3[1], (270, 218)], "GND"); d.gnd(270, 218)
+d.box(380, 80, 170, 140, "U4 ESP32-S3", "Freenove WROOM N8R8")
+d.pin(380, 130, "5V", "l"); d.pin(380, 195, "GND", "l"); d.pin(550, 130, "3V3 out", "r")
+d.text(465, 175, "USB-C for flashing", 10.5, "middle", fill="#57606a")
+d.wire([(380, 195), (345, 195), (345, 225)], "GND"); d.gnd(345, 225)
+d.wire([(550, 130), (820, 130)], "3V3", "3.3 V rail", 0, 70)
+d.note(565, 160, ["The ESP32's own regulator makes 3.3 V for", "the PCA9685 (J14 VCC), OLED (J11),", "thermistor divider (R2), OE pull-up (R1)",
+                  "and the 3V3 pins of J21 and J23.", "Nothing above 3.3 V may reach these."])
+d.note(20, 268, ["D2 stops the board's 5 V flowing back into a computer plugged into the ESP32's USB-C.",
+                 "On USB alone, the ESP32, PCA9685 and OLED run; the lights need the 12 V supply."])
+d.save("circuit_esp32_power.svg")
+
+# ---- 4. One zone (room) -----------------------------------------------------------------------------
+d = D(900, 410, "One zone: light and wall switch (room 1 shown; all eight are the same)",
+      "Room connector J3: 1 LIGHT+, 2 LIGHT−, 3 GND, 4 SW. The other rooms are listed in docs/circuits.md.")
+d.box(20, 80, 150, 100, "U5 PCA9685", "16-channel PWM")
+d.pin(170, 150, "CH 0", "r")
+d.box(260, 80, 120, 100, "J15", "ribbon CH 0-3")
+d.pin(260, 150, "pin 4", "l")
+d.wire([(170, 150), (260, 150)], "PWM", "ribbon", 0)
+d.box(470, 80, 150, 150, "U1 ULN2003A", "zones 1-4, RGB 1")
+d.pin(470, 150, "1 IN1", "l"); d.pin(620, 150, "16 OUT1", "r"); d.pin(470, 205, "8 GND", "l"); d.pin(620, 205, "9 COM", "r")
+d.wire([(380, 150), (470, 150)], "PWM", "PWM", 0)
+d.wire([(470, 205), (440, 205), (440, 235)], "GND"); d.gnd(440, 235)
+d.box(730, 80, 150, 300, "J3  ROOM 1", "JST-XH 4-pin")
+d.pin(730, 130, "2 LIGHT−", "l"); d.pin(730, 175, "1 LIGHT+", "l"); d.pin(730, 290, "4 SW", "l"); d.pin(730, 345, "3 GND", "l")
+d.wire([(620, 150), (680, 150), (680, 130), (730, 130)], "RET")
+d.wire([(620, 205), (660, 205), (660, 175), (730, 175)], "12V")
+d.dot(660, 205, "12V")
+fz = d.part(570, 285, "F", "F4", "1 A polyfuse")
+d.wire([fz[1], (660, 285), (660, 205)], "12V")
+d.box(400, 255, 90, 60, "JP1", "12V / 5V")
+d.wire([(490, 285), fz[0]], "12V")
+d.wire([(350, 270), (400, 270)], "12V", "+12V", 0); d.wire([(350, 300), (400, 300)], "5V", "+5V", 0, 0, 16)
+r = d.part(570, 350, "R", "R10", "4.7 kΩ")
+d.wire([(730, 290), (700, 290), (700, 350), r[1]], "SW")
+d.wire([r[0], (330, 350)], "SW", "to ESP32 GPIO4 (switch 1)", 0, -40)
+d.wire([(730, 345), (712, 345), (712, 385)], "GND"); d.gnd(712, 385)
+d.note(20, 215, ["The firmware sets PCA channel 0's duty", "cycle (0-100 %, 1 kHz). The ULN2003A", "switches LIGHT− to ground with it,",
+                 "so the light dims smoothly.", "COM (pin 9) protects the ULN from", "the light's switch-off spikes."], 10.5)
+d.note(20, 398, ["Wall switch: the tactile button joins SW and GND. The ESP32's internal pull-up holds the pin high and a press",
+                 "pulls it low. R10 limits the current if 12 V ever reaches the switch wire."], 10.5)
+d.save("circuit_zone.svg")
+
+# ---- 5. RGB strip --------------------------------------------------------------------------------
+d = D(880, 340, "RGB strip (RGB 1 shown; RGB 2 is the same on U2)",
+      "J17: 1 LIGHT+, 2 R−, 3 G−, 4 B−. Common-anode strips only (pads marked 12V, R, G, B).")
+d.box(20, 80, 150, 190, "U5 PCA9685", "ribbon J19 (CH 8-11)")
+d.box(440, 80, 170, 190, "U1 ULN2003A", "outputs 5-7")
+d.box(720, 80, 150, 190, "J17  RGB 1", "JST-XH 4-pin")
+for i, (ch, out, pin, lab) in enumerate([(8, "12 OUT5", "2 R−", "red"), (9, "11 OUT6", "3 G−", "green"), (10, "10 OUT7", "4 B−", "blue")]):
+    y = 135 + 40 * i
+    d.pin(170, y, f"CH {ch}", "r")
+    d.wire([(170, y), (440, y)], "PWM", lab, 0)
+    d.pin(440, y, f"{5 + i} IN{5 + i}", "l"); d.pin(610, y, out, "r")
+    d.wire([(610, y), (720, y)], "RET")
+    d.pin(720, y, pin, "l")
+d.pin(720, 250, "1 LIGHT+", "l")
+d.wire([(560, 300), (690, 300), (690, 250), (720, 250)], "12V", "LIGHT1+ (after F4)", 0)
+d.note(20, 300, ["Each colour is one ULN channel switching that colour's return to ground; the firmware's colour",
+                 "picker sets the three PWM channels. LIGHT+ follows JP1 (12 V or 5 V) and shares F4 (1 A) with",
+                 "rooms 1-4. Keep each colour under about 250 mA, roughly 50-60 cm of 5050 strip."], 11)
+d.save("circuit_rgb_strip.svg")
+
+# ---- 6. PCA9685 control -----------------------------------------------------------------------------
+d = D(820, 375, "PCA9685 control: J14 ribbon, R1", "Five wires from J14 to the module's control header. The module's V+ terminal stays empty.")
+d.box(20, 80, 170, 210, "U4 ESP32-S3")
+d.box(600, 80, 200, 210, "U5 PCA9685", "control header via J14")
+rows = [("3V3", "3V3", "VCC", 125), ("SDA", "GPIO1", "SDA", 165), ("SCL", "GPIO2", "SCL", 205), ("OE", "GPIO42", "OE", 245)]
+for c, a, b, y in rows:
+    d.pin(190, y, a, "r"); d.pin(600, y, b, "l")
+    d.wire([(190, y), (600, y)], c)
+d.pin(600, 275, "GND", "l"); d.wire([(600, 275), (565, 275), (565, 300)], "GND"); d.gnd(565, 300)
+d.dot(420, 245, "OE")
+r1 = d.part(420, 290, "R", "R1", "10 kΩ", vertical=True)
+d.wire([(420, 245), r1[0]], "OE"); d.wire([r1[1], (420, 330), (470, 330)], "3V3"); d.text(476, 334, "3V3", 11, "start", "600")
+d.note(20, 360, ["OE is active low. R1 holds it high, so every light stays off until the firmware starts and pulls GPIO42 low."], 10.5)
+d.save("circuit_pca9685.svg")
+
+# ---- 7. Pixels -------------------------------------------------------------------------------------
+d = D(860, 320, "Addressable pixels: U3 74AHCT125, R3, JP3, C4, J13",
+      "The ESP32's 3.3 V data is lifted to 5 V. The strip's supply is 5 V or 12 V, chosen by JP3.")
+d.box(20, 80, 130, 90, "U4 ESP32-S3")
+d.pin(150, 140, "GPIO38", "r")
+d.box(280, 80, 150, 100, "U3 74AHCT125", "buffer 1, VCC 5 V")
+d.pin(280, 140, "2 1A", "l"); d.pin(430, 140, "3 1Y", "r")
+d.wire([(150, 140), (280, 140)], "DATA", "3.3 V data", 0)
+r3 = d.part(500, 140, "R", "R3", "330 Ω")
+d.wire([(430, 140), r3[0]], "DATA"); d.wire([r3[1], (700, 140)], "DATA", "5 V data", 0)
+d.box(700, 80, 140, 220, "J13  PIXELS", "3.5 mm terminal")
+d.pin(700, 140, "2 DIN", "l"); d.pin(700, 215, "1 PIX+", "l"); d.pin(700, 270, "3 GND", "l")
+d.box(470, 195, 90, 60, "JP3", "12V / 5V")
+d.wire([(420, 210), (470, 210)], "12V", "+12V", 0); d.wire([(420, 240), (470, 240)], "5V", "+5V", 0, 0, 16)
+d.wire([(560, 215), (700, 215)], "12V", "PIX+", 0, 50)
+d.dot(600, 215, "12V")
+c4 = d.part(600, 260, "CP", "C4", "1000 µF 25 V", vertical=True)
+d.wire([(600, 215), c4[0]], "12V"); d.wire([c4[1], (600, 295)], "GND"); d.gnd(600, 295)
+d.wire([(700, 270), (685, 270), (685, 300)], "GND"); d.gnd(685, 300)
+d.note(20, 200, ["Unused buffers: OE pins 4, 10, 13", "to 5 V (off), inputs 5, 9, 12 to GND.", "",
+                 "5V setting: WS2812B / SK6812.", "12V setting: WS2815 / WS2814.", "Set JP3 before connecting a strip."], 10.5)
+d.save("circuit_pixels.svg")
+
+# ---- 8. OLED and thermistor -----------------------------------------------------------------------
+d = D(860, 320, "Thermostat display and temperature: J11, J12, R2",
+      "The OLED shares the I²C bus with the PCA9685. The thermistor forms a divider read on GPIO10.")
+d.box(20, 80, 150, 210, "U4 ESP32-S3")
+d.box(380, 80, 160, 170, "J11  OLED", "SSD1306, 128 x 32")
+for c, a, b, y in [("3V3", "3V3", "2 VCC", 130), ("SDA", "GPIO1", "4 SDA", 165), ("SCL", "GPIO2", "3 SCL", 200)]:
+    d.pin(170, y, a, "r"); d.pin(380, y, b, "l"); d.wire([(170, y), (380, y)], c)
+d.pin(380, 235, "1 GND", "l"); d.wire([(380, 235), (350, 235), (350, 250)], "GND"); d.gnd(350, 250)
+d.pin(170, 270, "GPIO10", "r")
+d.wire([(170, 270), (640, 270)], "DATA", "TEMP", 0, -170)
+d.dot(640, 270, "DATA")
+r2 = d.part(640, 200, "R", "R2", "10 kΩ", vertical=True)
+d.wire([r2[1], (640, 270)], "DATA"); d.wire([r2[0], (640, 130), (600, 130)], "3V3"); d.text(596, 134, "3V3", 11, "end", "600")
+d.box(700, 225, 140, 95, "J12  TEMP", "10 k NTC, B 3950")
+d.pin(700, 270, "1", "l"); d.pin(700, 300, "2", "l")
+d.wire([(640, 270), (700, 270)], "DATA")
+d.wire([(700, 300), (675, 300), (675, 318)], "GND"); d.gnd(675, 318)
+d.save("circuit_thermostat.svg")
+
+# ---- 9. USB-C out, RS-485, spare GPIO ------------------------------------------------------------
+d = D(860, 320, "Expansion: J22 USB-C power out, J23 RS-485, J21 spare GPIO",
+      "J22 powers the touch remote. J23 takes a 3.3 V auto-direction TTL-to-RS-485 module.")
+d.wire([(20, 130), (120, 130)], "5V", "+5V bus", 0)
+f3 = d.part(170, 130, "F", "F3", "1 A polyfuse")
+d.wire([(120, 130), f3[0]], "5V"); d.wire([f3[1], (300, 130)], "5V")
+d.box(300, 80, 160, 120, "J22  USB-C", "XN005, 5 V out only")
+d.pin(300, 130, "4 V", "l"); d.pin(300, 175, "1 G", "l")
+d.wire([(300, 175), (270, 175), (270, 205)], "GND"); d.gnd(270, 205)
+d.text(380, 222, "D+, D− (pins 2, 3) not connected", 10.5, "middle", fill="#57606a")
+d.box(520, 80, 130, 170, "U4 ESP32-S3")
+d.box(720, 80, 120, 170, "J23  RS-485", "to the module")
+for c, a, b, y in [("3V3", "3V3", "1 3V3", 125), ("UART", "GPIO40 TX", "2 TX", 160), ("UART", "GPIO41 RX", "3 RX", 195)]:
+    d.pin(650, y, a, "r"); d.pin(720, y, b, "l"); d.wire([(650, y), (720, y)], c)
+d.pin(720, 230, "4 GND", "l"); d.wire([(720, 230), (700, 230), (700, 255)], "GND"); d.gnd(700, 255)
+d.note(20, 285, ["J21 (17 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 8, 9 (analog), 11, 12, 13, 14 (SPI), 21, 39, 47,",
+                 "TX 43, RX 44, GND, 5V. TX 43 / RX 44 share the USB serial port used for flashing. Boot pins (0, 3, 45, 46),",
+                 "USB (19, 20), PSRAM (35-37) and the on-board LED (48) are left off."], 11)
+d.save("circuit_expansion.svg")

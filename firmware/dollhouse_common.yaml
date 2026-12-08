@@ -1,0 +1,236 @@
+# Copyright (c) 2026 JRS. GPL-3.0.
+# Shared logic for the Smart Dollhouse lighting controller.
+# Pins come from substitutions in the device file (dollhouse.yaml).
+#
+# 8 zones + 6 AUX on a PCA9685 -> 2x ULN2003A (12 V low-side)
+# The six AUX channels drive two RGB strips (dollhouse_aux_2rgb.yaml, which also defines the aux_off script).
+# 8 wall switches direct to GPIO: tap toggles, double click goes to 100 % (or off), hold dims up or down.
+# Addressable RGBW pixels on one data pin (via 74AHCT125 level shifter)
+
+logger:
+wifi:
+  ap:
+    ssid: "Dollhouse Setup"
+captive_portal:
+api:
+ota:
+  - platform: esphome
+web_server:
+  port: 80
+  version: 3
+  # Custom page: web/src/app.js + docs, bundled by web/build.py into web/dollhouse.js.
+  # js_url "" stops the stock ESPHome page loading, so ours replaces it.
+  css_include: web/dollhouse.css
+  js_include: web/dollhouse.js
+  js_url: ""
+
+esphome:
+  includes:
+    - dollhouse_levels.h            # per-channel RGBW levels
+  on_boot:                         # a list, so packages' on_boot entries add to it instead of replacing it
+    - priority: 600
+      then:
+        - output.turn_on: pca_oe   # PCA9685 outputs on once firmware runs
+
+i2c:
+  sda: ${i2c_sda}
+  scl: ${i2c_scl}
+  frequency: 400kHz
+
+pca9685:
+  - id: pwm
+    frequency: 1000
+
+output:
+  - platform: gpio                # OE is active low; 10k pull-up keeps lights dark at boot
+    id: pca_oe
+    pin: { number: "${pca_oe}", inverted: true }
+  - { platform: pca9685, id: z1_out,   pca9685_id: pwm, channel: 0 }
+  - { platform: pca9685, id: z2_out,   pca9685_id: pwm, channel: 1 }
+  - { platform: pca9685, id: z3_out,   pca9685_id: pwm, channel: 2 }
+  - { platform: pca9685, id: z4_out,   pca9685_id: pwm, channel: 3 }
+  - { platform: pca9685, id: z5_out,   pca9685_id: pwm, channel: 4 }
+  - { platform: pca9685, id: z6_out,   pca9685_id: pwm, channel: 5 }
+  - { platform: pca9685, id: z7_out,   pca9685_id: pwm, channel: 6 }
+  - { platform: pca9685, id: z8_out,   pca9685_id: pwm, channel: 7 }
+  - { platform: pca9685, id: aux1_out, pca9685_id: pwm, channel: 8 }
+  - { platform: pca9685, id: aux2_out, pca9685_id: pwm, channel: 9 }
+  - { platform: pca9685, id: aux3_out, pca9685_id: pwm, channel: 10 }
+  - { platform: pca9685, id: aux4_out, pca9685_id: pwm, channel: 11 }
+  - { platform: pca9685, id: aux5_out, pca9685_id: pwm, channel: 12 }
+  - { platform: pca9685, id: aux6_out, pca9685_id: pwm, channel: 13 }
+
+light:
+  - { platform: monochromatic, id: zone1, name: "Zone 1", output: z1_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone2, name: "Zone 2", output: z2_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone3, name: "Zone 3", output: z3_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone4, name: "Zone 4", output: z4_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone5, name: "Zone 5", output: z5_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone6, name: "Zone 6", output: z6_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone7, name: "Zone 7", output: z7_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - { platform: monochromatic, id: zone8, name: "Zone 8", output: z8_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
+  - platform: esp32_rmt_led_strip # addressable RGBW chain
+    id: pixels
+    name: "Pixels (all)"
+    pin: ${pixel_pin}
+    chipset: SK6812
+    is_rgbw: true
+    rgb_order: GRB
+    num_leds: ${num_pixels}
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - lambda: |-
+          float lv[4];
+          dh_read_levels(id(pixels), lv);
+          id(px_r).publish_state(lv[0]);
+          id(px_g).publish_state(lv[1]);
+          id(px_b).publish_state(lv[2]);
+          id(px_w).publish_state(lv[3]);
+
+script:
+  - id: all_off
+    then:
+      - light.turn_off: zone1
+      - light.turn_off: zone2
+      - light.turn_off: zone3
+      - light.turn_off: zone4
+      - light.turn_off: zone5
+      - light.turn_off: zone6
+      - light.turn_off: zone7
+      - light.turn_off: zone8
+      - script.execute: aux_off
+      - light.turn_off: pixels
+
+# Wall switches: tap = toggle; double click = fade to 100 % (or off from 100 %);
+# hold = dim up or down while held, opposite to the last hold (see dollhouse_levels.h).
+interval:
+  - interval: 50ms
+    then:
+      - lambda: |-
+          static esphome::light::LightState *const zones[dh::ZONES] = {
+              id(zone1), id(zone2), id(zone3), id(zone4), id(zone5), id(zone6), id(zone7), id(zone8)};
+          dh::ramp_tick(zones);
+
+binary_sensor:
+  - platform: gpio
+    name: "Switch 1"
+    pin: { number: "${sw1}", mode: { input: true, pullup: "${sw1_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone1));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone1 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(0, id(zone1));" ] }
+    on_release: [ lambda: "dh::hold_end(0);" ]
+  - platform: gpio
+    name: "Switch 2"
+    pin: { number: "${sw2}", mode: { input: true, pullup: "${sw2_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone2));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone2 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(1, id(zone2));" ] }
+    on_release: [ lambda: "dh::hold_end(1);" ]
+  - platform: gpio
+    name: "Switch 3"
+    pin: { number: "${sw3}", mode: { input: true, pullup: "${sw3_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone3));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone3 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(2, id(zone3));" ] }
+    on_release: [ lambda: "dh::hold_end(2);" ]
+  - platform: gpio
+    name: "Switch 4"
+    pin: { number: "${sw4}", mode: { input: true, pullup: "${sw4_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone4));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone4 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(3, id(zone4));" ] }
+    on_release: [ lambda: "dh::hold_end(3);" ]
+  - platform: gpio
+    name: "Switch 5"
+    pin: { number: "${sw5}", mode: { input: true, pullup: "${sw5_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone5));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone5 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(4, id(zone5));" ] }
+    on_release: [ lambda: "dh::hold_end(4);" ]
+  - platform: gpio
+    name: "Switch 6"
+    pin: { number: "${sw6}", mode: { input: true, pullup: "${sw6_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone6));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone6 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(5, id(zone6));" ] }
+    on_release: [ lambda: "dh::hold_end(5);" ]
+  - platform: gpio
+    name: "Switch 7"
+    pin: { number: "${sw7}", mode: { input: true, pullup: "${sw7_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone7));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone7 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(6, id(zone7));" ] }
+    on_release: [ lambda: "dh::hold_end(6);" ]
+  - platform: gpio
+    name: "Switch 8"
+    pin: { number: "${sw8}", mode: { input: true, pullup: "${sw8_pullup}" }, inverted: true }
+    filters: [ delayed_on: 20ms, delayed_off: 20ms ]
+    on_multi_click:
+      - { timing: [ "ON for at most 0.4s", "OFF for at most 0.35s", "ON for at most 0.4s", "OFF for at least 0.2s" ], then: [ lambda: "dh::double_click(id(zone8));" ] }
+      - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone8 ] }
+      - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(7, id(zone8));" ] }
+    on_release: [ lambda: "dh::hold_end(7);" ]
+
+# Per-channel levels (0-100 %) for the RGBW pixels (the AUX lights' levels are in their own file). They follow the light when it is
+# changed elsewhere (wall switch, Home Assistant) through the lights' on_state.
+number:
+  - platform: template
+    id: px_r
+    name: "Pixels Red"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels), x, id(px_g).state, id(px_b).state, id(px_w).state);'
+  - platform: template
+    id: px_g
+    name: "Pixels Green"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels), id(px_r).state, x, id(px_b).state, id(px_w).state);'
+  - platform: template
+    id: px_b
+    name: "Pixels Blue"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels), id(px_r).state, id(px_g).state, x, id(px_w).state);'
+  - platform: template
+    id: px_w
+    name: "Pixels White"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels), id(px_r).state, id(px_g).state, id(px_b).state, x);'
+
+button:
+  - platform: template
+    name: "All off"
+    on_press:
+      - script.execute: all_off

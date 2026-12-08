@@ -1,0 +1,93 @@
+# Copyright (c) 2026 JRS. GPL-3.0.
+# Link to the touch remote (dollhouse_remote_s3.yaml). Every message goes out twice, by two broadcast paths, so
+# neither board needs the other's address:
+#   - ESP-NOW (radio, no router): works at shows, but only when both boards are on the same Wi-Fi channel.
+#     At home they can be on different access points/channels.
+#   - UDP broadcast on the home network (port 18520): works across access points, needs the router.
+# With no known Wi-Fi (shows) both boards start their hotspots on channel 6 after 30 s and meet there by ESP-NOW.
+# Messages:
+#   main -> remote  "DHS,b1,...,b8,temp,setp"  zone brightness 0-100 (0 = off), temperatures in °C ("nan" = none);
+#                   sent on any change (checked every 250 ms) and at least once a second
+#   remote -> main  "DHT,seq,z" toggle zone z, "DHL,seq,z,l" set zone z to l % (0 = off), "DHA,seq" all off.
+#                   seq numbers each command, so the copy arriving by the second path is ignored.
+# Included by dollhouse.yaml (needs house_temp and thermostat_set from dollhouse_thermostat.yaml).
+
+# The UDP component only opens its broadcast socket for its own udp.write action; the link sends from
+# C++ (send_packet), so switch it on before the component sets up.
+esphome:
+  on_boot:
+    - priority: 800
+      then:
+        - lambda: 'id(udp_link)->set_should_broadcast();'
+
+wifi:
+  power_save_mode: none   # the radio must stay awake to hear ESP-NOW broadcasts
+  ap:
+    channel: 6
+    ap_timeout: 30s       # start the hotspot sooner when no known Wi-Fi is around
+
+espnow:
+  id: espnow_link
+  on_broadcast:
+    - lambda: 'id(link_command).execute(std::string((const char *) data, size));'
+
+udp:
+  id: udp_link
+  port: 18520
+  on_receive:
+    - lambda: 'id(link_command).execute(std::string(data.begin(), data.end()));'
+
+script:
+  - id: link_command
+    mode: parallel
+    parameters:
+      m: string
+    then:
+      - lambda: |-
+          static uint32_t last_seq = 0;
+          if (m.size() < 5 || m.size() > 40 || m.compare(0, 2, "DH") != 0 || m[2] == 'S') return;
+          light::LightState *z[8] = {id(zone1), id(zone2), id(zone3), id(zone4),
+                                     id(zone5), id(zone6), id(zone7), id(zone8)};
+          unsigned seq = 0;
+          int n = 0, l = 0;
+          if (sscanf(m.c_str(), "DHA,%u", &seq) == 1) {
+            if (seq == last_seq) return;
+            last_seq = seq;
+            id(all_off).execute();
+          } else if (sscanf(m.c_str(), "DHT,%u,%d", &seq, &n) == 2 && n >= 1 && n <= 8) {
+            if (seq == last_seq) return;
+            last_seq = seq;
+            z[n - 1]->toggle().perform();
+          } else if (sscanf(m.c_str(), "DHL,%u,%d,%d", &seq, &n, &l) == 3 && n >= 1 && n <= 8) {
+            if (seq == last_seq) return;
+            last_seq = seq;
+            auto call = z[n - 1]->make_call();
+            if (l <= 0) call.set_state(false);
+            else { call.set_state(true); call.set_brightness(std::min(l, 100) / 100.0f); }
+            call.perform();
+          }
+
+interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          static const uint8_t bc[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+          static std::string last;
+          static uint32_t last_ms = 0;
+          light::LightState *z[8] = {id(zone1), id(zone2), id(zone3), id(zone4),
+                                     id(zone5), id(zone6), id(zone7), id(zone8)};
+          std::string s = "DHS";
+          char b[24];
+          for (int i = 0; i < 8; i++) {
+            auto &v = z[i]->remote_values;
+            snprintf(b, sizeof b, ",%d", v.is_on() ? (int) lroundf(v.get_brightness() * 100) : 0);
+            s += b;
+          }
+          snprintf(b, sizeof b, ",%.1f,%.1f", id(house_temp).state, id(thermostat_set).state);
+          s += b;
+          const uint32_t now = millis();
+          if (s == last && now - last_ms < 1000) return;
+          last = s; last_ms = now;
+          id(espnow_link)->send(bc, (const uint8_t *) s.data(), s.size());
+          if (wifi::global_wifi_component->is_connected())
+            id(udp_link)->send_packet((const uint8_t *) s.data(), s.size());

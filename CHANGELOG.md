@@ -1,0 +1,24 @@
+# Changelog
+
+## v0.9 (December 2026): 30th Anniversary Edition
+
+First published version.
+
+### Hardware: carrier board
+- 198 × 100 mm, 2 layers, through-hole; generated, routed and checked by scripts (`hardware/carrier-board/kicad/`)
+- Freenove ESP32-S3 in sockets; PCA9685 module on standoffs with ribbon connections; LM2596 5 V module
+- 8 room connectors (JST-XH 4-pin: light and wall switch on one cable), 2 RGB-strip connectors, pixel terminal, OLED and thermistor connectors, all on the top edge
+- Two ULN2003A drivers; per-bank 12 V / 5 V jumpers (JP1, JP2) and a pixel supply jumper (JP3)
+- Protection: input polyfuse, reverse-polarity diode, TVS diodes on 12 V and 5 V, per-bank 1 A polyfuses, 4.7 kΩ series resistors on every switch line, USB back-feed diode, OE pull-up
+- USB-C power out for the touch remote (J22), RS-485 module header (J23), 17-pin spare GPIO header (J21)
+
+### Firmware
+- 8 dimmable zones; wall switches with tap, double-click and hold-to-dim
+- Two RGB strips with per-channel levels; addressable pixel strip
+- Thermostat display (SSD1306 OLED) with thermistor temperature
+- Custom web page with the house drawing, accent faders and built-in documentation
+- Touch remote (ILI9341 + XPT2046) linked by ESP-NOW and UDP broadcast, with boot-time touch calibration
+
+### Printed parts
+- 1:12 Decora-style wall switch (simplex and duplex) for 6 × 6 mm tactile buttons
+- Reversible wall carving guide

@@ -1,0 +1,106 @@
+# Copyright (c) 2026 JRS. GPL-3.0.
+# AUX lights on the carrier board: two plain RGB strips, one per ULN2003A bank,
+# on each chip's three spare channels (IN5-IN7 / OUT5-OUT7).
+#   RGB strip 1: PCA9685 channels 8, 9, 10 (R, G, B) -> first ULN  (rooms 1-4 bank, JP1 sets its supply)
+#   RGB strip 2: PCA9685 channels 11, 12, 13 (R, G, B) -> second ULN (rooms 5-8 bank, JP2 sets its supply)
+# The strips must be common anode ("12V, R, G, B"): the ULN only switches each colour's negative.
+# Keep each colour under about 250 mA (roughly 50-60 cm of 5050 strip). Included by dollhouse.yaml.
+
+light:
+  - platform: rgb
+    id: rgb1
+    name: "RGB strip 1"
+    red: aux1_out
+    green: aux2_out
+    blue: aux3_out
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - lambda: |-
+          float lv[4];
+          dh_read_levels(id(rgb1), lv);
+          id(rgb1_r).publish_state(lv[0]);
+          id(rgb1_g).publish_state(lv[1]);
+          id(rgb1_b).publish_state(lv[2]);
+  - platform: rgb
+    id: rgb2
+    name: "RGB strip 2"
+    red: aux4_out
+    green: aux5_out
+    blue: aux6_out
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - lambda: |-
+          float lv[4];
+          dh_read_levels(id(rgb2), lv);
+          id(rgb2_r).publish_state(lv[0]);
+          id(rgb2_g).publish_state(lv[1]);
+          id(rgb2_b).publish_state(lv[2]);
+
+script:
+  - id: aux_off
+    then:
+      - light.turn_off: rgb1
+      - light.turn_off: rgb2
+
+# Per-channel levels (0-100 %), shown as faders on the web page's Accents tab.
+number:
+  - platform: template
+    id: rgb1_r
+    name: "RGB 1 Red"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_rgb(id(rgb1), x, id(rgb1_g).state, id(rgb1_b).state);'
+  - platform: template
+    id: rgb1_g
+    name: "RGB 1 Green"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_rgb(id(rgb1), id(rgb1_r).state, x, id(rgb1_b).state);'
+  - platform: template
+    id: rgb1_b
+    name: "RGB 1 Blue"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_rgb(id(rgb1), id(rgb1_r).state, id(rgb1_g).state, x);'
+  - platform: template
+    id: rgb2_r
+    name: "RGB 2 Red"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_rgb(id(rgb2), x, id(rgb2_g).state, id(rgb2_b).state);'
+  - platform: template
+    id: rgb2_g
+    name: "RGB 2 Green"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_rgb(id(rgb2), id(rgb2_r).state, x, id(rgb2_b).state);'
+  - platform: template
+    id: rgb2_b
+    name: "RGB 2 Blue"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_rgb(id(rgb2), id(rgb2_r).state, id(rgb2_g).state, x);'

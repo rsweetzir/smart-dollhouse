@@ -1,0 +1,292 @@
+# Hardware: carrier board v0.9
+
+The carrier board holds plug-in modules and through-hole parts. Every connection to the house leaves from the **top edge**; only the 12 V input (J1) is on the left edge. Nothing is surface-mount except D2, which has large hand-soldering pads.
+
+- **Size:** 198 × 100 mm, 2 layers, 1.6 mm, ground poured on both sides
+- **Mounting:** 4 × M3 holes in the corners
+- **Input:** 12 V DC only, about 3 A maximum
+- **Silkscreen:** *Dollhouse Lighting Controller - 30th Anniversary Edition / Designed with love for KSG by JRS ♥ / CERN-OHL-S-2.0 - December 28th, 2026*, and **v0.9** in the bottom-left corner
+
+![Carrier board v0.9](img/carrier_v0.9_front.png)
+
+## Wire colours
+
+The drawings in [circuits.md](circuits.md) use the same colours as the prototype's wiring:
+
+| Colour | Meaning |
+|---|---|
+| Yellow | 12 V |
+| Red | 5 V |
+| Orange | 3.3 V |
+| Black | Ground |
+| Purple | I²C SDA |
+| Grey | I²C SCL |
+| White | PCA9685 OE (output enable) |
+| Blue | PWM channel |
+| Brown | Light return, switched to ground by a ULN2003A |
+| Green | Wall switch |
+| Teal | Pixel data, thermistor |
+| Cyan | Serial (RS-485 module) |
+
+## How the board works
+
+```
+12 V in (J1) ─ F1 ─ D1 ─┬─ +12V bus ─┬─ JP1 ─ F4 ─ LIGHT1+ ─ rooms 1-4, RGB 1, U1 COM
+                        │            ├─ JP2 ─ F5 ─ LIGHT2+ ─ rooms 5-8, RGB 2, U2 COM
+                        │            └─ JP3 ──────── PIX+ ─ pixel strip (J13)
+                        D4 (TVS)
+                        └─ U6 LM2596 ─ F2 ─ +5V bus ─┬─ D2 ─ ESP32 5V ─ ESP32 3.3 V regulator ─ 3.3 V rail
+                                          D3 (TVS) ──┤                                          (PCA9685, OLED,
+                                                     ├─ U3 74AHCT125                             thermistor, R1)
+                                                     ├─ F3 ─ USB-C out (J22)
+                                                     └─ 5V side of JP1, JP2, JP3
+
+ESP32 ─ I²C ─ PCA9685 ─ 4 ribbons ─ U1, U2 ULN2003A ─ room lights and RGB strips
+ESP32 ─ GPIO38 ─ U3 ─ R3 ─ pixel data (J13)
+Wall switches ─ R10-R17 ─ ESP32 GPIOs
+```
+
+- The **ESP32-S3** runs the firmware. It reads the wall switches and the thermistor, and drives the PCA9685, the OLED and the pixel strip.
+- The **PCA9685** makes 16 PWM signals at 1 kHz. Channels 0-7 dim the rooms, 8-13 the RGB strips, 14-15 are spare.
+- Two **ULN2003A** chips switch each light's negative wire to ground in step with its PWM signal. The lights' positive wire stays on LIGHT+.
+- **Jumpers JP1-JP3** choose 12 V or 5 V for each light bank and for the pixel strip.
+
+## Modules
+
+| Ref | Module | How it fits | Notes |
+|---|---|---|---|
+| U4 | Freenove ESP32-S3-WROOM (N8R8), 57 × 28 mm, 2 × 20 pins, rows 25.4 mm apart | Two 1×20 female headers | USB-C sockets face the right edge for flashing |
+| U5 | PCA9685 16-channel PWM module (Adafruit layout) | 4 × M3 standoffs, 55.9 × 19 mm; connected by ribbons | Channel 0 at the right end. Its V+ terminal is not used |
+| U6 | LM2596 adjustable buck module, 45 × 23 mm | Pads soldered through; 2 × M3 standoffs | **Set to 5.0 V before fitting.** IN end toward J1 |
+| U1, U2 | ULN2003A | DIP-16 sockets | Notch toward the left |
+| U3 | 74AHCT125 | DIP-14 socket | Must be the **AHCT** type (5 V supply, 3.3 V-compatible inputs) |
+
+## Connectors
+
+### J1: 12 V input (5.08 mm pluggable terminal, left edge)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | +12V | Supply positive. Goes through F1 and D1 to the 12 V bus |
+| 2 | GND | Supply negative, the board's ground |
+
+### J3-J10: room connectors (JST-XH 4-pin, top edge)
+
+One cable per room carries the light and the wall switch.
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | LIGHT+ | Light positive: 12 V or 5 V (set by JP1 or JP2), through F4 or F5 |
+| 2 | LIGHT− | Light negative. The ULN2003A switches it to ground; PWM sets the brightness |
+| 3 | GND | Ground for the wall switch |
+| 4 | SW | Wall switch. The button shorts it to pin 3. Goes through a 4.7 kΩ resistor to the ESP32 |
+
+Pin 1 (power) sits away from pins 3-4, so a slipped crimp can only turn a light on; it cannot short the supply.
+
+| Connector | Room | PCA channel | ULN pins (in / out) | Switch GPIO | Resistor | Bank |
+|---|---|---|---|---|---|---|
+| J3 | 1 | 0 | U1 1 / 16 | GPIO4 | R10 | 1 |
+| J4 | 2 | 1 | U1 2 / 15 | GPIO5 | R11 | 1 |
+| J5 | 3 | 2 | U1 3 / 14 | GPIO6 | R12 | 1 |
+| J6 | 4 | 3 | U1 4 / 13 | GPIO7 | R13 | 1 |
+| J7 | 5 | 4 | U2 1 / 16 | GPIO15 | R14 | 2 |
+| J8 | 6 | 5 | U2 2 / 15 | GPIO16 | R15 | 2 |
+| J9 | 7 | 6 | U2 3 / 14 | GPIO17 | R16 | 2 |
+| J10 | 8 | 7 | U2 4 / 13 | GPIO18 | R17 | 2 |
+
+Top-edge order, left to right: rooms 1-4, RGB 1, rooms 5-8, RGB 2, pixels, thermistor, OLED.
+
+### J17, J18: RGB strips (JST-XH 4-pin, top edge)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | LIGHT+ | Strip positive (its bank's LIGHT+) |
+| 2 | R− | Red return, switched by the ULN |
+| 3 | G− | Green return |
+| 4 | B− | Blue return |
+
+| Connector | Strip | PCA channels (R, G, B) | ULN pins (in / out) |
+|---|---|---|---|
+| J17 | RGB 1 | 8, 9, 10 | U1 5-7 / 12-10 |
+| J18 | RGB 2 | 11, 12, 13 | U2 5-7 / 12-10 |
+
+**Common-anode strips only** (pads marked 12V, R, G, B). Keep each colour under about 250 mA. **Pin 3 is not ground here**, unlike the room connectors.
+
+### J13: addressable pixels (3.5 mm pluggable terminal, top edge)
+
+Left to right on the board: GND, DIN, PIX+.
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | PIX+ | Strip supply, 5 V or 12 V set by JP3. C4 (1000 µF) absorbs the switch-on surge |
+| 2 | DIN | Data, lifted to 5 V by U3, through R3 (330 Ω) |
+| 3 | GND | Ground |
+
+### J11: thermostat OLED (JST-XH 4-pin, top edge)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | GND | Ground |
+| 2 | VCC | 3.3 V. **3.3 V only** |
+| 3 | SCL | I²C clock (GPIO2), shared with the PCA9685 |
+| 4 | SDA | I²C data (GPIO1), shared with the PCA9685 |
+
+For a 0.91" SSD1306 OLED, 128 × 32, address 0x3C.
+
+### J12: thermistor (JST-XH 2-pin, top edge)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | TEMP | Junction of R2 (10 kΩ to 3.3 V) and the thermistor; read on GPIO10 |
+| 2 | GND | Thermistor low side |
+
+For a 10 kΩ NTC thermistor, B = 3950. Thermistors have no polarity.
+
+### J14: PCA9685 control ribbon (1×5 header, beside the module)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 5 (top) | VCC | 3.3 V for the PCA9685 chip |
+| 4 | SDA | I²C data, GPIO1 |
+| 3 | SCL | I²C clock, GPIO2 |
+| 2 | OE | Output enable, GPIO42. Active low. R1 (10 kΩ) pulls it high, so all lights stay off until the firmware runs |
+| 1 (bottom) | GND | Ground |
+
+Same order as the module's own header, so a straight 5-wire ribbon fits. The module's **V+** terminal stays empty.
+
+### J15, J16, J19, J20: PWM channel ribbons (1×4 headers, above the module)
+
+Each takes a 4-wire ribbon from one group of the module's PWM pins (the yellow row). Pin 1 (left) is the group's highest channel, matching the module's right-to-left numbering.
+
+| Header | Channels | Goes to |
+|---|---|---|
+| J15 | 0-3 | U1 IN1-IN4 (rooms 1-4) |
+| J16 | 4-7 | U2 IN1-IN4 (rooms 5-8) |
+| J19 | 8-11 | U1 IN5-IN7 (RGB 1), U2 IN5 (RGB 2 red) |
+| J20 | 12-15 | U2 IN6-IN7 (RGB 2 green, blue); 14-15 spare |
+
+### J21: spare GPIO (1×17 header, right edge)
+
+| Pin | Signal | Notes |
+|---|---|---|
+| 1 | 3V3 | |
+| 2 | GND | |
+| 3 | SDA (GPIO1) | I²C bus, for extra sensors |
+| 4 | SCL (GPIO2) | |
+| 5 | GPIO8 | Analog input (works with Wi-Fi on) |
+| 6 | GPIO9 | Analog input |
+| 7-10 | GPIO11, 12, 13, 14 | Fast SPI pins, for a display or SD card |
+| 11-13 | GPIO21, 39, 47 | General purpose |
+| 14 | TX (GPIO43) | Shared with the USB serial port used for flashing |
+| 15 | RX (GPIO44) | |
+| 16 | GND | |
+| 17 | 5V | ESP32's 5 V (after D2), power only |
+
+All signals are 3.3 V logic. Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
+
+### J22: USB-C power out (1×4 header, right edge)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | G | Ground |
+| 2 | D+ | Not connected |
+| 3 | D− | Not connected |
+| 4 | V | 5 V through F3 (1 A) |
+
+An XN005 USB-C socket breakout solders onto this header with its socket facing out of the board edge. It powers the [touch remote](remote.md).
+
+### J23: RS-485 (1×4 header, right edge)
+
+| Pin | Signal | What it does |
+|---|---|---|
+| 1 | 3V3 | Module supply |
+| 2 | TX | GPIO40 (UART1 transmit) |
+| 3 | RX | GPIO41 (UART1 receive) |
+| 4 | GND | Ground |
+
+For a 3.3 V, automatic-direction TTL-to-RS-485 module (header VCC, TXD, RXD, GND), mounted off-board on a short 4-wire lead. Reserved for a future wired link; v0.9 firmware does not use it.
+
+## Jumpers
+
+Fit a shunt on two adjacent pins. **Set them before connecting lights.** 5 V lights on the 12 V setting are destroyed.
+
+| Jumper | Chooses the supply for | 12V side | 5V side |
+|---|---|---|---|
+| JP1 | Rooms 1-4 and RGB 1 (LIGHT1+) | 12 V lights and strips | 5 V lights (they get about 3.9 V after the ULN's drop) |
+| JP2 | Rooms 5-8 and RGB 2 (LIGHT2+) | as JP1 | as JP1 |
+| JP3 | Pixel strip (PIX+) | WS2815, WS2814 | WS2812B, SK6812 |
+
+## Protection
+
+| Ref | Part | Protects against |
+|---|---|---|
+| F1 | 3 A polyfuse | Any short on the board or in the house wiring |
+| D1 | 1N5822 Schottky | A supply connected backwards (costs about 0.4 V) |
+| D4 | 1.5KE18A TVS (or SA15A) | Voltage spikes on the 12 V input |
+| F2 + D3 | 2 A polyfuse + SA5.0A TVS | U6 set too high: D3 conducts above about 6 V and F2 trips |
+| D2 | SS34 Schottky | The board's 5 V feeding back into a computer on the ESP32's USB-C |
+| F3 | 1 A polyfuse | A short on the USB-C power-out cable |
+| F4, F5 | 1 A polyfuse each | A short in a light bank's wiring (also the bank's current limit) |
+| R10-R17 | 4.7 kΩ | 12 V reaching a switch wire (limits it to about 2 mA) and static |
+| R1 | 10 kΩ | Lights flashing on at power-up before the firmware runs |
+| ULN COM | Internal diodes | Switch-off spikes from the lights |
+
+## Current budget
+
+| Supply | Limit | Shared by |
+|---|---|---|
+| 12 V input | 3 A (F1) | Everything |
+| Each light bank | 1 A (F4 / F5) | 4 rooms + 1 RGB strip |
+| Each ULN channel | about 250 mA in practice | One room or one colour |
+| 5 V bus | about 2 A (LM2596, F2) | ESP32 (about 0.3 A), USB-C out (up to 1 A), 5 V pixels, 5 V lights |
+
+A long 5 V pixel strip can exceed the 5 V budget; use a 12 V strip on JP3's 12V setting, or cap the brightness in the firmware.
+
+## Parts list
+
+| Ref | Value | Package | Qty |
+|---|---|---|---|
+| U4 | Freenove ESP32-S3-WROOM N8R8 | 2 × 1×20 female header 2.54 mm | 1 |
+| U5 | PCA9685 16-channel PWM module | 4 × M3 standoffs + screws | 1 |
+| U6 | LM2596 buck module, set to 5.0 V | 2 × M3 standoffs | 1 |
+| U1, U2 | ULN2003A | DIP-16 + socket | 2 |
+| U3 | 74AHCT125 | DIP-14 + socket | 1 |
+| J1 | Pluggable terminal, 2-pin, 5.08 mm (Phoenix MSTBA or compatible) | through-hole | 1 |
+| J13 | Pluggable terminal, 3-pin, 3.5 mm (Phoenix MC or compatible) | through-hole | 1 |
+| J3-J11, J17, J18 | JST-XH 4-pin vertical (B4B-XH-A) | through-hole | 11 |
+| J12 | JST-XH 2-pin vertical (B2B-XH-A) | through-hole | 1 |
+| J14 | Pin header 1×5, 2.54 mm | through-hole | 1 |
+| J15, J16, J19, J20, J22, J23 | Pin header 1×4, 2.54 mm | through-hole | 6 |
+| J21 | Pin header 1×17, 2.54 mm | through-hole | 1 |
+| JP1-JP3 | Pin header 1×3 + shunt | through-hole | 3 |
+| F1 | Polyfuse 3 A hold (Bourns MF-RHT300 or similar, 5 mm leads, 16 V or more) | radial | 1 |
+| F2 | Polyfuse 2 A (MF-RHT200) | radial | 1 |
+| F3, F4, F5 | Polyfuse 1 A (MF-RHT100) | radial | 3 |
+| D1 | 1N5822 | DO-201AD | 1 |
+| D2 | SS34 | SMA | 1 |
+| D3 | SA5.0A | DO-15 | 1 |
+| D4 | 1.5KE18A (or SA15A) | DO-201 | 1 |
+| C1, C2 | 1000 µF 25 V electrolytic | radial 10 mm | 2 |
+| C3 | 470 µF 16 V electrolytic | radial 8 mm | 1 |
+| C4 | 1000 µF 25 V electrolytic | radial 8 mm | 1 |
+| C5-C8 | 100 nF ceramic | disc, 5 mm | 4 |
+| R1, R2 | 10 kΩ | axial | 2 |
+| R3 | 330 Ω | axial | 1 |
+| R10-R17 | 4.7 kΩ | axial, mounted upright | 8 |
+| | 4-wire ribbon (×4) and 5-wire ribbon (×1), female-female | | 5 |
+| | XN005 USB-C socket breakout (for J22) | | 1 |
+
+**Bypass capacitors:** C5 and C6 sit on LIGHT1+ and LIGHT2+ beside the ULNs, C7 on U3's 5 V supply, C8 on the 5 V bus.
+
+## Design files
+
+The board is generated by scripts, so every change is repeatable. Run them with KiCad 10's own Python (`/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3` on macOS):
+
+| Script | What it does |
+|---|---|
+| `kicad/build_carrier.py` | Places every part, assigns every connection and draws the silkscreen |
+| `kicad/route_carrier.py` | Sets the track widths (1.0 mm power, 0.6 mm lights and ground, 0.3 mm signals), routes with the [Freerouting](https://github.com/freerouting/freerouting) CLI and pours ground on both layers |
+| `kicad/check_carrier.py` | Checks every pad's connection against the firmware's pin map, the chip pinouts, polarity and rail separation (199 checks) |
+| `kicad/paper_test.py` | Writes the 1:1 paper-test PDF |
+
+KiCad's design-rule check passes with no errors. The only warnings are cosmetic: a few ground pads with fewer pour spokes than KiCad prefers (traces also connect them).

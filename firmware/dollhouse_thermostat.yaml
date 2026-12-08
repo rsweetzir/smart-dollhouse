@@ -1,0 +1,97 @@
+# Copyright (c) 2026 JRS. GPL-3.0.
+# Pretend thermostat for inside the dollhouse.
+# A 0.91" SSD1306 OLED (128 x 32, I2C address 0x3C) on the shared I2C bus shows the dollhouse temperature,
+# read from a 10 k NTC thermistor (B 3950) in a divider on ${thermistor_pin}: 3V3 -> fixed resistor (thermistor_fixed,
+# 10 k) -> pin -> NTC -> GND.
+# HEAT or COOL depends on the temperature against the set point (21 °C); a 3 x 3 grid shows the 8 zones. Nothing heats or cools.
+# Included by dollhouse.yaml (thermistor on J12, read on GPIO10).
+
+sensor:
+  - platform: adc
+    id: thermistor_v
+    pin: ${thermistor_pin}
+    attenuation: 12db
+    update_interval: 5s
+    internal: true
+  - platform: resistance
+    id: thermistor_r
+    sensor: thermistor_v
+    configuration: DOWNSTREAM        # the thermistor is between the pin and GND
+    resistor: ${thermistor_fixed}
+    reference_voltage: 3.3V
+    internal: true
+  - platform: ntc
+    id: house_temp
+    name: "Dollhouse temperature"
+    sensor: thermistor_r
+    calibration:
+      b_constant: 3950               # typical 10 k NTC; change if the thermistor's datasheet differs
+      reference_temperature: 25°C
+      reference_resistance: 10kOhm
+    filters:
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 1
+
+number:
+  - platform: template
+    id: thermostat_set
+    name: "Thermostat set point"      # not shown on the display; HEAT below it, COOL above it
+    min_value: 15
+    max_value: 28
+    step: 0.5
+    initial_value: 21
+    restore_value: true
+    optimistic: true
+    unit_of_measurement: "°C"
+
+font:
+  - file: "gfonts://Roboto Condensed@700"
+    id: thermo_big
+    size: 22
+    glyphs: "0123456789-° "
+  - file: "gfonts://Roboto Condensed@400"
+    id: thermo_small
+    size: 10
+    glyphs: " CDEHILOAT"
+
+# Portrait: the module stands upright with its 4-pin header at the bottom (rotation 90).
+# If it is mounted with the header at the top instead, change rotation to 270.
+display:
+  - platform: ssd1306_i2c
+    id: thermostat_oled
+    model: "SSD1306 128x32"
+    address: 0x3C
+    rotation: 90
+    update_interval: 1s
+    lambda: |-
+      // 32 x 128 portrait: HEAT/COOL at the top, the temperature, then a 3 x 3 grid of the 8 zones.
+      const int w = it.get_width(), cx = w / 2;
+      const float t = id(house_temp).state;
+      const float sp = id(thermostat_set).state;
+      const char *mode = std::isnan(t) ? "" : (t < sp ? "HEAT" : (t > sp ? "COOL" : "IDLE"));
+      it.print(cx, 2, id(thermo_small), TextAlign::TOP_CENTER, mode);
+      it.line(4, 16, w - 5, 16);
+      if (std::isnan(t)) {
+        it.print(cx, 46, id(thermo_big), TextAlign::CENTER, "--");
+      } else {
+        it.printf(cx, 46, id(thermo_big), TextAlign::CENTER, "%.0f°", t);
+      }
+      it.line(4, 76, w - 5, 76);
+      // 3 x 3 grid: zones 1-8 left to right, top to bottom around a small house icon in the centre cell.
+      // Filled = on, outline = off.
+      light::LightState *zones[8] = {id(zone1), id(zone2), id(zone3), id(zone4),
+                                     id(zone5), id(zone6), id(zone7), id(zone8)};
+      const int cell = 8, gap = 3, x0 = (w - (3 * cell + 2 * gap)) / 2, y0 = 88;
+      for (int pos = 0, z = 0; pos < 9; pos++) {
+        const int x = x0 + (pos % 3) * (cell + gap), y = y0 + (pos / 3) * (cell + gap);
+        if (pos == 4) {                                   // house: roof, walls, door
+          it.filled_triangle(x + 4, y, x, y + 4, x + 8, y + 4);
+          it.rectangle(x + 1, y + 4, 7, 4);
+          it.filled_rectangle(x + 4, y + 6, 2, 2);
+          continue;
+        }
+        if (zones[z]->remote_values.is_on()) it.filled_rectangle(x, y, cell, cell);
+        else it.rectangle(x, y, cell, cell);
+        z++;
+      }
