@@ -60,8 +60,8 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
 | `sw1` … `sw8` | GPIO11-18 | Wall switches 1-8 (internal pull-ups on). Digital-only pins, so the analog pins stay free |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
-| `thermistor_fixed` | 10 kΩ | Value of R2 |
-| `thermistor_nominal` | 10 kΩ | The thermistor's resistance at 25 °C (B 3950). Set 100kOhm for a 100 k NTC |
+| `thermistor_fixed` | 100 kΩ | Value of R2 |
+| `thermistor_nominal` | 100 kΩ | The thermistor's resistance at 25 °C (B 3950). For a 10 k NTC, set this and R2 to 10 kΩ |
 
 PCA9685 channels: 0-7 zones 1-8; 8, 9, 10 RGB strip 1 (red, green, blue); 11, 12, 13 RGB strip 2; 14-15 spare. PWM frequency 1 kHz.
 

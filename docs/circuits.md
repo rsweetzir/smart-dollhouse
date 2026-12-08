@@ -127,7 +127,7 @@ The firmware's default is a 30-pixel SK6812 RGBW strip (GRB order) on 5 V. For o
 | Connection | What it does |
 |---|---|
 | J11 pins 2, 3, 4 → 3V3, SCL, SDA | The OLED on the same I²C bus as the PCA9685, at address 0x3C |
-| 3V3 → R2 (10 kΩ) → TEMP → thermistor → GND | A voltage divider. As the room warms, the thermistor's resistance falls and so does the voltage at TEMP |
+| 3V3 → R2 (100 kΩ) → TEMP → thermistor → GND | A voltage divider. As the room warms, the thermistor's resistance falls and so does the voltage at TEMP |
 | TEMP → GPIO10 | The ESP32 measures the voltage every 5 s and converts it to °C (B = 3950) |
 
 The display is for show: it says HEAT below 21 °C and COOL above, and lights a square for each lit room. Nothing heats or cools.

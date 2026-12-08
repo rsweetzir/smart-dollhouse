@@ -139,10 +139,10 @@ For a 0.91" SSD1306 OLED, 128 × 32, address 0x3C.
 
 | Pin | Signal | What it does |
 |---|---|---|
-| 1 | TEMP | Junction of R2 (10 kΩ to 3.3 V) and the thermistor; read on GPIO10 |
+| 1 | TEMP | Junction of R2 (100 kΩ to 3.3 V) and the thermistor; read on GPIO10 |
 | 2 | GND | Thermistor low side |
 
-For a 10 kΩ NTC thermistor, B = 3950. Thermistors have no polarity.
+For a 100 kΩ NTC thermistor, B = 3950: the common 3D-printer type, which usually comes with a JST-XH 2-pin plug that fits J12. Thermistors have no polarity.
 
 ### J14: PCA9685 control ribbon (1×5 header, beside the module)
 
@@ -274,7 +274,8 @@ The firmware measures the pixel supply and caps each pixel channel so the whole 
 | C3 | 470 µF 16 V electrolytic | radial 8 mm | 1 |
 | C4 | 1000 µF 25 V electrolytic | radial 8 mm | 1 |
 | C5-C8 | 100 nF ceramic | disc, 5 mm | 4 |
-| R1, R2 | 10 kΩ | axial | 2 |
+| R1 | 10 kΩ | axial | 1 |
+| R2 | 100 kΩ | axial | 1 |
 | R3 | 330 Ω | axial | 1 |
 | R4 | 47 kΩ | axial, mounted upright | 1 |
 | R5 | 10 kΩ | axial, mounted upright | 1 |

@@ -27,8 +27,8 @@ substitutions:
   sw7: GPIO17
   sw8: GPIO18
   thermistor_pin: GPIO10        # thermostat display's temperature (dollhouse_thermostat.yaml)
-  thermistor_fixed: 10kOhm      # R2 on the carrier: the fixed resistor in the thermistor divider (10 k NTC)
-  thermistor_nominal: 10kOhm    # the NTC's resistance at 25 °C (10 k, B 3950)
+  thermistor_fixed: 100kOhm     # R2 on the carrier: the fixed resistor in the thermistor divider
+  thermistor_nominal: 100kOhm   # the NTC's resistance at 25 °C (100 k, B 3950: the common 3D-printer thermistor)
   # Switches use the ESP32's internal pull-ups; the carrier's 4.7 k series resistors (R10-R17) only protect the pins.
   sw1_pullup: "true"
   sw2_pullup: "true"

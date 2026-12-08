@@ -214,7 +214,7 @@ u3 = {"14": "+5V", "7": "GND", "1": "GND", "2": "GPIO38", "3": "PIX_1Y",
 place(load("Package_DIP", "DIP-14_W7.62mm_Socket"), "U3", "74AHCT125", (149.69, 29.9), padnets=u3)
 place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C7", "100nF", (149.0, 52.0), padnets={"1": "+5V", "2": "GND"})
 R = "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-place(load("Resistor_THT", R), "R2", "10k", (165.25, 32.4), rot=-90, padnets={"1": "+3V3", "2": "TEMP"})
+place(load("Resistor_THT", R), "R2", "100k", (165.25, 32.4), rot=-90, padnets={"1": "+3V3", "2": "TEMP"})
 place(load("Resistor_THT", R), "R3", "330R", (149.0, 48.6), padnets={"1": "PIX_1Y", "2": "PIX_DIN"})
 place(load("Resistor_THT", R), "R1", "10k", (129.5, 32.4), rot=-90, padnets={"1": "+3V3", "2": "OE"})
 # pixel-supply sense: PIX+ -> R4 47k -> PIX_SENSE -> R5 10k -> GND, read on GPIO8 (ADC1). 12 V gives 2.1 V,
@@ -301,7 +301,7 @@ for k in range(2):
     text("1 LIGHT+  2 R-", x, 14.0, 0.8)
     text("3 G-  4 B-", x, 15.3, 0.8)
 ref_at("J11", 176.75, 11.0); text("OLED", 176.75, 12.4, 0.9, bold=True); text("GND VCC SCL SDA", 176.75, 13.8, 0.65); text("3V3 ONLY", 176.75, 15.0, 0.7, bold=True)
-ref_at("J12", 165.25, 11.0); text("TEMP", 165.25, 12.4, 0.9, bold=True); text("NTC 10k", 165.25, 13.8, 0.65)
+ref_at("J12", 165.25, 11.0); text("TEMP", 165.25, 12.4, 0.9, bold=True); text("NTC 100k", 165.25, 13.8, 0.65)
 ref_at("J13", 153.5, 13.4); text("GND DIN PIX+", 153.5, 14.8, 0.7, bold=True)
 ref_at("JP3", 158.8, 21.45); text("12V", 150.96, 18.9, 0.7, bold=True); text("PIX+", 153.5, 18.9, 0.6); text("5V", 156.04, 18.9, 0.7, bold=True)
 for ref, x, lab in [("J20", 62.9, "CH 12-15"), ("J19", 75.6, "CH 8-11"), ("J16", 88.4, "CH 4-7"), ("J15", 101.1, "CH 0-3")]:
@@ -363,6 +363,20 @@ text("R8 47k  R9 10k", 103.15, 74.9, 0.8)
 text("47k 10k", 174.0, 47.4, 0.7, bold=True); text("PIX SENSE", 174.0, 48.7, 0.7)
 ref_at("R1", 132.6, 37.5, 0.8)
 ref_at("C7", 146.6, 52.0, 0.8)
+# part values and order numbers, so the board can be assembled from the silkscreen alone
+VALUES = [  # (text, x, y, rotation)
+    ("MF-RHT300 3A", 20.6, 83.6, 0), ("MF-RHT200 2A", 35.0, 56.1, 0), ("MF-RHT100 1A", 180.6, 65.4, 0),
+    ("MF-RHT100 1A", 36.0, 47.6, 0), ("MF-RHT100 1A", 102.5, 46.8, 0),
+    ("1N5822", 36.4, 85.0, 0), ("1.5KE18A", 55.6, 84.2, 0), ("SA5.0A", 47.4, 56.7, 0), ("SS34", 165.0, 98.5, 0),
+    ("1000uF 25V", 36.4, 29.9, 0), ("1000uF 25V", 47.9, 29.9, 0), ("1000uF 25V", 136.4, 21.0, 90),
+    ("470uF 16V", 183.0, 93.1, 0),
+    ("100nF", 70.5, 72.6, 0), ("100nF", 94.9, 72.6, 0), ("100nF", 151.5, 54.6, 0), ("100nF", 33.0, 66.1, 0),
+    ("ULN2003A", 73.6, 58.5, 0), ("ULN2003A", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
+    ("10k", 129.5, 37.5, 90), ("100k", 165.25, 37.5, 90), ("330R", 154.1, 48.6, 0),
+]
+for t, x, y, r in VALUES:
+    text(t, x, y, 0.8, rot=r)
+
 # board name, dedication (with a heart drawn as a silkscreen shape) and licence: three lines centred on one axis
 import math
 CX = 62.0

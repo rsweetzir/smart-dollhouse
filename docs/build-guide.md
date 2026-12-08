@@ -23,8 +23,10 @@ Print [`carrier_v0.9_1to1_paper_test.pdf`](../hardware/carrier-board/fabrication
 
 ## 4. Solder, lowest parts first
 
+Every part's value or order number is printed on the silkscreen beside it. Stand the resistors marked upright (R4-R17) on end, one leg bent back down beside the body.
+
 1. **D2** (SS34, surface-mount, band toward the ESP32's 5V pin)
-2. **Resistors:** R1, R2 (10 kΩ), R3 (330 Ω), R4-R9 (47 kΩ and 10 kΩ sense dividers, upright), R10-R17 (4.7 kΩ, upright)
+2. **Resistors:** R1 (10 kΩ), R2 (100 kΩ), R3 (330 Ω), R4-R9 (47 kΩ and 10 kΩ sense dividers, upright), R10-R17 (4.7 kΩ, upright)
 3. **Diodes:** D1 (1N5822), D3 (SA5.0A), D4 (1.5KE18A). **Every band goes to the end marked K / the bar on the silkscreen.** D4 fitted backwards shorts the supply
 4. **Ceramic capacitors** C5-C8 (100 nF, either way round)
 5. **IC sockets** for U1, U2 (DIP-16) and U3 (DIP-14), notch matching the silkscreen
