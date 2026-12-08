@@ -1,5 +1,7 @@
 # Building the board
 
+> This is a hobbyist design with no warranty: build and use it at your own risk ([WARRANTY.md](../WARRANTY.md)).
+
 ## 1. Order the board
 
 Upload [`hardware/carrier-board/fabrication/carrier_v0.9_gerbers.zip`](../hardware/carrier-board/fabrication) to any PCB maker (JLCPCB, PCBWay, OSH Park …):

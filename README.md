@@ -6,6 +6,8 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 
 ![Carrier board v0.9, top side](docs/img/carrier_v0.9_front.png)
 
+> **No warranty.** This is a hobbyist design, made with Claude (an AI assistant). It is provided as is, with no warranty and no expectation of fitness for any purpose. Use it at your own risk. See [WARRANTY.md](WARRANTY.md).
+
 ## What it does
 
 - **8 room lights (zones):** 12 V or 5 V lights, dimmed smoothly by PWM. Each room has a 1:12 Decora-style wall switch: tap to toggle, double-click for full brightness, hold to dim up or down.

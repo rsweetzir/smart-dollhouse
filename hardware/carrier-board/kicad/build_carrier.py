@@ -399,6 +399,35 @@ heart.SetFilled(True)
 heart.SetWidth(mm(0.1))
 board.Add(heart)
 
+# ---- no-warranty notice with a QR code linking to WARRANTY.md (qr_warranty.txt, from make_qr.py) --------------
+# Printed as a negative: silkscreen fills the light modules and a 2-module quiet zone, so the board's
+# solder mask shows through as the dark modules, like a normal black-on-white QR code.
+with open(os.path.join(HERE, "qr_warranty.txt")) as fh:
+    QR = [ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")]
+QM, QQ = 0.29, 2                                   # module size (mm) and quiet zone (modules)
+QN = len(QR) + 2 * QQ
+QX0, QY0 = 115.0 - QN * QM / 2, 66.6               # top-left of the quiet zone
+def silk_rect(x0, y0, x1, y1):
+    r = P.PCB_SHAPE(board, P.SHAPE_T_RECT)
+    r.SetStart(P.VECTOR2I(mm(x0), mm(y0))); r.SetEnd(P.VECTOR2I(mm(x1), mm(y1)))
+    r.SetLayer(P.F_SilkS); r.SetFilled(True); r.SetWidth(0)
+    board.Add(r)
+for ry in range(QN):
+    row = ("0" * QQ + QR[ry - QQ] + "0" * QQ) if QQ <= ry < QN - QQ else "0" * QN
+    cx = 0
+    while cx < QN:                                  # one rectangle per run of light modules
+        if row[cx] == "0":
+            start = cx
+            while cx < QN and row[cx] == "0":
+                cx += 1
+            silk_rect(QX0 + start * QM, QY0 + ry * QM, QX0 + cx * QM, QY0 + (ry + 1) * QM)
+        else:
+            cx += 1
+QB = QY0 + QN * QM
+for i, line in enumerate(["HOBBYIST DESIGN", "MADE WITH CLAUDE", "NO WARRANTY", "USE AT YOUR", "OWN RISK"]):
+    text(line, 115.0, QB + 1.4 + 1.3 * i, 0.8, bold=i == 2)
+text("github.com/rsweetzir/smart-dollhouse/blob/main/WARRANTY.md", 101.0, 97.6, 0.8, just=-1)
+
 board.SetCopperLayerCount(2)
 P.SaveBoard(OUT, board)
 print("wrote", OUT, "footprints:", len(board.GetFootprints()), "nets:", len(nets))

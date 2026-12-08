@@ -11,6 +11,7 @@ First published version.
 - Two ULN2003A drivers; per-bank 12 V / 5 V jumpers (JP1, JP2) and a pixel supply jumper (JP3)
 - Protection: input polyfuse, reverse-polarity diode, TVS diodes on 12 V and 5 V, per-bank 1 A polyfuses, 4.7 kΩ series resistors on every switch line, USB back-feed diode, OE pull-up
 - USB-C power out for the touch remote (J22), RS-485 module header (J23), 14-pin spare GPIO header (J21)
+- Part values and order numbers on the silkscreen; no-warranty notice with a QR code linking to WARRANTY.md
 - Supply sense dividers: pixel supply (R4, R5 to GPIO8) and each light bank after its fuse (R6-R9 to GPIO4, GPIO5)
 - Wall switches on digital-only pins (GPIO11-18), keeping the analog pins free
 
