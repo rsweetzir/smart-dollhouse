@@ -288,15 +288,15 @@ The firmware measures each strip's supply and caps its channels so the whole str
 | R1 | 10 kΩ | axial | 1 |
 | R2 | 100 kΩ | axial | 1 |
 | R3 | 330 Ω | axial | 1 |
-| R18 | 330 Ω | axial, mounted upright | 1 |
-| R4, R19 | 100 kΩ | axial, mounted upright | 2 |
-| R5, R20 | 10 kΩ | axial, mounted upright | 2 |
-| R6, R8 | 100 kΩ | axial, mounted upright | 2 |
-| R7, R9 | 10 kΩ | axial, mounted upright | 2 |
-| R10-R17 | 4.7 kΩ (any 3.3-10 kΩ) | axial, mounted upright | 8 |
-| R21 | 100 kΩ | axial, mounted upright | 1 |
-| R22, R24 | 10 kΩ | axial, mounted upright | 2 |
-| R23 | 22 kΩ | axial, mounted upright | 1 |
+| R18 | 330 Ω | axial, flat | 1 |
+| R4, R19 | 100 kΩ | axial, flat | 2 |
+| R5, R20 | 10 kΩ | axial, flat | 2 |
+| R6, R8 | 100 kΩ | axial, flat, 7.62 mm pitch | 2 |
+| R7, R9 | 10 kΩ | axial, flat, 7.62 mm pitch | 2 |
+| R10-R17 | 4.7 kΩ (any 3.3-10 kΩ) | axial, flat | 8 |
+| R21 | 100 kΩ | axial, flat | 1 |
+| R22, R24 | 10 kΩ | axial, flat | 2 |
+| R23 | 22 kΩ | axial, flat | 1 |
 | | 4-wire ribbon (×4) and 5-wire ribbon (×1), female-female | | 5 |
 | | XN005 USB-C socket breakout (for J22) | | 1 |
 

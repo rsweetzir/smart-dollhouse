@@ -204,8 +204,8 @@ place(load("Fuse", "Fuse_Bourns_MF-RHT200"), "F5", "2A PTC 30V", (100.0, 50.0), 
 # series resistors on the switch lines: a pinched room cable can put VIN (pin 1) on the switch wire (pin 4);
 # 4.7k (any 3.3k-10k works) limits that to about 2 mA into the ESP32's clamp diodes, and slows static from small fingers
 for j in range(8):
-    place(load("Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"), f"R{10+j}", "4.7k",
-          (32.0 + 3.6 * j, 18.0), rot=-90, padnets={"1": f"SW{j+1}_EXT", "2": SW[j]})
+    place(load("Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"), f"R{10+j}", "4.7k",
+          (32.0 + 3.6 * j, 15.4), rot=-90, padnets={"1": f"SW{j+1}_EXT", "2": SW[j]})
 place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C5", "100nF", (68.0, 70.0), padnets={"1": "LIGHT1+", "2": "GND"})
 place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C6", "100nF", (92.4, 70.0), padnets={"1": "LIGHT2+", "2": "GND"})
 place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C8", "100nF", (30.5, 63.5), padnets={"1": "+5V", "2": "GND"})
@@ -226,26 +226,27 @@ place(load("Resistor_THT", R), "R3", "330R", (149.0, 48.6), padnets={"1": "PIX_1
 place(load("Resistor_THT", R), "R1", "10k", (129.5, 32.4), rot=-90, padnets={"1": "+3V3", "2": "OE"})
 # pixel-supply sense: PIX1+ -> R4 100k -> PIX1_SENSE -> R5 10k -> GND, read on GPIO8 (ADC1). 24 V gives 2.2 V,
 # 12 V 1.1 V, 5 V 0.45 V, no jumper 0 V, so the firmware knows where JP3 is and caps 5 V pixels.
-RV = "R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
-place(load("Resistor_THT", RV), "R4", "100k", (172.0, 42.0), rot=-90, padnets={"1": "PIX1+", "2": "PIX1_SENSE"})
-place(load("Resistor_THT", RV), "R5", "10k", (176.0, 42.0), rot=-90, padnets={"1": "PIX1_SENSE", "2": "GND"})
+RV = R   # every resistor lies flat
+RS = "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"   # short-pitch flat, where space is tight
+place(load("Resistor_THT", RV), "R4", "100k", (168.5, 39.0), padnets={"1": "PIX1+", "2": "PIX1_SENSE"})
+place(load("Resistor_THT", RV), "R5", "10k", (168.5, 42.0), padnets={"1": "PIX1_SENSE", "2": "GND"})
 # strip 2: R18 330R on buffer 2's output, and its supply divider R19/R20 on GPIO6 (ADC1)
-place(load("Resistor_THT", RV), "R18", "330R", (162.2, 45.6), rot=-90, padnets={"1": "PIX_2Y", "2": "PIX2_DIN"})
-place(load("Resistor_THT", RV), "R19", "100k", (180.0, 42.0), rot=-90, padnets={"1": "PIX2+", "2": "PIX2_SENSE"})
-place(load("Resistor_THT", RV), "R20", "10k", (184.0, 42.0), rot=-90, padnets={"1": "PIX2_SENSE", "2": "GND"})
+place(load("Resistor_THT", RV), "R18", "330R", (156.6, 52.0), padnets={"1": "PIX_2Y", "2": "PIX2_DIN"})
+place(load("Resistor_THT", RV), "R19", "100k", (168.5, 45.0), padnets={"1": "PIX2+", "2": "PIX2_SENSE"})
+place(load("Resistor_THT", RV), "R20", "10k", (168.5, 48.0), padnets={"1": "PIX2_SENSE", "2": "GND"})
 # light-bank supply sense, same divider: LIGHTn+ (after JPn and its fuse) -> 100k -> BANKn_SENSE -> 10k -> GND,
 # read on GPIO4 / GPIO5 (ADC1). Shows each bank's VIN/5V jumper setting and a tripped F4 / F5.
-place(load("Resistor_THT", RV), "R6", "100k", (77.0, 69.0), rot=-90, padnets={"1": "LIGHT1+", "2": "BANK1_SENSE"})
-place(load("Resistor_THT", RV), "R7", "10k", (80.5, 69.0), rot=-90, padnets={"1": "BANK1_SENSE", "2": "GND"})
-place(load("Resistor_THT", RV), "R8", "100k", (101.4, 69.0), rot=-90, padnets={"1": "LIGHT2+", "2": "BANK2_SENSE"})
-place(load("Resistor_THT", RV), "R9", "10k", (104.9, 69.0), rot=-90, padnets={"1": "BANK2_SENSE", "2": "GND"})
+place(load("Resistor_THT", RS), "R6", "100k", (75.8, 69.0), padnets={"1": "LIGHT1+", "2": "BANK1_SENSE"})
+place(load("Resistor_THT", RS), "R7", "10k", (75.8, 72.0), padnets={"1": "BANK1_SENSE", "2": "GND"})
+place(load("Resistor_THT", RS), "R8", "100k", (99.8, 69.0), padnets={"1": "LIGHT2+", "2": "BANK2_SENSE"})
+place(load("Resistor_THT", RS), "R9", "10k", (99.8, 72.0), padnets={"1": "BANK2_SENSE", "2": "GND"})
 # supply meters on the last two ADC1 pins: the 5 V buck module's input (VIN) and output (+5V)
 #   VIN -> R21 100k -> VIN_SENSE (GPIO7) -> R22 10k -> GND     24 V gives 2.2 V, 12 V 1.1 V
 #   +5V -> R23 22k  -> V5_SENSE (GPIO9)  -> R24 10k -> GND     5.0 V gives 1.56 V; a module set too high reads up to 9 V
-place(load("Resistor_THT", RV), "R21", "100k", (41.0, 66.5), rot=-90, padnets={"1": "VIN", "2": "VIN_SENSE"})
-place(load("Resistor_THT", RV), "R22", "10k", (44.5, 66.5), rot=-90, padnets={"1": "VIN_SENSE", "2": "GND"})
-place(load("Resistor_THT", RV), "R23", "22k", (50.5, 66.5), rot=-90, padnets={"1": "+5V", "2": "V5_SENSE"})
-place(load("Resistor_THT", RV), "R24", "10k", (54.0, 66.5), rot=-90, padnets={"1": "V5_SENSE", "2": "GND"})
+place(load("Resistor_THT", RV), "R21", "100k", (38.2, 65.5), padnets={"1": "VIN", "2": "VIN_SENSE"})
+place(load("Resistor_THT", RV), "R22", "10k", (38.2, 68.5), padnets={"1": "VIN_SENSE", "2": "GND"})
+place(load("Resistor_THT", RV), "R23", "22k", (50.8, 65.5), padnets={"1": "+5V", "2": "V5_SENSE"})
+place(load("Resistor_THT", RV), "R24", "10k", (50.8, 68.5), padnets={"1": "V5_SENSE", "2": "GND"})
 
 # ---- U4 Freenove ESP32-S3 socket: 2 x 20, 2.54 mm, rows 25.4 mm apart (1"), USB at the right ---------
 TOPROW = ["TX", "RX", "1", "2", "42", "41", "40", "39", "38", "37", "36", "35", "0", "45", "48", "47", "21", "20", "19", "GND"]
@@ -308,9 +309,8 @@ for i in range(8):
     text(f"ROOM {i+1}", x, 12.4, 0.9, bold=True)
 for j in range(8):
     board.FindFootprintByReference(f"R{10+j}").Reference().SetVisible(False)
-    text(str(j + 1), 32.0 + 3.6 * j, 22.3, 0.8, bold=True)
-text("R10-R17 4.7k (ANY 3.3k-10k)", 44.6, 23.8, 0.8, bold=True)
-text("SWITCH GUARD", 44.6, 25.1, 0.8, bold=True)
+    text(f"R{10+j} {j+1}", 32.0 + 3.6 * j, 19.21, 0.65, bold=True, rot=90)
+text("SWITCH GUARD 4.7k (ANY 3.3k-10k)", 44.6, 25.6, 0.75, bold=True)
 for first in (0, 5):          # one pin legend under each group of four rooms
     text("1 LIGHT+  2 LIGHT-  3 GND  4 SW", (SLOT(first) + SLOT(first + 3)) / 2 + 3.75, 14.0, 0.9)
 for k in range(2):
@@ -375,21 +375,25 @@ text("USB-C 5V 1A", 197.2, 88.3, 0.8, bold=True, just=1)
 text("REMOTE ONLY", 197.2, 89.6, 0.8, just=1)
 ref_at("F3", 180.55, 58.9, 0.8)
 ref_at("R3", 146.6, 48.6, 0.8)
-ref_at("R4", 172.0, 39.6, 0.8); ref_at("R5", 176.0, 39.6, 0.8)
+for r_ in ("R4", "R5", "R19", "R20", "R18"):
+    board.FindFootprintByReference(r_).Reference().SetVisible(False)
 for r in ("R6", "R7", "R8", "R9"):
     board.FindFootprintByReference(r).Reference().SetVisible(False)
-text("BANK 1 SENSE", 78.75, 73.6, 0.8, bold=True)
-text("R6 100k  R7 10k", 78.75, 74.9, 0.8)
-text("BANK 2 SENSE", 103.15, 73.6, 0.8, bold=True)
-text("R8 100k  R9 10k", 103.15, 74.9, 0.8)
-text("100k 10k", 174.0, 47.4, 0.7, bold=True); text("PIX1 SENSE", 174.0, 48.7, 0.7)
-ref_at("R19", 180.0, 39.6, 0.8); ref_at("R20", 184.0, 39.6, 0.8)
-text("100k 10k", 182.0, 47.4 + 2.6, 0.7, bold=True); text("PIX2 SENSE", 182.0, 48.7 + 2.6, 0.7)
+text("BANK 1 SENSE", 79.61, 74.6, 0.8, bold=True)
+text("BANK 2 SENSE", 103.61, 74.6, 0.8, bold=True)
+text("PIX1", 182.6, 40.5, 0.7, bold=True); text("SENSE", 182.6, 41.6, 0.6)
+text("PIX2", 182.6, 46.5, 0.7, bold=True); text("SENSE", 182.6, 47.6, 0.6)
+for ref_, val_, x_, y_ in (("R4", "100k", 168.5, 39.0), ("R5", "10k", 168.5, 42.0), ("R19", "100k", 168.5, 45.0),
+                           ("R20", "10k", 168.5, 48.0), ("R18", "330R", 156.6, 52.0), ("R6", "100k", 75.8, 69.0),
+                           ("R7", "10k", 75.8, 72.0), ("R8", "100k", 99.8, 69.0), ("R9", "10k", 99.8, 72.0),
+                           ("R21", "100k", 38.2, 65.5), ("R22", "10k", 38.2, 68.5), ("R23", "22k", 50.8, 65.5),
+                           ("R24", "10k", 50.8, 68.5)):
+    text(f"{ref_} {val_}", x_ + (3.81 if ref_ in ("R6", "R7", "R8", "R9") else 5.08), y_, 0.6, bold=True)       # inside the resistor's outline
 for r_ in ("R21", "R22", "R23", "R24"):
     board.FindFootprintByReference(r_).Reference().SetVisible(False)
-text("VIN METER", 42.75, 70.4, 0.8, bold=True); text("R21 100k R22 10k", 42.75, 71.7, 0.65)
-text("5V METER", 52.25, 73.0, 0.8, bold=True); text("R23 22k R24 10k", 52.25, 74.3, 0.65)
-ref_at("R18", 164.6, 46.9, 0.8); ref_at("C9", 179.0, 27.6, 0.8)
+text("VIN METER", 43.28, 70.6, 0.8, bold=True)
+text("5V METER", 55.88, 70.6, 0.8, bold=True)
+ref_at("C9", 179.0, 27.6, 0.8)
 ref_at("R1", 132.6, 37.5, 0.8)
 ref_at("C7", 146.6, 52.0, 0.8)
 # part values and order numbers, so the board can be assembled from the silkscreen alone
@@ -401,7 +405,7 @@ VALUES = [  # (text, x, y, rotation)
     ("470uF 16V", 183.0, 93.1, 0),
     ("100nF", 70.5, 72.6, 0), ("100nF", 94.9, 72.6, 0), ("100nF", 151.5, 54.6, 0), ("100nF", 33.0, 66.1, 0),
     ("TBD62003APG", 73.6, 58.5, 0), ("TBD62003APG", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
-    ("330uF 35V", 184.6, 21.0, 90), ("330R", 162.2, 50.7, 0),
+    ("330uF 35V", 184.6, 21.0, 90),
     ("10k", 129.5, 37.5, 90), ("100k", 165.25, 37.5, 90), ("330R", 154.1, 48.6, 0),
 ]
 for t, x, y, r in VALUES:
