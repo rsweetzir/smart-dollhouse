@@ -65,7 +65,7 @@ inline void add(esphome::light::LightState *light, int bank, int rated, float ca
   light->add_remote_values_listener(&ch);
 }
 
-// Called by the bank sense every 2 s with the bank's supply sorted into 0 (none), 5, 12 or 24 V.
+// Called by the bank sense every 0.5 s with the bank's supply sorted into 0 (none), 5, 12 or 24 V.
 inline void bank_update(int bank, int got) {
   for (int i = 0; i < nchan; i++) {
     Chan &ch = chans[i];

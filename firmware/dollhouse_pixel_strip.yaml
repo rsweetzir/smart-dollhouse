@@ -88,7 +88,7 @@ sensor:
     name: "Pixels ${n} supply"
     pin: ${sense_pin}
     attenuation: 12db
-    update_interval: 2s
+    update_interval: 500ms
     accuracy_decimals: 1
     unit_of_measurement: V
     device_class: voltage
@@ -96,6 +96,7 @@ sensor:
     filters:
       - multiply: ${ratio}
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+      - delta: 0.1                 # sampled every 0.5 s; only changes of 0.1 V or more are sent on
     on_value:
       - lambda: |-
           const std::string cfg = "${supply}";                   // "5V", "12V" or "24V"

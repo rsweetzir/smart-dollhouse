@@ -91,7 +91,7 @@ Every light starts **off**. R1 keeps the PCA9685's outputs disabled until the fi
 
 ### Pixel supply and current limit
 
-Every 2 s the controller measures each strip's supply (PIX1+ through R4/R5, PIX2+ through R19/R20) and compares it with that strip's `pixelN_supply`:
+Every 0.5 s the controller measures each strip's supply (PIX1+ through R4/R5, PIX2+ through R19/R20) and compares it with that strip's `pixelN_supply`:
 
 | Measured | `pixelN_supply` | Result |
 |---|---|---|
@@ -106,7 +106,7 @@ The limit is the strip's budget divided by `pixelN_num × pixelN_max_ma`, applie
 
 ### Light-bank supplies
 
-Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
+Every 0.5 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
 
 ### Light guard
 
@@ -119,13 +119,13 @@ Every room light and RGB strip has a rated voltage (`zN_volts`, `rgbN_volts`). E
 | Higher (12 V LEDs on VIN with a 24 V input, 5 V LEDs on VIN) | **Locked off:** its PWM outputs are held at zero, any attempt to switch it on is undone, and the log says why. It unlocks by itself once the supply matches |
 | None yet (just started, no input, tripped fuse) | Locked until a supply is measured |
 
-**Light guard** in Home Assistant shows OK, or which lights are locked or under-supplied. With LEDs, a lower PWM cap does not make a higher voltage safe: each pulse still drives the full voltage through the LED. The guard is a safeguard, not a guarantee: an LED can be damaged in the moment before the firmware reacts, so set the jumpers before connecting lights.
+**Light guard** in Home Assistant shows OK, or which lights are locked or under-supplied. With LEDs, a lower PWM cap does not make a higher voltage safe: each pulse still drives the full voltage through the LED. The guard is a safeguard, not a guarantee: it reacts within about a second of a supply change, and an LED can be damaged in that moment, so set the jumpers before connecting lights.
 
 `zN_max` and `rgbN_max` cap a light's brightness, for LEDs that are too bright at 1:12 scale. The web page, wall switches and Home Assistant still show 0-100 %; 100 % then means the cap.
 
 ### Supply meters
 
-Every 2 s the controller measures the buck module's input (**Input supply**, VIN after D1, so about 0.4 V below the supply) and its output (**5V supply**). **5V supply status** reads OK between 4.6 V and 5.4 V, otherwise Low or High, and the log says what to check. Nothing is switched off: F2 and D3 protect the 5 V parts.
+Every 0.5 s the controller measures the buck module's input (**Input supply**, VIN after D1, so about 0.4 V below the supply) and its output (**5V supply**). **5V supply status** reads OK between 4.6 V and 5.4 V, otherwise Low or High, and the log says what to check. Nothing is switched off: F2 and D3 protect the 5 V parts.
 
 ### Thermostat display
 

@@ -11,7 +11,7 @@ sensor:
     name: "Input supply"
     pin: ${vin_pin}
     attenuation: 12db
-    update_interval: 2s
+    update_interval: 500ms
     accuracy_decimals: 1
     unit_of_measurement: V
     device_class: voltage
@@ -19,12 +19,13 @@ sensor:
     filters:
       - multiply: ${vin_ratio}
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+      - delta: 0.1
   - platform: adc
     id: v5_v
     name: "5V supply"
     pin: ${v5_pin}
     attenuation: 12db
-    update_interval: 2s
+    update_interval: 500ms
     accuracy_decimals: 2
     unit_of_measurement: V
     device_class: voltage
@@ -32,6 +33,7 @@ sensor:
     filters:
       - multiply: ${v5_ratio}
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+      - delta: 0.02
     on_value:
       - lambda: |-
           std::string s = x < 4.6f ? "Low" : x > 5.4f ? "High: set the LM2596 to 5.0 V" : "OK";
