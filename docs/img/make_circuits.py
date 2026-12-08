@@ -223,23 +223,36 @@ d.note(20, 398, ["Wall switch: the tactile button joins SW and GND. The ESP32's 
 d.save("circuit_zone.svg")
 
 # ---- 5. RGB strip --------------------------------------------------------------------------------
-d = D(880, 340, "RGB strip (RGB 1 shown; RGB 2 is the same on U2)",
+d = D(1080, 470, "RGB strip (RGB 1 shown; RGB 2 is the same on U2, PCA channels 11-13, JP2, F5 and J18)",
       "J17: 1 LIGHT+, 2 R−, 3 G−, 4 B−. Common-anode strips only (pads marked 12V, R, G, B).")
 d.box(20, 80, 150, 190, "U5 PCA9685", "ribbon J19 (CH 8-11)")
-d.box(440, 80, 170, 190, "U1 ULN2003A", "outputs 5-7")
-d.box(720, 80, 150, 190, "J17  RGB 1", "JST-XH 4-pin")
-for i, (ch, out, pin, lab) in enumerate([(8, "12 OUT5", "2 R−", "red"), (9, "11 OUT6", "3 G−", "green"), (10, "10 OUT7", "4 B−", "blue")]):
+d.box(400, 80, 170, 230, "U1 ULN2003A", "outputs 5-7")
+d.box(690, 80, 110, 230, "J17  RGB 1", "JST-XH 4-pin")
+d.box(900, 80, 160, 230, "RGB LED strip", "common anode")
+for i, (ch, out, pin, lab, led) in enumerate([(8, "12 OUT5", "2 R−", "red", "R"), (9, "11 OUT6", "3 G−", "green", "G"), (10, "10 OUT7", "4 B−", "blue", "B")]):
     y = 135 + 40 * i
     d.pin(170, y, f"CH {ch}", "r")
-    d.wire([(170, y), (440, y)], "PWM", lab, 0)
-    d.pin(440, y, f"{5 + i} IN{5 + i}", "l"); d.pin(610, y, out, "r")
-    d.wire([(610, y), (720, y)], "RET")
-    d.pin(720, y, pin, "l")
-d.pin(720, 250, "1 LIGHT+", "l")
-d.wire([(560, 300), (690, 300), (690, 250), (720, 250)], "12V", "LIGHT1+ (after F4)", 0)
-d.note(20, 300, ["Each colour is one ULN channel switching that colour's return to ground; the firmware's colour",
-                 "picker sets the three PWM channels. LIGHT+ follows JP1 (12 V or 5 V) and shares F4 (1 A) with",
-                 "rooms 1-4. Keep each colour under about 250 mA, roughly 50-60 cm of 5050 strip."], 11)
+    d.wire([(170, y), (400, y)], "PWM", lab, 0)
+    d.pin(400, y, f"{5 + i} IN{5 + i}", "l"); d.pin(570, y, out, "r")
+    d.wire([(570, y), (690, y)], "RET")
+    d.pin(690, y, pin, "l"); d.pin(800, y, pin.split()[1], "r")
+    d.wire([(800, y), (900, y)], "RET")
+    d.pin(900, y, led, "l")
+d.pin(400, 270, "8 GND", "l"); d.wire([(400, 270), (370, 270), (370, 300)], "GND"); d.gnd(370, 300)
+d.pin(570, 270, "9 COM", "r")
+d.pin(690, 270, "1 LIGHT+", "l"); d.pin(800, 270, "LIGHT+", "r")
+d.pin(900, 270, "12V", "l")
+d.wire([(570, 270), (690, 270)], "12V"); d.dot(640, 270, "12V")
+d.wire([(800, 270), (900, 270)], "12V", "cable", 0, -6)
+d.text(980, 205, "R, G and B LEDs", 11, "middle"); d.text(980, 221, "share the 12V pad", 11, "middle")
+d.box(380, 335, 90, 50, "JP1", "12V / 5V")
+d.wire([(330, 350), (380, 350)], "12V", "+12V", 0); d.wire([(330, 372), (380, 372)], "5V", "+5V", 0, 0, 16)
+fz = d.part(560, 360, "F", "F4", "1 A polyfuse")
+d.wire([(470, 360), fz[0]], "12V")
+d.wire([fz[1], (640, 360), (640, 270)], "12V", "LIGHT1+", 0, 0, 16)
+d.note(20, 418, ["Each colour is one ULN channel switching that colour's return to ground, so the strip's 12V pad stays on LIGHT1+ and the",
+                 "firmware's colour picker sets the three PWM channels. LIGHT1+ follows JP1 (12 V or 5 V) and shares F4 (1 A) with rooms 1-4.",
+                 "Keep each colour under about 250 mA, roughly 50-60 cm of 5050 strip."], 11)
 d.save("circuit_rgb_strip.svg")
 
 # ---- 6. PCA9685 control -----------------------------------------------------------------------------

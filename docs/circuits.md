@@ -80,7 +80,10 @@ At the room end, the light connects to pins 1 and 2, and the tactile button in t
 |---|---|
 | PCA channels 8, 9, 10 → U1 IN5, IN6, IN7 | Red, green and blue PWM for strip 1 |
 | U1 OUT5, OUT6, OUT7 → J17 pins 2, 3, 4 | Each colour's return, switched to ground |
-| LIGHT1+ → J17 pin 1 | The strip's common positive |
+| JP1 → F4 → LIGHT1+ → J17 pin 1 → strip 12V pad | The strip's common positive: 12 V or 5 V, chosen by JP1, through bank 1's 1 A fuse (shared with rooms 1-4) |
+| LIGHT1+ → U1 COM (pin 9) | Connects the ULN's clamp diodes, as for the rooms |
+| U1 GND (pin 8) → GND | |
+| J17 pins 2, 3, 4 → strip R, G, B pads | A 4-wire cable to the strip; each colour's LEDs return through their own ULN channel |
 
 Strip 2 is the same on U2, PCA channels 11-13 and J18. Only **common-anode** strips work: the ULN2003A can switch the negative side only.
 
