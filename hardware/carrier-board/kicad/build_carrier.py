@@ -276,7 +276,7 @@ place(load("Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm"), "C3", "470uF 16V", (181
 # soldered onto a 1x4 header at the right edge, socket facing out; 5 V through F3, a 1 A polyfuse.
 place(load("Fuse", "Fuse_Bourns_MF-RHT100"), "F3", "1A PTC", (178.0, 61.8), padnets={"1": "+5V", "2": "USB_5V"})
 place(load("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical"), "J22", "USB-C power out",
-      (191.5, 78.2), padnets={"1": "GND", "4": "USB_5V"})
+      (195.0, 78.2), padnets={"1": "GND", "4": "USB_5V"})   # same column as J21 and J23
 
 # ---- J23 RS-485: 4-pin header for a 3.3 V auto-direction TTL-to-RS-485 module, on UART1 (GPIO40 TX, GPIO41 RX).
 # Not on GPIO43/44: those are UART0, shared with the USB serial port used for flashing and logs.
@@ -368,9 +368,10 @@ text("J21 SPARE GPIO", 187.8, 33.4, 0.8, bold=True, rot=90)
 text("3V3 LOGIC", 188.4, 56.0, 0.8, rot=90)
 text("J23 RS-485", 188.6, 70.3, 0.8, bold=True, rot=90)
 board.FindFootprintByReference("J23").Reference().SetVisible(False)
-ref_at("J22", 188.0, 77.0, 0.8)
+board.FindFootprintByReference("J22").Reference().SetVisible(False)
+text("J22 USB-C", 188.6, 82.0, 0.8, bold=True, rot=90)
 for j, lab in enumerate(["G", "D+", "D-", "V"]):
-    text(lab, 189.9, 78.2 + 2.54 * j, 0.8, bold=lab in ("G", "V"), just=1)
+    text(lab, 193.3, 78.2 + 2.54 * j, 0.8, bold=True, just=1)
 text("USB-C 5V 1A", 197.2, 88.3, 0.8, bold=True, just=1)
 text("REMOTE ONLY", 197.2, 89.6, 0.8, just=1)
 ref_at("F3", 180.55, 58.9, 0.8)
