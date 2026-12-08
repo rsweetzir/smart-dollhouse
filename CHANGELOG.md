@@ -12,6 +12,7 @@ First published version.
 - Protection: input polyfuse, reverse-polarity diode, TVS diodes on the input (1.5KE30A) and 5 V, 30 V polyfuses on the input side, per-bank 2 A polyfuses (24 W per bank), 4 A input fuse with 1.8 mm input traces, 4.7 kΩ series resistors on every switch line (any 3.3-10 kΩ works), USB back-feed diode, OE pull-up
 - USB-C power out for the touch remote (J22), RS-485 module header (J23), 10-pin spare GPIO header (J21)
 - Supply meters on the 5 V buck module's input (GPIO7) and output (GPIO9)
+- Light guard: a rated voltage and brightness cap per room and RGB strip; lights on a higher supply than their rating are locked off
 - Part values and order numbers on the silkscreen; no-warranty notice with a QR code linking to WARRANTY.md
 - Supply sense dividers: each pixel strip's supply (R4/R5 to GPIO8, R19/R20 to GPIO6) and each light bank after its fuse (R6-R9 to GPIO4, GPIO5)
 - Wall switches on digital-only pins (GPIO11-18), keeping the analog pins free

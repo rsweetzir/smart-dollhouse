@@ -14,6 +14,7 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_pixel_strip.yaml` | One pixel strip: its light, colour faders, supply check and current limit; included once per strip |
 | `dollhouse_bank_sense.yaml` | Measures one light bank's supply (JP1/JP2 setting, tripped fuse); included once per bank |
 | `dollhouse_supply_meter.yaml` | The input (VIN) and 5 V meters on the buck module |
+| `dollhouse_light_guard.yaml`, `dollhouse_guard.h` | The light guard: each light's rated voltage and brightness cap |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
 | `remote/` | The remote's touch and calibration code, and its house artwork (generated) |
@@ -64,6 +65,8 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `pixelN_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
 | `pixelN_budget_5v_ma`, `pixelN_budget_vin_ma` | 600, 750 | Current allowed for the strip on 5 V and on VIN. Both strips share the 5 V spare (about 1200 mA), so keep the two 5 V budgets within it |
 | `sw1` … `sw8` | GPIO11-18 | Wall switches 1-8 (internal pull-ups on). Digital-only pins, so the analog pins stay free |
+| `z1_volts` … `z8_volts`, `rgb1_volts`, `rgb2_volts` | 12 | Each room light's and RGB strip's rated voltage: `5`, `12` or `24` ([light guard](#light-guard)) |
+| `z1_max` … `z8_max`, `rgb1_max`, `rgb2_max` | 100 | Brightness cap in %: 100 % brightness drives the light at this duty |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
 | `thermistor_fixed` | 100 kΩ | Value of R2 |
 | `thermistor_nominal` | 100 kΩ | The thermistor's resistance at 25 °C (B 3950). For a 10 k NTC, set this and R2 to 10 kΩ |
@@ -105,6 +108,21 @@ The limit is the strip's budget divided by `pixelN_num × pixelN_max_ma`, applie
 
 Every 2 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
 
+### Light guard
+
+Every room light and RGB strip has a rated voltage (`zN_volts`, `rgbN_volts`). Each time a bank's supply is measured, the controller compares it with the rating of every light on that bank:
+
+| Bank supply | Result |
+|---|---|
+| Same as the rating | Normal |
+| Lower (a 12 V light on the 5V setting) | Allowed; the log warns it will be dim or dark |
+| Higher (12 V LEDs on VIN with a 24 V input, 5 V LEDs on VIN) | **Locked off:** its PWM outputs are held at zero, any attempt to switch it on is undone, and the log says why. It unlocks by itself once the supply matches |
+| None yet (just started, no input, tripped fuse) | Locked until a supply is measured |
+
+**Light guard** in Home Assistant shows OK, or which lights are locked or under-supplied. With LEDs, a lower PWM cap does not make a higher voltage safe: each pulse still drives the full voltage through the LED. The guard is a safeguard, not a guarantee: an LED can be damaged in the moment before the firmware reacts, so set the jumpers before connecting lights.
+
+`zN_max` and `rgbN_max` cap a light's brightness, for LEDs that are too bright at 1:12 scale. The web page, wall switches and Home Assistant still show 0-100 %; 100 % then means the cap.
+
 ### Supply meters
 
 Every 2 s the controller measures the buck module's input (**Input supply**, VIN after D1, so about 0.4 V below the supply) and its output (**5V supply**). **5V supply status** reads OK between 4.6 V and 5.4 V, otherwise Low or High, and the log says what to check. Nothing is switched off: F2 and D3 protect the 5 V parts.
@@ -131,6 +149,7 @@ The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is b
 | Light bank 1 supply, Light bank 2 supply | Sensor, V (diagnostic) |
 | Light bank 1 setting, Light bank 2 setting | Text: 5V, 12V (VIN), 24V (VIN), or No supply (diagnostic) |
 | Input supply, 5V supply | Sensor, V (diagnostic) |
+| Light guard | Text: OK, or the lights locked or under-supplied (diagnostic) |
 | 5V supply status | Text: OK, Low or High (diagnostic) |
 
 ## Web page

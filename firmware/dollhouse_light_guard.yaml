@@ -1,0 +1,28 @@
+# Light guard (dollhouse_guard.h): each room light and RGB strip has a rated voltage and a brightness cap.
+# A light whose bank measures more than its rating is locked off; see docs/firmware.md#light-guard.
+# Settings in dollhouse.yaml: z1_volts ... z8_volts, rgb1_volts, rgb2_volts ("5", "12" or "24") and
+# z1_max ... z8_max, rgb1_max, rgb2_max (brightness cap in %, 1-100).
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+esphome:
+  on_boot:
+    - priority: -100              # after the lights and outputs exist
+      then:
+        - lambda: |-
+            dhg::add(id(zone1), 1, ${z1_volts}, ${z1_max}, id(z1_out));
+            dhg::add(id(zone2), 1, ${z2_volts}, ${z2_max}, id(z2_out));
+            dhg::add(id(zone3), 1, ${z3_volts}, ${z3_max}, id(z3_out));
+            dhg::add(id(zone4), 1, ${z4_volts}, ${z4_max}, id(z4_out));
+            dhg::add(id(rgb1),  1, ${rgb1_volts}, ${rgb1_max}, id(aux1_out), id(aux2_out), id(aux3_out));
+            dhg::add(id(zone5), 2, ${z5_volts}, ${z5_max}, id(z5_out));
+            dhg::add(id(zone6), 2, ${z6_volts}, ${z6_max}, id(z6_out));
+            dhg::add(id(zone7), 2, ${z7_volts}, ${z7_max}, id(z7_out));
+            dhg::add(id(zone8), 2, ${z8_volts}, ${z8_max}, id(z8_out));
+            dhg::add(id(rgb2),  2, ${rgb2_volts}, ${rgb2_max}, id(aux4_out), id(aux5_out), id(aux6_out));
+
+text_sensor:
+  - platform: template
+    name: "Light guard"
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: 'return dhg::status();'

@@ -24,7 +24,9 @@ sensor:
       - sliding_window_moving_average: { window_size: 3, send_every: 1 }
     on_value:
       - lambda: |-
-          std::string s = x < 3.5f ? "No supply (${jumper}, input or ${fuse})" : x < 8.0f ? "5V" : x < 18.0f ? "12V (VIN)" : "24V (VIN)";
+          const int got = x < 3.5f ? 0 : x < 8.0f ? 5 : x < 18.0f ? 12 : 24;
+          dhg::bank_update(${bank}, got);              // light guard: lock lights rated below this supply
+          std::string s = got == 0 ? "No supply (${jumper}, input or ${fuse})" : got == 5 ? "5V" : got == 12 ? "12V (VIN)" : "24V (VIN)";
           if (s != id(bank${bank}_state).state) {
             if (x < 3.5f) ESP_LOGW("lights", "Bank ${bank} (${rooms}) has no supply: check ${jumper}, the input supply, or ${fuse} tripped by a short");
             else ESP_LOGI("lights", "Bank ${bank} supply %.1f V (%s)", x, s.c_str());

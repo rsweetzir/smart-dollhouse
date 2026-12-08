@@ -5,6 +5,28 @@
 # Copyright (c) 2026 JRS. GPL-3.0.
 
 substitutions:
+  # Light guard (dollhouse_light_guard.yaml): each light's rated voltage ("5", "12" or "24") and brightness
+  # cap in %. A light is kept off while its bank measures more than its rating.
+  z1_volts: "12"
+  z2_volts: "12"
+  z3_volts: "12"
+  z4_volts: "12"
+  z5_volts: "12"
+  z6_volts: "12"
+  z7_volts: "12"
+  z8_volts: "12"
+  rgb1_volts: "12"
+  rgb2_volts: "12"
+  z1_max: "100"
+  z2_max: "100"
+  z3_max: "100"
+  z4_max: "100"
+  z5_max: "100"
+  z6_max: "100"
+  z7_max: "100"
+  z8_max: "100"
+  rgb1_max: "100"
+  rgb2_max: "100"
   # The eight wall switches are on the ESP32's left-hand header, the PCA9685 bus on the right-hand header.
   i2c_sda: GPIO1
   i2c_scl: GPIO2
@@ -93,6 +115,7 @@ packages:
     vars: { n: "2", pin: "${pixel2_pin}", num: "${pixel2_num}", chipset: "${pixel2_chipset}", rgbw: "${pixel2_rgbw}", order: "${pixel2_order}",
             sense_pin: "${pixel2_sense_pin}", ratio: "${pixel2_sense_ratio}", supply: "${pixel2_supply}", max_ma: "${pixel2_max_ma}",
             budget_5v: "${pixel2_budget_5v_ma}", budget_vin: "${pixel2_budget_vin_ma}", jumper: JP4 }
+  light_guard: !include dollhouse_light_guard.yaml
   bank1_sense: !include
     file: dollhouse_bank_sense.yaml
     vars: { bank: "1", pin: "${bank1_sense_pin}", ratio: "${bank1_sense_ratio}", jumper: JP1, fuse: F4, rooms: "rooms 1-4, RGB 1" }

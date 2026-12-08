@@ -27,6 +27,7 @@ web_server:
 esphome:
   includes:
     - dollhouse_levels.h            # per-channel RGBW levels
+    - dollhouse_guard.h             # light guard (rated voltage, brightness cap)
   on_boot:                         # a list, so packages' on_boot entries add to it instead of replacing it
     - priority: 600
       then:
@@ -45,7 +46,7 @@ output:
   - platform: gpio                # OE is active low; 10k pull-up keeps lights dark at boot
     id: pca_oe
     pin: { number: "${pca_oe}", inverted: true }
-  - { platform: pca9685, id: z1_out,   pca9685_id: pwm, channel: 0 }
+  - { platform: pca9685, id: z1_out,   pca9685_id: pwm, channel: 0, max_power: 100% }   # max_power enables the light guard's runtime caps
   - { platform: pca9685, id: z2_out,   pca9685_id: pwm, channel: 1 }
   - { platform: pca9685, id: z3_out,   pca9685_id: pwm, channel: 2 }
   - { platform: pca9685, id: z4_out,   pca9685_id: pwm, channel: 3 }

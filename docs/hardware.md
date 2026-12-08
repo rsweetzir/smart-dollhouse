@@ -214,7 +214,7 @@ For a 3.3 V, automatic-direction TTL-to-RS-485 module (header VCC, TXD, RXD, GND
 
 ## Jumpers
 
-Fit a shunt on two adjacent pins. **Set them before connecting lights.** 5 V lights on the VIN setting are destroyed, and so are 12 V lights on VIN with a 24 V supply.
+Fit a shunt on two adjacent pins. **Set them before connecting lights.** The firmware's [light guard](firmware.md#light-guard) keeps lights rated below their bank's supply switched off, but can't undo damage already done. 5 V lights on the VIN setting are destroyed, and so are 12 V lights on VIN with a 24 V supply.
 
 | Jumper | Chooses the supply for | VIN side | 5V side |
 |---|---|---|---|
