@@ -11,6 +11,7 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_aux_2rgb.yaml` | The two RGB strips on PCA channels 8-13 |
 | `dollhouse_thermostat.yaml` | Thermistor, temperature, set point and the OLED thermostat display |
 | `dollhouse_remote_link.yaml` | The controller's side of the link to the touch remote |
+| `dollhouse_pixel_power.yaml` | Measures the pixel supply and limits the strip's current |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
 | `remote/` | The remote's touch and calibration code, and its house artwork (generated) |
@@ -51,6 +52,10 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `pca_oe` | GPIO42 | PCA9685 output enable (active low) |
 | `pixel_pin` | GPIO38 | Pixel data |
 | `num_pixels` | 30 | Pixel count |
+| `pixel_sense_pin` | GPIO8 | Pixel supply divider (R4, R5) |
+| `pixel_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
+| `pixel_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
+| `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
 | `sw1` … `sw8` | GPIO4, 5, 6, 7, 15, 16, 17, 18 | Wall switches 1-8 (internal pull-ups on) |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
 | `thermistor_fixed` | 10 kΩ | Value of R2 |
@@ -73,6 +78,20 @@ Switches are debounced (20 ms). The same gestures work on the web page's switch 
 
 Every light starts **off**. R1 keeps the PCA9685's outputs disabled until the firmware has started, then the firmware enables them.
 
+### Pixel supply and current limit
+
+Every 2 s the controller measures PIX+ through R4 and R5, and compares it with `pixel_supply`:
+
+| Measured | `pixel_supply` | Result |
+|---|---|---|
+| about 5 V | 5V | Normal. Limit from the 5 V budget |
+| about 12 V | 12V | Normal. Limit from the 12 V budget |
+| about 5 V | 12V | Warning (strip will be dim). 5 V budget used |
+| about 12 V | 5V | **Error:** the strip is switched off and the log says to unplug it and move JP3. A 5 V strip on 12 V is likely already damaged; the firmware can't prevent that |
+| 0 V | either | "No supply": JP3 missing or no 12 V input |
+
+The limit is the budget divided by `num_pixels × pixel_max_ma`, applied to every colour channel. With the defaults (30 SK6812 pixels on 5 V) every channel tops out at 50 %, so the whole strip at full white draws about 1.2 A. Single colours are limited the same way, which errs on the safe side.
+
 ### Thermostat display
 
 The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is below the set point (21 °C by default) or **COOL** above it, and a grid with a square for each lit zone around a small house icon. It is decoration: nothing is heated or cooled.
@@ -90,6 +109,8 @@ The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is b
 | Dollhouse temperature | Sensor, °C |
 | Thermostat set point | Number, 15-28 °C |
 | All off | Button |
+| Pixel supply | Sensor, V (diagnostic) |
+| Pixel supply setting | Text: 5V, 12V, No supply, or a warning (diagnostic) |
 
 ## Web page
 

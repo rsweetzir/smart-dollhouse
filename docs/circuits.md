@@ -115,8 +115,9 @@ The module's **V+** terminal only feeds the servo pins on its output header and 
 | U3 pin 14 → 5 V, pin 7 → GND | Chip supply; C7 (100 nF) beside it |
 | JP3 → PIX+ → J13 pin 1 | The strip's supply: 5 V or 12 V |
 | PIX+ → C4 (1000 µF) → GND | Absorbs the surge when the strip switches on |
+| PIX+ → R4 (47 kΩ) → GPIO8 → R5 (10 kΩ) → GND | Divides PIX+ to a voltage the ESP32 can read: about 0.9 V for 5 V, 2.1 V for 12 V, 0 V when JP3 is missing |
 
-The firmware's default is a 30-pixel SK6812 RGBW strip (GRB order). Change `num_pixels`, `chipset` and `is_rgbw` in the firmware for other strips.
+The firmware's default is a 30-pixel SK6812 RGBW strip (GRB order) on 5 V. For other strips, change `num_pixels`, `pixel_supply` and `pixel_max_ma` in `dollhouse.yaml`, and `chipset` and `is_rgbw` in `dollhouse_common.yaml`. The firmware uses the measured supply to limit the strip's current ([firmware.md](firmware.md#pixel-supply-and-current-limit)).
 
 ## 8. Thermostat display and temperature
 

@@ -217,6 +217,11 @@ R = "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 place(load("Resistor_THT", R), "R2", "10k", (165.25, 32.4), rot=-90, padnets={"1": "+3V3", "2": "TEMP"})
 place(load("Resistor_THT", R), "R3", "330R", (149.0, 48.6), padnets={"1": "PIX_1Y", "2": "PIX_DIN"})
 place(load("Resistor_THT", R), "R1", "10k", (129.5, 32.4), rot=-90, padnets={"1": "+3V3", "2": "OE"})
+# pixel-supply sense: PIX+ -> R4 47k -> PIX_SENSE -> R5 10k -> GND, read on GPIO8 (ADC1). 12 V gives 2.1 V,
+# 5 V gives 0.88 V, no jumper 0 V, so the firmware knows where JP3 is and caps 5 V pixels.
+RV = "R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+place(load("Resistor_THT", RV), "R4", "47k", (172.0, 42.0), rot=-90, padnets={"1": "PIX+", "2": "PIX_SENSE"})
+place(load("Resistor_THT", RV), "R5", "10k", (176.0, 42.0), rot=-90, padnets={"1": "PIX_SENSE", "2": "GND"})
 
 # ---- U4 Freenove ESP32-S3 socket: 2 x 20, 2.54 mm, rows 25.4 mm apart (1"), USB at the right ---------
 TOPROW = ["TX", "RX", "1", "2", "42", "41", "40", "39", "38", "37", "36", "35", "0", "45", "48", "47", "21", "20", "19", "GND"]
@@ -236,7 +241,7 @@ for pad in board.FindFootprintByReference("U4").Pads():
         pad.SetNet(net(n))
 # I2C and OE on the ESP's pins: GPIO1 = SDA, GPIO2 = SCL, GPIO42 = OE
 for pad in board.FindFootprintByReference("U4").Pads():
-    alias = {"GPIO1": "SDA", "GPIO2": "SCL", "GPIO42": "OE", "GPIO10": "TEMP"}.get(pad.GetNetname())
+    alias = {"GPIO1": "SDA", "GPIO2": "SCL", "GPIO42": "OE", "GPIO10": "TEMP", "GPIO8": "PIX_SENSE"}.get(pad.GetNetname())
     if alias:
         pad.SetNet(net(alias))
 place(load("Diode_SMD", "D_SMA_Handsoldering"), "D2", "SS34", (174.5, 97.2), rot=180, padnets={"1": "ESP_5V", "2": "+5V"})
@@ -256,11 +261,11 @@ for j, lab in enumerate(["3V3", "TX 40", "RX 41", "GND"]):
     text(lab, 193.3, 66.5 + 2.54 * j, 0.8, bold=True, just=1)
 
 # ---- J21 spare GPIO, vertical on the right edge, pin 1 (3V3) at the top -------------------------------
-J21 = ["+3V3", "GND", "SDA", "SCL", "GPIO8", "GPIO9", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO21",
+J21 = ["+3V3", "GND", "SDA", "SCL", "GPIO9", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO21",
        "GPIO39", "GPIO47", "GPIO43", "GPIO44", "GND", "ESP_5V"]
-J21L = ["3V3", "GND", "SDA 1", "SCL 2", "8 ADC", "9 ADC", "11", "12", "13", "14", "21", "39", "47",
+J21L = ["3V3", "GND", "SDA 1", "SCL 2", "9 ADC", "11", "12", "13", "14", "21", "39", "47",
         "TX 43", "RX 44", "GND", "5V"]
-place(load("Connector_PinHeader_2.54mm", "PinHeader_1x17_P2.54mm_Vertical"), "J21", "Spare GPIO", (195.0, 22.0),
+place(load("Connector_PinHeader_2.54mm", "PinHeader_1x16_P2.54mm_Vertical"), "J21", "Spare GPIO", (195.0, 22.0),
       padnets={str(i + 1): n for i, n in enumerate(J21)})
 for i, lab in enumerate(J21L):
     text(lab, 193.3, 22.0 + 2.54 * i, 0.8, bold=not lab[0].isdigit(), just=1)
@@ -342,6 +347,8 @@ text("USB-C 5V 1A", 197.2, 88.3, 0.8, bold=True, just=1)
 text("REMOTE ONLY", 197.2, 89.6, 0.8, just=1)
 ref_at("F3", 180.55, 58.9, 0.8)
 ref_at("R3", 146.6, 48.6, 0.8)
+ref_at("R4", 172.0, 39.6, 0.8); ref_at("R5", 176.0, 39.6, 0.8)
+text("47k 10k", 174.0, 47.4, 0.7, bold=True); text("PIX SENSE", 174.0, 48.7, 0.7)
 ref_at("R1", 132.6, 37.5, 0.8)
 ref_at("C7", 146.6, 52.0, 0.8)
 # board name, dedication (with a heart drawn as a silkscreen shape) and licence: three lines centred on one axis

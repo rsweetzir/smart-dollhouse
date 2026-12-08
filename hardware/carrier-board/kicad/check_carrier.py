@@ -66,7 +66,7 @@ for line in open(os.path.join(FW, "dollhouse_aux_2rgb.yaml")):
     m = re.match(r"\s+(red|green|blue):\s*(\w+)", line)
     if m and cur:
         rgb[(cur, m.group(1))] = chan[m.group(2)]
-need = ["i2c_sda", "i2c_scl", "pca_oe", "pixel_pin", "thermistor_pin"] + [f"sw{i}" for i in range(1, 9)]
+need = ["i2c_sda", "i2c_scl", "pca_oe", "pixel_pin", "pixel_sense_pin", "thermistor_pin"] + [f"sw{i}" for i in range(1, 9)]
 missing = [k for k in need if k not in sub] + [f"z{i}_out" for i in range(1, 9) if f"z{i}_out" not in chan]
 if missing or len(rgb) != 6:
     sys.exit(f"could not read from the firmware: {missing or 'RGB strip colours'}")
@@ -146,6 +146,9 @@ same(("U3", 3), ("R3", 1), "1Y to R3"); same(("R3", 2), ("J13", 2), "R3 to pixel
 same(("J13", 1), ("JP3", 2), "pixel PIX+ from JP3"); same(("J13", 3), ("J1", 2), "pixel GND")
 same(("JP3", 1), ("D1", 1), "JP3 pin 1 is +12V"); same(("JP3", 3), ("F2", 2), "JP3 pin 3 is +5V")
 same(("C4", 1), ("J13", 1), "C4 + on PIX+"); same(("C4", 2), ("J1", 2), "C4 - on ground")
+same(("R4", 1), ("J13", 1), "R4 47k from PIX+"); same(("R4", 2), ("R5", 1), "R4-R5 sense junction")
+same(("R5", 2), ("J1", 2), "R5 10k to ground")
+same(("R4", 2), gpio(sub["pixel_sense_pin"]), f"pixel sense to GPIO{sub['pixel_sense_pin']} (firmware pixel_sense_pin)")
 
 # ---- power path -------------------------------------------------------------------------------------
 same(("J1", 1), ("F1", 1), "12 V input to F1")
@@ -165,7 +168,7 @@ for gnd in ("GND",):
     same(("U4", ESP[gnd]), ("J1", 2), "ESP32 GND pin to ground")
 
 # ---- spare headers --------------------------------------------------------------------------------
-J21 = ["3V3", "GND", "1", "2", "8", "9", "11", "12", "13", "14", "21", "39", "47", "TX", "RX", "GND", "5V"]
+J21 = ["3V3", "GND", "1", "2", "9", "11", "12", "13", "14", "21", "39", "47", "TX", "RX", "GND", "5V"]
 for i, n in enumerate(J21):
     target = ("J1", 2) if n == "GND" else ("U4", ESP[n])
     same(("J21", i + 1), target, f"J21 pin {i+1} ({n})")

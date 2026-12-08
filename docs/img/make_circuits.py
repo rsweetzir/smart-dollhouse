@@ -271,7 +271,7 @@ d.note(20, 360, ["OE is active low. R1 holds it high, so every light stays off u
 d.save("circuit_pca9685.svg")
 
 # ---- 7. Pixels -------------------------------------------------------------------------------------
-d = D(860, 320, "Addressable pixels: U3 74AHCT125, R3, JP3, C4, J13",
+d = D(860, 470, "Addressable pixels: U3 74AHCT125, R3, JP3, C4, J13, R4, R5",
       "The ESP32's 3.3 V data is lifted to 5 V. The strip's supply is 5 V or 12 V, chosen by JP3.")
 d.box(20, 80, 130, 90, "U4 ESP32-S3")
 d.pin(150, 140, "GPIO38", "r")
@@ -282,15 +282,21 @@ r3 = d.part(500, 140, "R", "R3", "330 Ω")
 d.wire([(430, 140), r3[0]], "DATA"); d.wire([r3[1], (700, 140)], "DATA", "5 V data", 0)
 d.box(700, 80, 140, 220, "J13  PIXELS", "3.5 mm terminal")
 d.pin(700, 140, "2 DIN", "l"); d.pin(700, 215, "1 PIX+", "l"); d.pin(700, 270, "3 GND", "l")
-d.box(470, 195, 90, 60, "JP3", "12V / 5V")
-d.wire([(420, 210), (470, 210)], "12V", "+12V", 0); d.wire([(420, 240), (470, 240)], "5V", "+5V", 0, 0, 16)
-d.wire([(560, 215), (700, 215)], "12V", "PIX+", 0, 50)
-d.dot(600, 215, "12V")
+d.box(380, 195, 90, 60, "JP3", "12V / 5V")
+d.wire([(330, 210), (380, 210)], "12V", "+12V", 0); d.wire([(330, 240), (380, 240)], "5V", "+5V", 0, 0, 16)
+d.wire([(470, 215), (700, 215)], "12V", "PIX+", 0, 60)
+d.dot(600, 215, "12V"); d.dot(520, 215, "12V")
+r4 = d.part(520, 290, "R", "R4", "47 kΩ", vertical=True)
+d.wire([(520, 215), r4[0]], "12V"); d.wire([r4[1], (520, 345)], "DATA"); d.dot(520, 345, "DATA")
+r5 = d.part(520, 395, "R", "R5", "10 kΩ", vertical=True)
+d.wire([(520, 345), r5[0]], "DATA"); d.wire([r5[1], (520, 440)], "GND"); d.gnd(520, 440)
+d.wire([(520, 345), (290, 345)], "DATA", "to ESP32 GPIO8 (pixel sense)", 0)
 c4 = d.part(600, 260, "CP", "C4", "1000 µF 25 V", vertical=True)
 d.wire([(600, 215), c4[0]], "12V"); d.wire([c4[1], (600, 295)], "GND"); d.gnd(600, 295)
 d.wire([(700, 270), (685, 270), (685, 300)], "GND"); d.gnd(685, 300)
 d.note(20, 200, ["Unused buffers: OE pins 4, 10, 13", "to 5 V (off), inputs 5, 9, 12 to GND.", "",
                  "5V setting: WS2812B / SK6812.", "12V setting: WS2815 / WS2814.", "Set JP3 before connecting a strip."], 10.5)
+d.note(20, 395, ["R4 and R5 let the ESP32 measure PIX+: about 0.9 V on", "GPIO8 means 5 V, 2.1 V means 12 V, 0 V means JP3", "is missing. The firmware limits 5 V strips to the", "LM2596's budget and warns if JP3 doesn't match."], 10.5)
 d.save("circuit_pixels.svg")
 
 # ---- 8. OLED and thermistor -----------------------------------------------------------------------
@@ -327,7 +333,7 @@ d.box(720, 80, 120, 170, "J23  RS-485", "to the module")
 for c, a, b, y in [("3V3", "3V3", "1 3V3", 125), ("UART", "GPIO40 TX", "2 TX", 160), ("UART", "GPIO41 RX", "3 RX", 195)]:
     d.pin(650, y, a, "r"); d.pin(720, y, b, "l"); d.wire([(650, y), (720, y)], c)
 d.pin(720, 230, "4 GND", "l"); d.wire([(720, 230), (700, 230), (700, 255)], "GND"); d.gnd(700, 255)
-d.note(20, 285, ["J21 (17 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 8, 9 (analog), 11, 12, 13, 14 (SPI), 21, 39, 47,",
+d.note(20, 285, ["J21 (16 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 9 (analog), 11, 12, 13, 14 (SPI), 21, 39, 47,",
                  "TX 43, RX 44, GND, 5V. TX 43 / RX 44 share the USB serial port used for flashing. Boot pins (0, 3, 45, 46),",
                  "USB (19, 20), PSRAM (35-37) and the on-board LED (48) are left off."], 11)
 d.save("circuit_expansion.svg")
