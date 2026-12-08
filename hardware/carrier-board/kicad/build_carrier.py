@@ -166,7 +166,7 @@ place(load("Connector_JST", XH2), "J12", "Thermistor", (168.7, TOP), padnets={"1
 # two pixel strips on 3-pin JST-XH (1 PIXn+, 2 DIN, 3 GND), each with its own 12V/5V jumper (JP3, JP4)
 place(load("Connector_JST", XH3), "J13", "Pixels 1", (146.5, TOP), padnets={"1": "PIX1+", "2": "PIX1_DIN", "3": "GND"})
 place(load("Connector_JST", XH3), "J24", "Pixels 2", (157.6, TOP), padnets={"1": "PIX2+", "2": "PIX2_DIN", "3": "GND"})
-place(load("Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm"), "C4", "1000uF 25V", (143.0, 22.75), rot=90,
+place(load("Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm"), "C4", "1000uF 25V", (139.8, 22.75), rot=90,
       padnets={"1": "PIX1+", "2": "GND"})
 place(load("Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm"), "C9", "1000uF 25V", (179.0, 22.75), rot=90,
       padnets={"1": "PIX2+", "2": "GND"})
@@ -212,9 +212,9 @@ place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C8", "100nF", (30.
 
 # ---- pixel path: JP3, U3 74AHCT125, R3; thermistor R2; OE pull-up R1 ---------------------------------
 place(load("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical"), "JP3", "12V / 5V",
-      (150.96, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX1+", "3": "+5V"})
+      (146.46, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX1+", "3": "+5V"})
 place(load("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical"), "JP4", "12V / 5V",
-      (162.0, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX2+", "3": "+5V"})
+      (157.56, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX2+", "3": "+5V"})
 # 74AHCT125: buffer 1 (GPIO38) drives strip 1, buffer 2 (GPIO21) strip 2; buffers 3 and 4 are off with inputs grounded
 u3 = {"14": "+5V", "7": "GND", "1": "GND", "2": "GPIO38", "3": "PIX_1Y",
       "4": "GND", "5": "GPIO21", "6": "PIX_2Y", "10": "+5V", "13": "+5V", "9": "GND", "12": "GND"}
@@ -316,7 +316,7 @@ ref_at("J11", 181.05, 11.0); text("OLED", 181.05, 12.4, 0.9, bold=True); text("G
 ref_at("J12", 169.95, 11.0); text("TEMP", 169.95, 12.4, 0.9, bold=True); text("NTC 100k", 169.95, 13.8, 0.65)
 for ref, jp, x, k in [("J13", "JP3", 146.5, 1), ("J24", "JP4", 157.6, 2)]:
     ref_at(ref, x + 2.5, 11.0); text(f"PIXELS {k}", x + 2.5, 12.4, 0.9, bold=True); text("+ DIN GND", x + 2.5, 13.8, 0.65)
-    jx = 150.96 if k == 1 else 162.0
+    jx = x - 0.04                  # jumper centred under its connector
     ref_at(jp, jx + 2.54, 17.4, 0.8)
     text("12V", jx, 19.3, 0.7, bold=True); text("5V", jx + 5.08, 19.3, 0.7, bold=True)
 for ref, x, lab in [("J20", 62.9, "CH 12-15"), ("J19", 75.6, "CH 8-11"), ("J16", 88.4, "CH 4-7"), ("J15", 101.1, "CH 0-3")]:
@@ -386,7 +386,7 @@ VALUES = [  # (text, x, y, rotation)
     ("MF-RHT300 3A", 20.6, 83.6, 0), ("MF-RHT200 2A", 35.0, 56.1, 0), ("MF-RHT100 1A", 180.6, 65.4, 0),
     ("MF-RHT100 1A", 36.0, 47.6, 0), ("MF-RHT100 1A", 102.5, 46.8, 0),
     ("1N5822", 36.4, 85.0, 0), ("1.5KE18A", 55.6, 84.2, 0), ("SA5.0A", 47.4, 56.7, 0), ("SS34", 165.0, 98.5, 0),
-    ("1000uF 25V", 36.4, 29.9, 0), ("1000uF 25V", 47.9, 29.9, 0), ("1000uF 25V", 136.4, 21.0, 90),
+    ("1000uF 25V", 36.4, 29.9, 0), ("1000uF 25V", 47.9, 29.9, 0), ("1000uF 25V", 133.2, 21.0, 90),
     ("470uF 16V", 183.0, 93.1, 0),
     ("100nF", 70.5, 72.6, 0), ("100nF", 94.9, 72.6, 0), ("100nF", 151.5, 54.6, 0), ("100nF", 33.0, 66.1, 0),
     ("ULN2003A", 73.6, 58.5, 0), ("ULN2003A", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
