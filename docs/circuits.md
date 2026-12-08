@@ -56,17 +56,17 @@ All eight rooms are identical; room 1 is drawn.
 | JP1 → F4 → LIGHT1+ → J3 pin 1 | The light's positive: 12 V or 5 V, chosen by JP1, through bank 1's 1 A fuse |
 | LIGHT1+ → U1 COM (pin 9) | Connects the ULN's internal clamp diodes, which absorb the voltage spike when an inductive load switches off |
 | U1 GND (pin 8) → GND | |
-| J3 pin 4 (SW) → R10 (4.7 kΩ) → GPIO4 | The wall switch input. The ESP32's internal pull-up holds the pin at 3.3 V; pressing the switch pulls it to about 0.3 V. R10 limits the current to about 2 mA if 12 V ever touches the switch wire |
+| J3 pin 4 (SW) → R10 (4.7 kΩ) → GPIO11 | The wall switch input. The ESP32's internal pull-up holds the pin at 3.3 V; pressing the switch pulls it to about 0.3 V. R10 limits the current to about 2 mA if 12 V ever touches the switch wire |
 | J3 pin 3 → GND | The other side of the wall switch |
 
 At the room end, the light connects to pins 1 and 2, and the tactile button in the [wall switch](printed-parts.md) connects to pins 3 and 4. A 4-core cable, or two twisted pairs, runs to each room.
 
 | Room | Connector | PCA channel | Ribbon pin | ULN in → out | Switch GPIO | Resistor | Bank fuse |
 |---|---|---|---|---|---|---|---|
-| 1 | J3 | 0 | J15-4 | U1 1 → 16 | GPIO4 | R10 | F4 |
-| 2 | J4 | 1 | J15-3 | U1 2 → 15 | GPIO5 | R11 | F4 |
-| 3 | J5 | 2 | J15-2 | U1 3 → 14 | GPIO6 | R12 | F4 |
-| 4 | J6 | 3 | J15-1 | U1 4 → 13 | GPIO7 | R13 | F4 |
+| 1 | J3 | 0 | J15-4 | U1 1 → 16 | GPIO11 | R10 | F4 |
+| 2 | J4 | 1 | J15-3 | U1 2 → 15 | GPIO12 | R11 | F4 |
+| 3 | J5 | 2 | J15-2 | U1 3 → 14 | GPIO13 | R12 | F4 |
+| 4 | J6 | 3 | J15-1 | U1 4 → 13 | GPIO14 | R13 | F4 |
 | 5 | J7 | 4 | J16-4 | U2 1 → 16 | GPIO15 | R14 | F5 |
 | 6 | J8 | 5 | J16-3 | U2 2 → 15 | GPIO16 | R15 | F5 |
 | 7 | J9 | 6 | J16-2 | U2 3 → 14 | GPIO17 | R16 | F5 |

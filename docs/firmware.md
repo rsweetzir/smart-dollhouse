@@ -56,7 +56,7 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `pixel_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
 | `pixel_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
 | `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
-| `sw1` … `sw8` | GPIO4, 5, 6, 7, 15, 16, 17, 18 | Wall switches 1-8 (internal pull-ups on) |
+| `sw1` … `sw8` | GPIO11-18 | Wall switches 1-8 (internal pull-ups on). Digital-only pins, so the analog pins stay free |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
 | `thermistor_fixed` | 10 kΩ | Value of R2 |
 

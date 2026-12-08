@@ -214,7 +214,7 @@ d.wire([(490, 285), fz[0]], "12V")
 d.wire([(350, 270), (400, 270)], "12V", "+12V", 0); d.wire([(350, 300), (400, 300)], "5V", "+5V", 0, 0, 16)
 r = d.part(570, 350, "R", "R10", "4.7 kΩ")
 d.wire([(730, 290), (700, 290), (700, 350), r[1]], "SW")
-d.wire([r[0], (330, 350)], "SW", "to ESP32 GPIO4 (switch 1)", 0, -40)
+d.wire([r[0], (330, 350)], "SW", "to ESP32 GPIO11 (switch 1)", 0, -40)
 d.wire([(730, 345), (712, 345), (712, 385)], "GND"); d.gnd(712, 385)
 d.note(20, 215, ["The firmware sets PCA channel 0's duty", "cycle (0-100 %, 1 kHz). The ULN2003A", "switches LIGHT− to ground with it,",
                  "so the light dims smoothly.", "COM (pin 9) protects the ULN from", "the light's switch-off spikes."], 10.5)
@@ -333,7 +333,7 @@ d.box(720, 80, 120, 170, "J23  RS-485", "to the module")
 for c, a, b, y in [("3V3", "3V3", "1 3V3", 125), ("UART", "GPIO40 TX", "2 TX", 160), ("UART", "GPIO41 RX", "3 RX", 195)]:
     d.pin(650, y, a, "r"); d.pin(720, y, b, "l"); d.wire([(650, y), (720, y)], c)
 d.pin(720, 230, "4 GND", "l"); d.wire([(720, 230), (700, 230), (700, 255)], "GND"); d.gnd(700, 255)
-d.note(20, 285, ["J21 (16 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 9 (analog), 11, 12, 13, 14 (SPI), 21, 39, 47,",
+d.note(20, 285, ["J21 (16 pins, 3.3 V logic): 3V3, GND, SDA 1, SCL 2, GPIO 4, 5, 6, 7, 9 (analog), 21, 39, 47,",
                  "TX 43, RX 44, GND, 5V. TX 43 / RX 44 share the USB serial port used for flashing. Boot pins (0, 3, 45, 46),",
                  "USB (19, 20), PSRAM (35-37) and the on-board LED (48) are left off."], 11)
 d.save("circuit_expansion.svg")

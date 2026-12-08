@@ -147,7 +147,7 @@ place(load("Capacitor_THT", "CP_Radial_D10.0mm_P5.00mm"), "C2", "1000uF 25V", (4
 # ---- top edge: rooms J3-J6, RGB J17, rooms J7-J10, RGB J18, OLED J11, thermistor J12, pixels J13 --------------------
 XH4, XH2 = "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 TOP = 6.0
-SW = ["GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO15", "GPIO16", "GPIO17", "GPIO18"]
+SW = ["GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO15", "GPIO16", "GPIO17", "GPIO18"]
 # top-edge slots, 13.6 mm apart: rooms 1-4, RGB 1, rooms 5-8, RGB 2, so each ULN bank's connectors sit together
 SLOT = lambda n: 10.5 + 13.6 * n
 ROOM_SLOT = [0, 1, 2, 3, 5, 6, 7, 8]
@@ -261,9 +261,9 @@ for j, lab in enumerate(["3V3", "TX 40", "RX 41", "GND"]):
     text(lab, 193.3, 66.5 + 2.54 * j, 0.8, bold=True, just=1)
 
 # ---- J21 spare GPIO, vertical on the right edge, pin 1 (3V3) at the top -------------------------------
-J21 = ["+3V3", "GND", "SDA", "SCL", "GPIO9", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO21",
+J21 = ["+3V3", "GND", "SDA", "SCL", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO9", "GPIO21",
        "GPIO39", "GPIO47", "GPIO43", "GPIO44", "GND", "ESP_5V"]
-J21L = ["3V3", "GND", "SDA 1", "SCL 2", "9 ADC", "11", "12", "13", "14", "21", "39", "47",
+J21L = ["3V3", "GND", "SDA 1", "SCL 2", "4 ADC", "5 ADC", "6 ADC", "7 ADC", "9 ADC", "21", "39", "47",
         "TX 43", "RX 44", "GND", "5V"]
 place(load("Connector_PinHeader_2.54mm", "PinHeader_1x16_P2.54mm_Vertical"), "J21", "Spare GPIO", (195.0, 22.0),
       padnets={str(i + 1): n for i, n in enumerate(J21)})
@@ -336,7 +336,7 @@ for i, n in enumerate(TOPROW):
 for i, n in enumerate(BOTROW):
     text(n, x0 + 2.54 * i, 90.8, 0.55, just=0)
 ref_at("U4", 128.0, 79.2, 0.9)
-text("J21 SPARE GPIO", 189.6, 42.0, 0.8, bold=True, rot=90)
+text("J21 SPARE GPIO", 187.8, 42.0, 0.8, bold=True, rot=90)
 text("3V3 LOGIC", 188.4, 56.0, 0.8, rot=90)
 text("J23 RS-485", 188.6, 70.3, 0.8, bold=True, rot=90)
 board.FindFootprintByReference("J23").Reference().SetVisible(False)

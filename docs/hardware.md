@@ -85,10 +85,10 @@ Pin 1 (power) sits away from pins 3-4, so a slipped crimp can only turn a light 
 
 | Connector | Room | PCA channel | ULN pins (in / out) | Switch GPIO | Resistor | Bank |
 |---|---|---|---|---|---|---|
-| J3 | 1 | 0 | U1 1 / 16 | GPIO4 | R10 | 1 |
-| J4 | 2 | 1 | U1 2 / 15 | GPIO5 | R11 | 1 |
-| J5 | 3 | 2 | U1 3 / 14 | GPIO6 | R12 | 1 |
-| J6 | 4 | 3 | U1 4 / 13 | GPIO7 | R13 | 1 |
+| J3 | 1 | 0 | U1 1 / 16 | GPIO11 | R10 | 1 |
+| J4 | 2 | 1 | U1 2 / 15 | GPIO12 | R11 | 1 |
+| J5 | 3 | 2 | U1 3 / 14 | GPIO13 | R12 | 1 |
+| J6 | 4 | 3 | U1 4 / 13 | GPIO14 | R13 | 1 |
 | J7 | 5 | 4 | U2 1 / 16 | GPIO15 | R14 | 2 |
 | J8 | 6 | 5 | U2 2 / 15 | GPIO16 | R15 | 2 |
 | J9 | 7 | 6 | U2 3 / 14 | GPIO17 | R16 | 2 |
@@ -175,15 +175,14 @@ Each takes a 4-wire ribbon from one group of the module's PWM pins (the yellow r
 | 2 | GND | |
 | 3 | SDA (GPIO1) | I²C bus, for extra sensors |
 | 4 | SCL (GPIO2) | |
-| 5 | GPIO9 | Analog input (works with Wi-Fi on) |
-| 6-9 | GPIO11, 12, 13, 14 | Fast SPI pins, for a display or SD card |
+| 5-9 | GPIO4, 5, 6, 7, 9 | Analog inputs (ADC1, which works with Wi-Fi on), or general purpose |
 | 10-12 | GPIO21, 39, 47 | General purpose |
 | 13 | TX (GPIO43) | Shared with the USB serial port used for flashing |
 | 14 | RX (GPIO44) | |
 | 15 | GND | |
 | 16 | 5V | ESP32's 5 V (after D2), power only |
 
-All signals are 3.3 V logic. GPIO8 reads the pixel supply (R4, R5). Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
+All signals are 3.3 V logic. These five are the ESP32's only free analog pins: GPIO1 and 2 carry I²C, GPIO8 reads the pixel supply and GPIO10 the thermistor. The wall switches use digital-only pins (11-18) to keep them free. GPIO8 reads the pixel supply (R4, R5). Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
 
 ### J22: USB-C power out (1×4 header, right edge)
 

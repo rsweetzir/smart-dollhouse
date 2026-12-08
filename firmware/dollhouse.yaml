@@ -16,10 +16,10 @@ substitutions:
   pixel_max_ma: "80"            # one pixel at full white, all channels: SK6812 RGBW 80, WS2812B 60, WS2815 15
   pixel_budget_5v_ma: "1200"    # what the LM2596 has left after the ESP32 and the touch remote
   pixel_budget_12v_ma: "1500"   # share of F1's 3 A left for a 12 V strip
-  sw1: GPIO4
-  sw2: GPIO5
-  sw3: GPIO6
-  sw4: GPIO7
+  sw1: GPIO11
+  sw2: GPIO12
+  sw3: GPIO13
+  sw4: GPIO14
   sw5: GPIO15
   sw6: GPIO16
   sw7: GPIO17
