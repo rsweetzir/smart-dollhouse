@@ -27,11 +27,14 @@ bds.m_TrackMinWidth = mm(0.15)         # Freerouting necks a few signals to 0.15
 default.SetTrackWidth(mm(0.3))
 default.SetViaDiameter(mm(0.9))
 default.SetViaDrill(mm(0.45))
+ns.ClearNetclassPatternAssignments()     # the project file keeps old assignments otherwise, and the first match wins
 CLASSES = {
-    # 12 V input and 5 V supply paths: up to 3 A on the 12 V side, about 2 A on 5 V
-    "Power": (1.0, ["12V_IN", "12V_F", "+12V", "5V_RAW", "+5V", "PIX1+", "PIX2+", "USB_5V"]),
-    # light supplies and returns (up to 250 mA per RGB colour), ground, the ESP32's 5 V feed
-    "Light": (0.6, ["LIGHT1+", "LIGHT2+", "LIGHT1_J", "LIGHT2_J", "GND", "ESP_5V"] + [f"LIGHT{i}-" for i in range(1, 9)]
+    # 12 V input path: up to 4 A (F1), 1.8 mm on 1 oz copper (IPC-2221, about 10 C rise)
+    "Input": (1.8, ["12V_IN", "12V_F", "+12V"]),
+    # 5 V supply paths (about 2 A) and the two light-bank supplies (2 A each, F4 / F5)
+    "Power": (1.0, ["5V_RAW", "+5V", "PIX1+", "PIX2+", "USB_5V", "LIGHT1+", "LIGHT2+", "LIGHT1_J", "LIGHT2_J"]),
+    # light returns (up to 0.5 A per channel), ground, the ESP32's 5 V feed
+    "Light": (0.6, ["GND", "ESP_5V"] + [f"LIGHT{i}-" for i in range(1, 9)]
               + [f"RGB{k}_{c}" for k in (1, 2) for c in "RGB"]),
 }
 for name, (width, members) in CLASSES.items():

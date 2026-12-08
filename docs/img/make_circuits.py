@@ -137,9 +137,9 @@ class D:
 d = D(820, 260, "12 V input: J1, F1, D1, D4", "One 12 V DC supply feeds the whole board. The lights run directly from it.")
 d.box(20, 90, 120, 105, "J1", "12 V DC in")
 d.pin(140, 140, "1 +12V", "r"); d.pin(140, 175, "2 GND", "r")
-f1 = d.part(220, 140, "F", "F1", "3 A polyfuse")
+f1 = d.part(220, 140, "F", "F1", "4 A polyfuse")
 d.wire([(140, 140), f1[0]], "12V")
-d1 = d.part(340, 140, "Dio", "D1", "1N5822")
+d1 = d.part(340, 140, "Dio", "D1", "SB540")
 d.wire([f1[1], d1[0]], "12V")
 d.wire([d1[1], (660, 140)], "12V", "+12V bus", 0, 60)
 d.text(668, 136, "to U6 (5 V buck),", 11); d.text(668, 150, "JP1, JP2, JP3", 11)
@@ -198,7 +198,7 @@ d.pin(170, 150, "CH 0", "r")
 d.box(260, 80, 120, 100, "J15", "ribbon CH 0-3")
 d.pin(260, 150, "pin 4", "l")
 d.wire([(170, 150), (260, 150)], "PWM", "ribbon", 0)
-d.box(470, 80, 150, 150, "U1 ULN2003A", "zones 1-4, RGB 1")
+d.box(470, 80, 150, 150, "U1 TBD62003APG", "zones 1-4, RGB 1")
 d.pin(470, 150, "1 IN1", "l"); d.pin(620, 150, "16 OUT1", "r"); d.pin(470, 205, "8 GND", "l"); d.pin(620, 205, "9 COM", "r")
 d.wire([(380, 150), (470, 150)], "PWM", "PWM", 0)
 d.wire([(470, 205), (440, 205), (440, 235)], "GND"); d.gnd(440, 235)
@@ -207,7 +207,7 @@ d.pin(730, 130, "2 LIGHT−", "l"); d.pin(730, 175, "1 LIGHT+", "l"); d.pin(730,
 d.wire([(620, 150), (680, 150), (680, 130), (730, 130)], "RET")
 d.wire([(620, 205), (660, 205), (660, 175), (730, 175)], "12V")
 d.dot(660, 205, "12V")
-fz = d.part(570, 285, "F", "F4", "1 A polyfuse")
+fz = d.part(570, 285, "F", "F4", "2 A polyfuse")
 d.wire([fz[1], (660, 285), (660, 205)], "12V")
 d.box(400, 255, 90, 60, "JP1", "12V / 5V")
 d.wire([(490, 285), fz[0]], "12V")
@@ -216,8 +216,8 @@ r = d.part(570, 350, "R", "R10", "4.7 kΩ")
 d.wire([(730, 290), (700, 290), (700, 350), r[1]], "SW")
 d.wire([r[0], (330, 350)], "SW", "to ESP32 GPIO11 (switch 1)", 0, -40)
 d.wire([(730, 345), (712, 345), (712, 385)], "GND"); d.gnd(712, 385)
-d.note(20, 215, ["The firmware sets PCA channel 0's duty", "cycle (0-100 %, 1 kHz). The ULN2003A", "switches LIGHT− to ground with it,",
-                 "so the light dims smoothly.", "COM (pin 9) protects the ULN from", "the light's switch-off spikes."], 10.5)
+d.note(20, 215, ["The firmware sets PCA channel 0's duty", "cycle (0-100 %, 1 kHz). The driver", "switches LIGHT− to ground with it,",
+                 "so the light dims smoothly.", "COM (pin 9) protects the driver from", "the light's switch-off spikes."], 10.5)
 d.note(20, 398, ["Wall switch: the tactile button joins SW and GND. The ESP32's internal pull-up holds the pin high and a press",
                  "pulls it low. R10 limits the current if 12 V ever reaches the switch wire."], 10.5)
 # bank supply sense, once per bank
@@ -234,7 +234,7 @@ d.save("circuit_zone.svg")
 d = D(1080, 470, "RGB strip (RGB 1 shown; RGB 2 is the same on U2, PCA channels 11-13, JP2, F5 and J18)",
       "J17: 1 LIGHT+, 2 R−, 3 G−, 4 B−. Common-anode strips only (pads marked 12V, R, G, B).")
 d.box(20, 80, 150, 190, "U5 PCA9685", "ribbon J19 (CH 8-11)")
-d.box(400, 80, 170, 230, "U1 ULN2003A", "outputs 5-7")
+d.box(400, 80, 170, 230, "U1 TBD62003APG", "outputs 5-7")
 d.box(690, 80, 110, 230, "J17  RGB 1", "JST-XH 4-pin")
 d.box(900, 80, 160, 230, "RGB LED strip", "common anode")
 for i, (ch, out, pin, lab, led) in enumerate([(8, "12 OUT5", "2 R−", "red", "R"), (9, "11 OUT6", "3 G−", "green", "G"), (10, "10 OUT7", "4 B−", "blue", "B")]):
@@ -255,12 +255,12 @@ d.wire([(800, 270), (900, 270)], "12V", "cable", 0, -6)
 d.text(980, 205, "R, G and B LEDs", 11, "middle"); d.text(980, 221, "share the 12V pad", 11, "middle")
 d.box(380, 335, 90, 50, "JP1", "12V / 5V")
 d.wire([(330, 350), (380, 350)], "12V", "+12V", 0); d.wire([(330, 372), (380, 372)], "5V", "+5V", 0, 0, 16)
-fz = d.part(560, 360, "F", "F4", "1 A polyfuse")
+fz = d.part(560, 360, "F", "F4", "2 A polyfuse")
 d.wire([(470, 360), fz[0]], "12V")
 d.wire([fz[1], (640, 360), (640, 270)], "12V", "LIGHT1+", 0, 0, 16)
-d.note(20, 418, ["Each colour is one ULN channel switching that colour's return to ground, so the strip's 12V pad stays on LIGHT1+ and the",
+d.note(20, 418, ["Each colour is one driver channel switching that colour's return to ground, so the strip's 12V pad stays on LIGHT1+ and the",
                  "firmware's colour picker sets the three PWM channels. LIGHT1+ follows JP1 (12 V or 5 V) and shares F4 (1 A) with rooms 1-4.",
-                 "Keep each colour under about 250 mA, roughly 50-60 cm of 5050 strip."], 11)
+                 "Keep each colour under 0.5 A (6 W at 12 V), or about 250 mA with a ULN2003A."], 11)
 d.save("circuit_rgb_strip.svg")
 
 # ---- 6. PCA9685 control -----------------------------------------------------------------------------

@@ -1,10 +1,10 @@
 # Copyright (c) 2026 JRS. GPL-3.0.
-# AUX lights on the carrier board: two plain RGB strips, one per ULN2003A bank,
+# AUX lights on the carrier board: two plain RGB strips, one per driver bank,
 # on each chip's three spare channels (IN5-IN7 / OUT5-OUT7).
-#   RGB strip 1: PCA9685 channels 8, 9, 10 (R, G, B) -> first ULN  (rooms 1-4 bank, JP1 sets its supply)
-#   RGB strip 2: PCA9685 channels 11, 12, 13 (R, G, B) -> second ULN (rooms 5-8 bank, JP2 sets its supply)
-# The strips must be common anode ("12V, R, G, B"): the ULN only switches each colour's negative.
-# Keep each colour under about 250 mA (roughly 50-60 cm of 5050 strip). Included by dollhouse.yaml.
+#   RGB strip 1: PCA9685 channels 8, 9, 10 (R, G, B) -> first driver  (rooms 1-4 bank, JP1 sets its supply)
+#   RGB strip 2: PCA9685 channels 11, 12, 13 (R, G, B) -> second driver (rooms 5-8 bank, JP2 sets its supply)
+# The strips must be common anode ("12V, R, G, B"): the driver only switches each colour's negative.
+# Keep each colour under 0.5 A with a TBD62003APG (about 250 mA with a ULN2003A). Included by dollhouse.yaml.
 
 light:
   - platform: rgb

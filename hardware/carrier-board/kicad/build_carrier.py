@@ -120,8 +120,8 @@ for i, (x, y) in enumerate([(4, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4)]):
 # ---- power entry: J1 -> F1 (polyfuse) -> D1 (reverse protection) -> +12V --------------------------
 place(load("Connector_Phoenix_MSTB", "PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal"),
       "J1", "12V DC in", (11.5, 77.5), rot=-90, padnets={"1": "12V_IN", "2": "GND"})
-place(load("Fuse", "Fuse_Bourns_MF-RHT300"), "F1", "3A PTC", (18.0, 80.0), padnets={"1": "12V_IN", "2": "12V_F"})
-place(load("Diode_THT", "D_DO-201AD_P15.24mm_Horizontal"), "D1", "1N5822", (44.0, 80.0), rot=180,
+place(load("Fuse", "Fuse_Bourns_MF-RHT400"), "F1", "4A PTC", (18.0, 80.0), padnets={"1": "12V_IN", "2": "12V_F"})
+place(load("Diode_THT", "D_DO-201AD_P15.24mm_Horizontal"), "D1", "SB540", (44.0, 80.0), rot=180,
       padnets={"1": "+12V", "2": "12V_F"})          # pad 1 = cathode
 # TVS across +12V (1.5KE18A or SA15A, 15 V stand-off): clamps plug-in and switch-off spikes from the supply
 # DO-201 pads (1.2 mm holes, 15.24 mm) take either an SA15A (DO-15, bend the leads) or a 1.5KE18A (DO-201)
@@ -182,7 +182,7 @@ for ref, top, x in [("J20", 15, 62.9), ("J19", 11, 75.6), ("J16", 7, 88.4), ("J1
 place(load("Connector_PinHeader_2.54mm", "PinHeader_1x05_P2.54mm_Vertical"), "J14", "PCA CTRL",
       (122.4, 42.6), rot=180, padnets={"1": "GND", "2": "OE", "3": "SCL", "4": "SDA", "5": "+3V3"})
 
-# ---- ULN2003A banks and light-supply jumpers --------------------------------------------------------
+# ---- driver banks (TBD62003APG, or ULN2003A) and light-supply jumpers-----------------------------------------------------
 # U1: zones 1-4 + RGB strip 1; U2: zones 5-8 + RGB strip 2. DIP rows horizontal, notch (pin 1) at the left.
 uln = {
     "U1": ("LIGHT1+", ["PWM0", "PWM1", "PWM2", "PWM3", "PWM8", "PWM9", "PWM10"],
@@ -194,13 +194,13 @@ for ref, (com, ins, outs, x) in uln.items():
     pn = {str(i + 1): ins[i] for i in range(7)}
     pn.update({str(16 - i): outs[i] for i in range(7)})
     pn.update({"8": "GND", "9": com})
-    place(load("Package_DIP", "DIP-16_W7.62mm_Socket"), ref, "ULN2003A", (x, 62.3), rot=90, padnets=pn)
+    place(load("Package_DIP", "DIP-16_W7.62mm_Socket"), ref, "TBD62003APG", (x, 62.3), rot=90, padnets=pn)
 for ref, x, bank in [("JP1", 59.3, "LIGHT1_J"), ("JP2", 112.4, "LIGHT2_J")]:
     place(load("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical"), ref, "12V / 5V",
           (x, 56.0), padnets={"1": "+12V", "2": bank, "3": "+5V"})
-# one 1 A polyfuse per light bank, so a short in a room's wiring trips it before the ULN or the wire overheats
-place(load("Fuse", "Fuse_Bourns_MF-RHT100"), "F4", "1A PTC", (44.0, 47.0), padnets={"1": "LIGHT1_J", "2": "LIGHT1+"})
-place(load("Fuse", "Fuse_Bourns_MF-RHT100"), "F5", "1A PTC", (100.0, 50.0), padnets={"1": "LIGHT2_J", "2": "LIGHT2+"})
+# one 2 A polyfuse per light bank (24 W at 12 V), so a short in a room's wiring trips it before the driver or the wire overheats
+place(load("Fuse", "Fuse_Bourns_MF-RHT200"), "F4", "2A PTC", (44.0, 47.0), padnets={"1": "LIGHT1_J", "2": "LIGHT1+"})
+place(load("Fuse", "Fuse_Bourns_MF-RHT200"), "F5", "2A PTC", (100.0, 50.0), padnets={"1": "LIGHT2_J", "2": "LIGHT2+"})
 # series resistors on the switch lines: a pinched room cable can put 12 V (pin 1) on the switch wire (pin 4);
 # 4.7k (any 3.3k-10k works) limits that to about 2 mA into the ESP32's clamp diodes, and slows static from small fingers
 for j in range(8):
@@ -383,13 +383,13 @@ ref_at("R1", 132.6, 37.5, 0.8)
 ref_at("C7", 146.6, 52.0, 0.8)
 # part values and order numbers, so the board can be assembled from the silkscreen alone
 VALUES = [  # (text, x, y, rotation)
-    ("MF-RHT300 3A", 20.6, 83.6, 0), ("MF-RHT200 2A", 35.0, 56.1, 0), ("MF-RHT100 1A", 180.6, 65.4, 0),
-    ("MF-RHT100 1A", 36.0, 47.6, 0), ("MF-RHT100 1A", 102.5, 46.8, 0),
-    ("1N5822", 36.4, 85.0, 0), ("1.5KE18A", 55.6, 84.2, 0), ("SA5.0A", 47.4, 56.7, 0), ("SS34", 165.0, 98.5, 0),
+    ("MF-RHT400 4A", 20.6, 83.6, 0), ("MF-RHT200 2A", 35.0, 56.1, 0), ("MF-RHT100 1A", 180.6, 65.4, 0),
+    ("MF-RHT200 2A", 36.0, 47.6, 0), ("MF-RHT200 2A", 102.5, 46.8, 0),
+    ("SB540", 36.4, 85.0, 0), ("1.5KE18A", 55.6, 84.2, 0), ("SA5.0A", 47.4, 56.7, 0), ("SS34", 165.0, 98.5, 0),
     ("1000uF 25V", 36.4, 29.9, 0), ("1000uF 25V", 47.9, 29.9, 0), ("1000uF 25V", 133.2, 21.0, 90),
     ("470uF 16V", 183.0, 93.1, 0),
     ("100nF", 70.5, 72.6, 0), ("100nF", 94.9, 72.6, 0), ("100nF", 151.5, 54.6, 0), ("100nF", 33.0, 66.1, 0),
-    ("ULN2003A", 73.6, 58.5, 0), ("ULN2003A", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
+    ("TBD62003APG", 73.6, 58.5, 0), ("TBD62003APG", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
     ("1000uF 25V", 184.6, 21.0, 90), ("330R", 162.2, 50.7, 0),
     ("10k", 129.5, 37.5, 90), ("100k", 165.25, 37.5, 90), ("330R", 154.1, 48.6, 0),
 ]

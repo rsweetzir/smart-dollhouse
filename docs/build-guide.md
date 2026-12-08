@@ -29,12 +29,12 @@ Every part's value or order number is printed on the silkscreen beside it. Stand
 
 1. **D2** (SS34, surface-mount, band toward the ESP32's 5V pin)
 2. **Resistors:** R1 (10 kΩ), R2 (100 kΩ), R3 (330 Ω), R18 (330 Ω, upright), R4-R9 and R19-R20 (47 kΩ and 10 kΩ sense dividers, upright), R10-R17 (4.7 kΩ, upright; any value from 3.3 kΩ to 10 kΩ works)
-3. **Diodes:** D1 (1N5822), D3 (SA5.0A), D4 (1.5KE18A). **Every band goes to the end marked K / the bar on the silkscreen.** D4 fitted backwards shorts the supply
+3. **Diodes:** D1 (SB540), D3 (SA5.0A), D4 (1.5KE18A). **Every band goes to the end marked K / the bar on the silkscreen.** D4 fitted backwards shorts the supply
 4. **Ceramic capacitors** C5-C8 (100 nF, either way round)
 5. **IC sockets** for U1, U2 (DIP-16) and U3 (DIP-14), notch matching the silkscreen
 6. **Female headers** for the ESP32: two 1×20 rows. Plug the ESP32 in while soldering so they stay straight
 7. **Pin headers:** J14, J15, J16, J19, J20, J21, J22, J23, JP1-JP4
-8. **Polyfuses** F1 (3 A), F2 (2 A), F3, F4, F5 (1 A)
+8. **Polyfuses** F1 (4 A), F2, F4, F5 (2 A), F3 (1 A)
 9. **JST-XH connectors** J3-J13, J17, J18, J24, latches facing the silkscreen outline
 10. **Terminal** J1 (12 V)
 11. **Electrolytic capacitors** C1-C4 and C9: the **+** lead goes to the + mark; the striped side is negative

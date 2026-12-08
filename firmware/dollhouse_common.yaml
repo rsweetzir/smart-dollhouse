@@ -2,7 +2,7 @@
 # Shared logic for the Smart Dollhouse lighting controller.
 # Pins come from substitutions in the device file (dollhouse.yaml).
 #
-# 8 zones + 6 AUX on a PCA9685 -> 2x ULN2003A (12 V low-side)
+# 8 zones + 6 AUX on a PCA9685 -> 2x TBD62003APG drivers (12 V low-side)
 # The six AUX channels drive two RGB strips (dollhouse_aux_2rgb.yaml, which also defines the aux_off script).
 # 8 wall switches direct to GPIO: tap toggles, double click goes to 100 % (or off), hold dims up or down.
 # Addressable pixel strips: dollhouse_pixel_strip.yaml, included once per strip by the device file

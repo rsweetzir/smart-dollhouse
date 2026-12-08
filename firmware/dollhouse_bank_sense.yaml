@@ -1,7 +1,7 @@
 # Light-bank supply check, one bank. Included twice by dollhouse.yaml (bank 1 and bank 2), with these vars:
 #   bank   1 or 2                      pin    the ESP32 pin on the divider's middle
 #   ratio  (top + bottom) / bottom     jumper, fuse, rooms   names used in the log
-# Each ULN2003A bank's supply (LIGHT1+ for rooms 1-4 and RGB 1, LIGHT2+ for rooms 5-8 and RGB 2) is set by
+# Each driver bank's supply (LIGHT1+ for rooms 1-4 and RGB 1, LIGHT2+ for rooms 5-8 and RGB 2) is set by
 # JP1 / JP2 and passes through the bank's polyfuse (F4 / F5). The carrier board measures it after the fuse
 # through a 47k / 10k divider (ratio 5.7): R6/R7 for bank 1, R8/R9 for bank 2.
 # The state shows the jumper setting (12V or 5V), or "No supply" when the jumper is missing, the 12 V input
