@@ -71,6 +71,71 @@ board = P.LoadBoard(PCB)
 ok = P.ImportSpecctraSES(board, SES)
 print("imported session:", ok)
 
+# ---- widen the router's neck-downs on power nets ---------------------------------------------------------
+# Freerouting narrows a power track for a millimetre or two where it squeezes past a pad. Each narrowed run is
+# put back to its class width, either where it is or as a short L-shaped detour between the same two ends,
+# whichever clears every other net's copper (KiCad's own pad and track shapes) by the class clearance.
+WIDTH = {n: w for w, members in CLASSES.values() for n in members}
+CLEAR = mm(0.3)
+
+def _clear(a, b, w, net, lay, skip):
+    seg = P.SHAPE_SEGMENT(a, b, w)
+    for o in board.GetTracks():
+        if o in skip or o.GetNetCode() == net:
+            continue
+        if o.GetClass() == "PCB_TRACK" and o.GetLayer() != lay:
+            continue
+        if o.GetEffectiveShape(lay).Collide(seg, CLEAR):
+            return False
+    for f in board.GetFootprints():
+        for pd in f.Pads():
+            if pd.GetNetCode() != net and pd.IsOnLayer(lay) and pd.GetEffectiveShape(lay).Collide(seg, CLEAR):
+                return False
+            if pd.GetDrillSize().x and pd.GetNetCode() != net and pd.GetEffectiveHoleShape().Collide(seg, CLEAR):
+                return False
+    return True
+
+def _runs():
+    """Chains of connected narrow segments on power nets: (net, layer, [tracks], end A, end B)."""
+    narrow = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() in WIDTH
+              and P.ToMM(t.GetWidth()) < WIDTH[t.GetNetname()] - 0.001]
+    out, used = [], set()
+    for t in narrow:
+        if id(t) in used:
+            continue
+        chain, ends = [t], [t.GetStart(), t.GetEnd()]
+        used.add(id(t)); grown = True
+        while grown:
+            grown = False
+            for o in narrow:
+                if id(o) in used or o.GetNetCode() != t.GetNetCode() or o.GetLayer() != t.GetLayer():
+                    continue
+                for k in (0, 1):
+                    if o.GetStart() == ends[k] or o.GetEnd() == ends[k]:
+                        ends[k] = o.GetEnd() if o.GetStart() == ends[k] else o.GetStart()
+                        chain.append(o); used.add(id(o)); grown = True
+                        break
+        out.append((t.GetNetname(), t.GetNetCode(), t.GetLayer(), chain, ends[0], ends[1]))
+    return out
+
+fixed, left = 0, []
+for name, net, lay, chain, a, b in _runs():
+    w = mm(WIDTH[name])
+    for path in ([a, b], [a, P.VECTOR2I(a.x, b.y), b], [a, P.VECTOR2I(b.x, a.y), b]):
+        legs = [(path[k], path[k + 1]) for k in range(len(path) - 1) if path[k] != path[k + 1]]
+        if all(_clear(p, q, w, net, lay, chain) for p, q in legs):
+            for t in chain:
+                board.Remove(t)
+            for p, q in legs:
+                nt = P.PCB_TRACK(board)
+                nt.SetStart(p); nt.SetEnd(q); nt.SetWidth(w); nt.SetLayer(lay); nt.SetNetCode(net)
+                board.Add(nt)
+            fixed += 1
+            break
+    else:
+        left.append((name, round(sum(P.ToMM(t.GetLength()) for t in chain), 2)))
+print("narrowed runs widened:", fixed, "left narrow:", left)
+
 # ---- ground pours on both layers -----------------------------------------------------------------
 gnd = board.FindNet("GND")
 for layer in (P.F_Cu, P.B_Cu):
