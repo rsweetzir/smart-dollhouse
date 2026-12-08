@@ -1,0 +1,38 @@
+# Light-bank supply check, one bank. Included twice by dollhouse.yaml (bank 1 and bank 2), with these vars:
+#   bank   1 or 2                      pin    the ESP32 pin on the divider's middle
+#   ratio  (top + bottom) / bottom     jumper, fuse, rooms   names used in the log
+# Each ULN2003A bank's supply (LIGHT1+ for rooms 1-4 and RGB 1, LIGHT2+ for rooms 5-8 and RGB 2) is set by
+# JP1 / JP2 and passes through the bank's polyfuse (F4 / F5). The carrier board measures it after the fuse
+# through a 47k / 10k divider (ratio 5.7): R6/R7 for bank 1, R8/R9 for bank 2.
+# The state shows the jumper setting (12V or 5V), or "No supply" when the jumper is missing, the 12 V input
+# is off, or the fuse has tripped on a short.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+sensor:
+  - platform: adc
+    id: bank${bank}_v
+    name: "Light bank ${bank} supply"
+    pin: ${pin}
+    attenuation: 12db
+    update_interval: 2s
+    accuracy_decimals: 1
+    unit_of_measurement: V
+    device_class: voltage
+    entity_category: diagnostic
+    filters:
+      - multiply: ${ratio}
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+    on_value:
+      - lambda: |-
+          std::string s = x < 2.5f ? "No supply (${jumper}, 12 V input or ${fuse})" : x < 8.0f ? "5V" : "12V";
+          if (s != id(bank${bank}_state).state) {
+            if (x < 2.5f) ESP_LOGW("lights", "Bank ${bank} (${rooms}) has no supply: check ${jumper}, the 12 V input, or ${fuse} tripped by a short");
+            else ESP_LOGI("lights", "Bank ${bank} supply %.1f V (%s)", x, s.c_str());
+            id(bank${bank}_state).publish_state(s);
+          }
+
+text_sensor:
+  - platform: template
+    id: bank${bank}_state
+    name: "Light bank ${bank} setting"
+    entity_category: diagnostic

@@ -12,7 +12,7 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_thermostat.yaml` | Thermistor, temperature, set point and the OLED thermostat display |
 | `dollhouse_remote_link.yaml` | The controller's side of the link to the touch remote |
 | `dollhouse_pixel_power.yaml` | Measures the pixel supply and limits the strip's current |
-| `dollhouse_light_power.yaml` | Measures each light bank's supply (JP1/JP2 setting, tripped fuse) |
+| `dollhouse_bank_sense.yaml` | Measures one light bank's supply (JP1/JP2 setting, tripped fuse); included once per bank |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
 | `remote/` | The remote's touch and calibration code, and its house artwork (generated) |
@@ -55,6 +55,7 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `num_pixels` | 30 | Pixel count |
 | `pixel_sense_pin` | GPIO8 | Pixel supply divider (R4, R5) |
 | `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R6/R7, R8/R9) |
+| `bank1_sense_ratio`, `bank2_sense_ratio` | 5.7 | Each divider's (top + bottom) / bottom. Change it if you fit other resistor values |
 | `pixel_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
 | `pixel_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
 | `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
