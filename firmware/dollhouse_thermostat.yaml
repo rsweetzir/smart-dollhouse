@@ -27,7 +27,7 @@ sensor:
     calibration:
       b_constant: 3950               # typical 10 k NTC; change if the thermistor's datasheet differs
       reference_temperature: 25°C
-      reference_resistance: 10kOhm
+      reference_resistance: ${thermistor_nominal}
     filters:
       - sliding_window_moving_average:
           window_size: 6
