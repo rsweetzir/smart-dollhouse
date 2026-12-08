@@ -25,19 +25,19 @@ Print [`carrier_v0.9_1to1_paper_test.pdf`](../hardware/carrier-board/fabrication
 
 ## 4. Solder, lowest parts first
 
-Every part's value or order number is printed on the silkscreen beside it. Stand the resistors marked upright (R4-R17) on end, one leg bent back down beside the body.
+Every part's value or order number is printed on the silkscreen beside it. Stand the resistors marked upright (R4-R20) on end, one leg bent back down beside the body.
 
 1. **D2** (SS34, surface-mount, band toward the ESP32's 5V pin)
-2. **Resistors:** R1 (10 kΩ), R2 (100 kΩ), R3 (330 Ω), R4-R9 (47 kΩ and 10 kΩ sense dividers, upright), R10-R17 (4.7 kΩ, upright; any value from 3.3 kΩ to 10 kΩ works)
+2. **Resistors:** R1 (10 kΩ), R2 (100 kΩ), R3 (330 Ω), R18 (330 Ω, upright), R4-R9 and R19-R20 (47 kΩ and 10 kΩ sense dividers, upright), R10-R17 (4.7 kΩ, upright; any value from 3.3 kΩ to 10 kΩ works)
 3. **Diodes:** D1 (1N5822), D3 (SA5.0A), D4 (1.5KE18A). **Every band goes to the end marked K / the bar on the silkscreen.** D4 fitted backwards shorts the supply
 4. **Ceramic capacitors** C5-C8 (100 nF, either way round)
 5. **IC sockets** for U1, U2 (DIP-16) and U3 (DIP-14), notch matching the silkscreen
 6. **Female headers** for the ESP32: two 1×20 rows. Plug the ESP32 in while soldering so they stay straight
-7. **Pin headers:** J14, J15, J16, J19, J20, J21, J22, J23, JP1-JP3
+7. **Pin headers:** J14, J15, J16, J19, J20, J21, J22, J23, JP1-JP4
 8. **Polyfuses** F1 (3 A), F2 (2 A), F3, F4, F5 (1 A)
-9. **JST-XH connectors** J3-J12, J17, J18, latches facing the silkscreen outline
-10. **Terminals** J1 (12 V) and J13 (pixels)
-11. **Electrolytic capacitors** C1-C4: the **+** lead goes to the + mark; the striped side is negative
+9. **JST-XH connectors** J3-J13, J17, J18, J24, latches facing the silkscreen outline
+10. **Terminal** J1 (12 V)
+11. **Electrolytic capacitors** C1-C4 and C9: the **+** lead goes to the + mark; the striped side is negative
 12. **LM2596 module** (U6) on 2 × M3 standoffs, its four corner pads soldered through to the board, **IN end toward J1**
 13. **PCA9685 module** (U5) on 4 × M3 standoffs, channel 0 at the right
 14. **Ribbons:** a 5-wire ribbon from the module's control header to J14 (VCC at the top), and 4-wire ribbons from the PWM pins to J15, J16, J19 and J20
@@ -47,7 +47,7 @@ Every part's value or order number is printed on the silkscreen beside it. Stand
 
 - **Chips out:** leave U1, U2, U3 and the ESP32 out of their sockets.
 - **Check for shorts** with a meter: +12V to GND, +5V to GND and 3V3 to GND must not beep.
-- **Set the jumpers** JP1, JP2 (light banks) and JP3 (pixels) for the lights and strip you will use. **5 V parts on the 12V setting are destroyed.**
+- **Set the jumpers** JP1, JP2 (light banks), JP3 and JP4 (pixel strips 1 and 2) for the lights and strips you will use. **5 V parts on the 12V setting are destroyed.**
 
 ## 6. Power-up checks
 

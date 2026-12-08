@@ -7,11 +7,11 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | File | What it is |
 |---|---|
 | `dollhouse.yaml` | **The controller.** Pin assignments for the carrier board, and the packages below |
-| `dollhouse_common.yaml` | Shared logic: Wi-Fi, web server, I²C, PCA9685, the 8 zones, the pixel strip, the 8 wall switches, "All off" |
+| `dollhouse_common.yaml` | Shared logic: Wi-Fi, web server, I²C, PCA9685, the 8 zones, the 8 wall switches, "All off" |
 | `dollhouse_aux_2rgb.yaml` | The two RGB strips on PCA channels 8-13 |
 | `dollhouse_thermostat.yaml` | Thermistor, temperature, set point and the OLED thermostat display |
 | `dollhouse_remote_link.yaml` | The controller's side of the link to the touch remote |
-| `dollhouse_pixel_power.yaml` | Measures the pixel supply and limits the strip's current |
+| `dollhouse_pixel_strip.yaml` | One pixel strip: its light, colour faders, supply check and current limit; included once per strip |
 | `dollhouse_bank_sense.yaml` | Measures one light bank's supply (JP1/JP2 setting, tripped fuse); included once per bank |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
@@ -51,14 +51,15 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 |---|---|---|
 | `i2c_sda`, `i2c_scl` | GPIO1, GPIO2 | I²C bus (PCA9685 at 0x40, OLED at 0x3C), 400 kHz |
 | `pca_oe` | GPIO42 | PCA9685 output enable (active low) |
-| `pixel_pin` | GPIO38 | Pixel data |
-| `num_pixels` | 30 | Pixel count |
-| `pixel_sense_pin` | GPIO8 | Pixel supply divider (R4, R5) |
+| `pixel1_pin`, `pixel2_pin` | GPIO38, GPIO21 | Pixel data, through U3 buffers 1 and 2 |
+| `pixel1_sense_pin`, `pixel2_sense_pin` | GPIO8, GPIO6 | Pixel supply dividers (R4/R5, R19/R20) |
 | `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R6/R7, R8/R9) |
-| `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel_sense_ratio` | 5.7 | Each divider's (top + bottom) / bottom. Change it if you fit other resistor values |
-| `pixel_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
-| `pixel_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
-| `pixel_budget_5v_ma`, `pixel_budget_12v_ma` | 1200, 1500 | Current allowed for the strip on each supply |
+| `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel1_sense_ratio`, `pixel2_sense_ratio` | 5.7 | Each divider's (top + bottom) / bottom. Change it if you fit other resistor values |
+| `pixelN_num` | 30 | Pixel count of strip N (1 or 2) |
+| `pixelN_chipset`, `pixelN_rgbw`, `pixelN_order` | SK6812, true, GRB | The strip type |
+| `pixelN_supply` | 5V | The fitted strip's voltage: `5V` or `12V` |
+| `pixelN_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
+| `pixelN_budget_5v_ma`, `pixelN_budget_12v_ma` | 600, 750 | Current allowed for the strip on each supply. Both strips share the 5 V spare (about 1200 mA), so keep the two 5 V budgets within it |
 | `sw1` … `sw8` | GPIO11-18 | Wall switches 1-8 (internal pull-ups on). Digital-only pins, so the analog pins stay free |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
 | `thermistor_fixed` | 100 kΩ | Value of R2 |
@@ -84,17 +85,17 @@ Every light starts **off**. R1 keeps the PCA9685's outputs disabled until the fi
 
 ### Pixel supply and current limit
 
-Every 2 s the controller measures PIX+ through R4 and R5, and compares it with `pixel_supply`:
+Every 2 s the controller measures each strip's supply (PIX1+ through R4/R5, PIX2+ through R19/R20) and compares it with that strip's `pixelN_supply`:
 
-| Measured | `pixel_supply` | Result |
+| Measured | `pixelN_supply` | Result |
 |---|---|---|
 | about 5 V | 5V | Normal. Limit from the 5 V budget |
 | about 12 V | 12V | Normal. Limit from the 12 V budget |
 | about 5 V | 12V | Warning (strip will be dim). 5 V budget used |
-| about 12 V | 5V | **Error:** the strip is switched off and the log says to unplug it and move JP3. A 5 V strip on 12 V is likely already damaged; the firmware can't prevent that |
-| 0 V | either | "No supply": JP3 missing or no 12 V input |
+| about 12 V | 5V | **Error:** the strip is switched off and the log says to unplug it and move its jumper (JP3 or JP4). A 5 V strip on 12 V is likely already damaged; the firmware can't prevent that |
+| below 3.5 V | either | "No supply": jumper missing or no 12 V input |
 
-The limit is the budget divided by `num_pixels × pixel_max_ma`, applied to every colour channel. With the defaults (30 SK6812 pixels on 5 V) every channel tops out at 50 %, so the whole strip at full white draws about 1.2 A. Single colours are limited the same way, which errs on the safe side.
+The limit is the strip's budget divided by `pixelN_num × pixelN_max_ma`, applied to every colour channel. With the defaults (30 SK6812 pixels on 5 V, 600 mA) every channel tops out at 25 %, so each strip at full white draws about 0.6 A. With only one strip fitted, raise its 5 V budget to 1200. Single colours are limited the same way, which errs on the safe side.
 
 ### Light-bank supplies
 
@@ -111,14 +112,14 @@ The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is b
 | Zone 1 … Zone 8 | Light, dimmable |
 | RGB strip 1, RGB strip 2 | Light, RGB |
 | RGB 1 Red / Green / Blue, RGB 2 Red / Green / Blue | Number, 0-100 % per channel |
-| Pixels (all) | Light, RGBW |
-| Pixels Red / Green / Blue / White | Number, 0-100 % per channel |
+| Pixels 1, Pixels 2 | Light, RGBW |
+| Pixels 1 Red / Green / Blue / White, Pixels 2 … | Number, 0-100 % per channel |
 | Switch 1 … Switch 8 | Binary sensor (the wall switches) |
 | Dollhouse temperature | Sensor, °C |
 | Thermostat set point | Number, 15-28 °C |
 | All off | Button |
-| Pixel supply | Sensor, V (diagnostic) |
-| Pixel supply setting | Text: 5V, 12V, No supply, or a warning (diagnostic) |
+| Pixels 1 supply, Pixels 2 supply | Sensor, V (diagnostic) |
+| Pixels 1 supply setting, Pixels 2 supply setting | Text: 5V, 12V, No supply, or a warning (diagnostic) |
 | Light bank 1 supply, Light bank 2 supply | Sensor, V (diagnostic) |
 | Light bank 1 setting, Light bank 2 setting | Text: 12V, 5V, or No supply (diagnostic) |
 

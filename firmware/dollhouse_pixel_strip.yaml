@@ -1,0 +1,139 @@
+# One addressable pixel strip: its light, per-channel level faders, supply check and current cap.
+# Included once per strip by dollhouse.yaml, with these vars:
+#   n            1 or 2                            pin         data pin (through the 74AHCT125)
+#   num          pixel count                       chipset, rgbw, order   the strip type (SK6812, true, GRB)
+#   sense_pin    supply divider pin                ratio       the divider's (top + bottom) / bottom
+#   supply       "5V" or "12V": the fitted strip   max_ma      one pixel at full white, all channels (mA)
+#   budget_5v, budget_12v   current this strip may draw on each supply (mA)
+#   jumper       its supply jumper (JP3 or JP4), named in the log
+# The carrier board measures each strip's supply (PIXn+, set by its jumper) through a 47k / 10k divider.
+# - The cap scales every channel so the whole strip at full white stays inside its supply's budget.
+# - If the measured supply and `supply` disagree, the firmware logs a warning and uses the 5 V budget.
+# - A 5 V strip with its jumper on 12V is an error: the strip is switched off and the state says so.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: pixels${n}
+    name: "Pixels ${n}"
+    pin: ${pin}
+    chipset: ${chipset}
+    is_rgbw: ${rgbw}
+    rgb_order: ${order}
+    num_leds: ${num}
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - lambda: |-
+          float lv[4];
+          dh_read_levels(id(pixels${n}), lv);
+          id(px${n}_r).publish_state(lv[0]);
+          id(px${n}_g).publish_state(lv[1]);
+          id(px${n}_b).publish_state(lv[2]);
+          id(px${n}_w).publish_state(lv[3]);
+
+# Per-channel levels (0-100 %), shown as faders on the web page's Accents tab. They follow the light when it is
+# changed elsewhere (Home Assistant) through its on_state.
+number:
+  - platform: template
+    id: px${n}_r
+    name: "Pixels ${n} Red"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), x, id(px${n}_g).state, id(px${n}_b).state, id(px${n}_w).state);'
+  - platform: template
+    id: px${n}_g
+    name: "Pixels ${n} Green"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, x, id(px${n}_b).state, id(px${n}_w).state);'
+  - platform: template
+    id: px${n}_b
+    name: "Pixels ${n} Blue"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, id(px${n}_g).state, x, id(px${n}_w).state);'
+  - platform: template
+    id: px${n}_w
+    name: "Pixels ${n} White"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, id(px${n}_g).state, id(px${n}_b).state, x);'
+
+globals:
+  - id: pix${n}_cap
+    type: float
+    initial_value: "1.0"
+
+sensor:
+  - platform: adc
+    id: pix${n}_sense_v
+    name: "Pixels ${n} supply"
+    pin: ${sense_pin}
+    attenuation: 12db
+    update_interval: 2s
+    accuracy_decimals: 1
+    unit_of_measurement: V
+    device_class: voltage
+    entity_category: diagnostic
+    filters:
+      - multiply: ${ratio}
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
+    on_value:
+      - lambda: |-
+          const std::string cfg = "${supply}";                   // "5V" or "12V"
+          const float n = ${num}, max_ma = ${max_ma};
+          std::string state;
+          float budget;
+          if (x < 3.5f) {                                        // jumper not fitted, or no 12 V input
+            state = "No supply (check ${jumper})";
+            budget = ${budget_5v};
+          } else if (x < 8.0f) {                                 // about 5 V
+            state = cfg == "5V" ? "5V" : "5V (firmware says 12V)";
+            budget = ${budget_5v};
+          } else if (cfg == "5V") {                              // 12 V on a 5 V strip
+            state = "ERROR: ${jumper} on 12V, strip is 5V";
+            budget = 0;
+          } else {
+            state = "12V";
+            budget = ${budget_12v};
+          }
+          const float cap = std::min(1.0f, budget / (n * max_ma));
+          if (state != id(pix${n}_supply_state).state) {
+            if (budget == 0)
+              ESP_LOGE("pixels", "${jumper} puts 12 V on pixel strip ${n} but it is a 5V strip: unplug it and move ${jumper} to 5V");
+            else if (state.find("says") != std::string::npos)
+              ESP_LOGW("pixels", "${jumper} is on 5V but pixel strip ${n} is set to 12V: using the 5 V limit");
+            ESP_LOGI("pixels", "Pixel strip ${n} supply %.1f V: %s, channel limit %.0f %%", x, state.c_str(), cap * 100);
+            id(pix${n}_supply_state).publish_state(state);
+          }
+          if (cap != id(pix${n}_cap)) {
+            id(pix${n}_cap) = cap;
+            auto *out = static_cast<light::AddressableLight *>(id(pixels${n})->get_output());
+            out->set_correction(cap, cap, cap, cap);
+            if (budget == 0)
+              id(pixels${n})->turn_off().perform();
+            else if (id(pixels${n})->current_values.is_on())
+              id(pixels${n})->make_call().set_transition_length(0).perform();   // redraw with the new limit
+          }
+
+text_sensor:
+  - platform: template
+    id: pix${n}_supply_state
+    name: "Pixels ${n} supply setting"
+    entity_category: diagnostic

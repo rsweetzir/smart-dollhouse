@@ -443,6 +443,14 @@
       {
         "netclass": "Light",
         "pattern": "RGB2_B"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "PIX1+"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "PIX2+"
       }
     ]
   },

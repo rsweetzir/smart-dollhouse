@@ -5,7 +5,7 @@
 # 8 zones + 6 AUX on a PCA9685 -> 2x ULN2003A (12 V low-side)
 # The six AUX channels drive two RGB strips (dollhouse_aux_2rgb.yaml, which also defines the aux_off script).
 # 8 wall switches direct to GPIO: tap toggles, double click goes to 100 % (or off), hold dims up or down.
-# Addressable RGBW pixels on one data pin (via 74AHCT125 level shifter)
+# Addressable pixel strips: dollhouse_pixel_strip.yaml, included once per strip by the device file
 
 logger:
 wifi:
@@ -69,23 +69,6 @@ light:
   - { platform: monochromatic, id: zone6, name: "Zone 6", output: z6_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
   - { platform: monochromatic, id: zone7, name: "Zone 7", output: z7_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
   - { platform: monochromatic, id: zone8, name: "Zone 8", output: z8_out, default_transition_length: 300ms, restore_mode: RESTORE_DEFAULT_OFF }
-  - platform: esp32_rmt_led_strip # addressable RGBW chain
-    id: pixels
-    name: "Pixels (all)"
-    pin: ${pixel_pin}
-    chipset: SK6812
-    is_rgbw: true
-    rgb_order: GRB
-    num_leds: ${num_pixels}
-    restore_mode: RESTORE_DEFAULT_OFF
-    on_state:
-      - lambda: |-
-          float lv[4];
-          dh_read_levels(id(pixels), lv);
-          id(px_r).publish_state(lv[0]);
-          id(px_g).publish_state(lv[1]);
-          id(px_b).publish_state(lv[2]);
-          id(px_w).publish_state(lv[3]);
 
 script:
   - id: all_off
@@ -99,7 +82,7 @@ script:
       - light.turn_off: zone7
       - light.turn_off: zone8
       - script.execute: aux_off
-      - light.turn_off: pixels
+      - script.execute: pixels_off    # defined in the device file, which knows how many pixel strips it has
 
 # Wall switches: tap = toggle; double click = fade to 100 % (or off from 100 %);
 # hold = dim up or down while held, opposite to the last hold (see dollhouse_levels.h).
@@ -184,50 +167,6 @@ binary_sensor:
       - { timing: [ "ON for at most 0.4s", "OFF for at least 0.35s" ], then: [ light.toggle: zone8 ] }
       - { timing: [ "ON for at least 0.5s" ], then: [ lambda: "dh::hold_start(7, id(zone8));" ] }
     on_release: [ lambda: "dh::hold_end(7);" ]
-
-# Per-channel levels (0-100 %) for the RGBW pixels (the AUX lights' levels are in their own file). They follow the light when it is
-# changed elsewhere (wall switch, Home Assistant) through the lights' on_state.
-number:
-  - platform: template
-    id: px_r
-    name: "Pixels Red"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels), x, id(px_g).state, id(px_b).state, id(px_w).state);'
-  - platform: template
-    id: px_g
-    name: "Pixels Green"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels), id(px_r).state, x, id(px_b).state, id(px_w).state);'
-  - platform: template
-    id: px_b
-    name: "Pixels Blue"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels), id(px_r).state, id(px_g).state, x, id(px_w).state);'
-  - platform: template
-    id: px_w
-    name: "Pixels White"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels), id(px_r).state, id(px_g).state, id(px_b).state, x);'
 
 button:
   - platform: template

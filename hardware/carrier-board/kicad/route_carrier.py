@@ -29,7 +29,7 @@ default.SetViaDiameter(mm(0.9))
 default.SetViaDrill(mm(0.45))
 CLASSES = {
     # 12 V input and 5 V supply paths: up to 3 A on the 12 V side, about 2 A on 5 V
-    "Power": (1.0, ["12V_IN", "12V_F", "+12V", "5V_RAW", "+5V", "PIX+", "USB_5V"]),
+    "Power": (1.0, ["12V_IN", "12V_F", "+12V", "5V_RAW", "+5V", "PIX1+", "PIX2+", "USB_5V"]),
     # light supplies and returns (up to 250 mA per RGB colour), ground, the ESP32's 5 V feed
     "Light": (0.6, ["LIGHT1+", "LIGHT2+", "LIGHT1_J", "LIGHT2_J", "GND", "ESP_5V"] + [f"LIGHT{i}-" for i in range(1, 9)]
               + [f"RGB{k}_{c}" for k in (1, 2) for c in "RGB"]),

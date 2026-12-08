@@ -66,7 +66,7 @@ for line in open(os.path.join(FW, "dollhouse_aux_2rgb.yaml")):
     m = re.match(r"\s+(red|green|blue):\s*(\w+)", line)
     if m and cur:
         rgb[(cur, m.group(1))] = chan[m.group(2)]
-need = ["i2c_sda", "i2c_scl", "pca_oe", "pixel_pin", "pixel_sense_pin", "bank1_sense_pin", "bank2_sense_pin", "thermistor_pin"] + [f"sw{i}" for i in range(1, 9)]
+need = ["i2c_sda", "i2c_scl", "pca_oe", "pixel1_pin", "pixel1_sense_pin", "pixel2_pin", "pixel2_sense_pin", "bank1_sense_pin", "bank2_sense_pin", "thermistor_pin"] + [f"sw{i}" for i in range(1, 9)]
 missing = [k for k in need if k not in sub] + [f"z{i}_out" for i in range(1, 9) if f"z{i}_out" not in chan]
 if missing or len(rgb) != 6:
     sys.exit(f"could not read from the firmware: {missing or 'RGB strip colours'}")
@@ -134,21 +134,26 @@ same(("J12", 2), ("J1", 2), "thermistor low side to ground")
 same(("R2", 1), ("U4", ESP["3V3"]), "R2 from 3V3"); same(("R2", 2), ("J12", 1), "R2 to the thermistor junction")
 
 # ---- pixels -----------------------------------------------------------------------------------------
-same(("U3", 2), gpio(sub["pixel_pin"]), f"74AHCT125 1A from GPIO{sub['pixel_pin']} (firmware pixel_pin)")
 on(("U3", 1), net_of("J1", 2), "74AHCT125 1OE grounded (buffer 1 on)")
+on(("U3", 4), net_of("J1", 2), "74AHCT125 2OE grounded (buffer 2 on)")
 same(("U3", 14), ("F2", 2), "74AHCT125 VCC is +5V (it makes the 5 V data level)")
 on(("U3", 7), net_of("J1", 2), "74AHCT125 GND")
-for oe in (4, 10, 13):
+for oe in (10, 13):
     same(("U3", oe), ("F2", 2), f"74AHCT125 pin {oe} (unused OE) high")
-for a in (5, 9, 12):
+for a in (9, 12):
     on(("U3", a), net_of("J1", 2), f"74AHCT125 pin {a} (unused input) grounded")
-same(("U3", 3), ("R3", 1), "1Y to R3"); same(("R3", 2), ("J13", 2), "R3 to pixel DIN")
-same(("J13", 1), ("JP3", 2), "pixel PIX+ from JP3"); same(("J13", 3), ("J1", 2), "pixel GND")
-same(("JP3", 1), ("D1", 1), "JP3 pin 1 is +12V"); same(("JP3", 3), ("F2", 2), "JP3 pin 3 is +5V")
-same(("C4", 1), ("J13", 1), "C4 + on PIX+"); same(("C4", 2), ("J1", 2), "C4 - on ground")
-same(("R4", 1), ("J13", 1), "R4 47k from PIX+"); same(("R4", 2), ("R5", 1), "R4-R5 sense junction")
-same(("R5", 2), ("J1", 2), "R5 10k to ground")
-same(("R4", 2), gpio(sub["pixel_sense_pin"]), f"pixel sense to GPIO{sub['pixel_sense_pin']} (firmware pixel_sense_pin)")
+for k, inp, out, r, j, jp, c, rt, rb in ((1, 2, 3, "R3", "J13", "JP3", "C4", "R4", "R5"),
+                                         (2, 5, 6, "R18", "J24", "JP4", "C9", "R19", "R20")):
+    pin = sub[f"pixel{k}_pin"]
+    same(("U3", inp), gpio(pin), f"74AHCT125 {k}A from GPIO{pin} (firmware pixel{k}_pin)")
+    same(("U3", out), (r, 1), f"{k}Y to {r}"); same((r, 2), (j, 2), f"{r} to strip {k} DIN")
+    same((j, 1), (jp, 2), f"strip {k} PIX{k}+ from {jp}"); same((j, 3), ("J1", 2), f"strip {k} GND")
+    same((jp, 1), ("D1", 1), f"{jp} pin 1 is +12V"); same((jp, 3), ("F2", 2), f"{jp} pin 3 is +5V")
+    same((c, 1), (j, 1), f"{c} + on PIX{k}+"); same((c, 2), ("J1", 2), f"{c} - on ground")
+    same((rt, 1), (j, 1), f"{rt} 47k from PIX{k}+"); same((rt, 2), (rb, 1), f"{rt}-{rb} sense junction")
+    same((rb, 2), ("J1", 2), f"{rb} 10k to ground")
+    sp = sub[f"pixel{k}_sense_pin"]
+    same((rt, 2), gpio(sp), f"strip {k} sense to GPIO{sp} (firmware pixel{k}_sense_pin)")
 for top, bot, bank, ref_plus, k in (("R6", "R7", 1, ("J3", 1), "bank1_sense_pin"), ("R8", "R9", 2, ("J7", 1), "bank2_sense_pin")):
     same((top, 1), ref_plus, f"{top} 47k from LIGHT{bank}+ (after the bank fuse)")
     same((top, 2), (bot, 1), f"{top}-{bot} bank {bank} sense junction")
@@ -173,7 +178,7 @@ for gnd in ("GND",):
     same(("U4", ESP[gnd]), ("J1", 2), "ESP32 GND pin to ground")
 
 # ---- spare headers --------------------------------------------------------------------------------
-J21 = ["3V3", "GND", "1", "2", "6", "7", "9", "21", "39", "47", "TX", "RX", "GND", "5V"]
+J21 = ["3V3", "GND", "1", "2", "7", "9", "39", "47", "TX", "RX", "GND", "5V"]
 for i, n in enumerate(J21):
     target = ("J1", 2) if n == "GND" else ("U4", ESP[n])
     same(("J21", i + 1), target, f"J21 pin {i+1} ({n})")

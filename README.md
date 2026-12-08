@@ -1,6 +1,6 @@
 # Smart Dollhouse
 
-Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working wall switches, two RGB accent strips, an addressable pixel output, a pretend thermostat, and a touch-screen remote. Everything runs on an ESP32-S3 with [ESPHome](https://esphome.io), and works with Home Assistant, from its own web page, or with no network at all.
+Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working wall switches, two RGB accent strips, two addressable pixel outputs, a pretend thermostat, and a touch-screen remote. Everything runs on an ESP32-S3 with [ESPHome](https://esphome.io), and works with Home Assistant, from its own web page, or with no network at all.
 
 **Version 0.9: the 30th Anniversary Edition carrier board.**
 
@@ -12,7 +12,7 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 
 - **8 room lights (zones):** 12 V or 5 V lights, dimmed smoothly by PWM. Each room has a 1:12 Decora-style wall switch: tap to toggle, double-click for full brightness, hold to dim up or down.
 - **2 RGB strips:** common-anode 12 V or 5 V strips with a colour picker.
-- **Addressable pixels:** one WS2812B / SK6812 (5 V) or WS2815 / WS2814 (12 V) strip.
+- **Addressable pixels:** two strips, each WS2812B / SK6812 (5 V) or WS2815 / WS2814 (12 V), with its own supply jumper.
 - **Thermostat display:** a tiny OLED inside the house shows the real dollhouse temperature, HEAT or COOL, and which rooms are lit.
 - **Touch remote:** a 2.8" touch screen showing a drawing of the house; tap a window to switch that room, drag to dim. It links to the controller by broadcast (ESP-NOW and UDP), so it also works at shows with no Wi-Fi.
 - **Web page:** the controller serves its own page with the same house drawing, accent-light faders and this documentation.

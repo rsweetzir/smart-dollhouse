@@ -144,8 +144,9 @@ place(load("Diode_THT", "D_DO-15_P10.16mm_Horizontal"), "D3", "SA5.0A", (52.5, 5
 place(load("Capacitor_THT", "CP_Radial_D10.0mm_P5.00mm"), "C1", "1000uF 25V", (33.9, 37.5), padnets={"1": "+5V", "2": "GND"})
 place(load("Capacitor_THT", "CP_Radial_D10.0mm_P5.00mm"), "C2", "1000uF 25V", (45.4, 37.5), padnets={"1": "+5V", "2": "GND"})
 
-# ---- top edge: rooms J3-J6, RGB J17, rooms J7-J10, RGB J18, OLED J11, thermistor J12, pixels J13 --------------------
-XH4, XH2 = "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+# ---- top edge: rooms J3-J6, RGB J17, rooms J7-J10, RGB J18, pixels J13 and J24, thermistor J12, OLED J11 -------
+XH4, XH3, XH2 = ("JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+                 "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 TOP = 6.0
 SW = ["GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO15", "GPIO16", "GPIO17", "GPIO18"]
 # top-edge slots, 13.6 mm apart: rooms 1-4, RGB 1, rooms 5-8, RGB 2, so each ULN bank's connectors sit together
@@ -160,12 +161,15 @@ for k in range(2):
     bank = "LIGHT1+" if k == 0 else "LIGHT2+"
     place(load("Connector_JST", XH4), f"J{17+k}", f"RGB strip {k+1}", (SLOT(RGB_SLOT[k]), TOP),
           padnets={"1": bank, "2": f"RGB{k+1}_R", "3": f"RGB{k+1}_G", "4": f"RGB{k+1}_B"})
-place(load("Connector_JST", XH4), "J11", "OLED", (173.0, TOP), padnets={"1": "GND", "2": "+3V3", "3": "SCL", "4": "SDA"})
-place(load("Connector_JST", XH2), "J12", "Thermistor", (164.0, TOP), padnets={"1": "TEMP", "2": "GND"})
-place(load("Connector_Phoenix_MC", "PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal"), "J13", "Pixels",
-      (157.0, 10.0), rot=180, padnets={"1": "PIX+", "2": "PIX_DIN", "3": "GND"})
+place(load("Connector_JST", XH4), "J11", "OLED", (177.3, TOP), padnets={"1": "GND", "2": "+3V3", "3": "SCL", "4": "SDA"})
+place(load("Connector_JST", XH2), "J12", "Thermistor", (168.7, TOP), padnets={"1": "TEMP", "2": "GND"})
+# two pixel strips on 3-pin JST-XH (1 PIXn+, 2 DIN, 3 GND), each with its own 12V/5V jumper (JP3, JP4)
+place(load("Connector_JST", XH3), "J13", "Pixels 1", (146.5, TOP), padnets={"1": "PIX1+", "2": "PIX1_DIN", "3": "GND"})
+place(load("Connector_JST", XH3), "J24", "Pixels 2", (157.6, TOP), padnets={"1": "PIX2+", "2": "PIX2_DIN", "3": "GND"})
 place(load("Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm"), "C4", "1000uF 25V", (143.0, 22.75), rot=90,
-      padnets={"1": "PIX+", "2": "GND"})
+      padnets={"1": "PIX1+", "2": "GND"})
+place(load("Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm"), "C9", "1000uF 25V", (179.0, 22.75), rot=90,
+      padnets={"1": "PIX2+", "2": "GND"})
 
 # ---- PCA9685 module on 4 x M3 standoffs (55.9 x 19 mm), ribbon headers ------------------------------
 for i, (dx, dy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
@@ -208,20 +212,27 @@ place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C8", "100nF", (30.
 
 # ---- pixel path: JP3, U3 74AHCT125, R3; thermistor R2; OE pull-up R1 ---------------------------------
 place(load("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical"), "JP3", "12V / 5V",
-      (150.96, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX+", "3": "+5V"})
+      (150.96, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX1+", "3": "+5V"})
+place(load("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical"), "JP4", "12V / 5V",
+      (162.0, 21.45), rot=90, padnets={"1": "+12V", "2": "PIX2+", "3": "+5V"})
+# 74AHCT125: buffer 1 (GPIO38) drives strip 1, buffer 2 (GPIO21) strip 2; buffers 3 and 4 are off with inputs grounded
 u3 = {"14": "+5V", "7": "GND", "1": "GND", "2": "GPIO38", "3": "PIX_1Y",
-      "4": "+5V", "10": "+5V", "13": "+5V", "5": "GND", "9": "GND", "12": "GND"}
+      "4": "GND", "5": "GPIO21", "6": "PIX_2Y", "10": "+5V", "13": "+5V", "9": "GND", "12": "GND"}
 place(load("Package_DIP", "DIP-14_W7.62mm_Socket"), "U3", "74AHCT125", (149.69, 29.9), padnets=u3)
 place(load("Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm"), "C7", "100nF", (149.0, 52.0), padnets={"1": "+5V", "2": "GND"})
 R = "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 place(load("Resistor_THT", R), "R2", "100k", (165.25, 32.4), rot=-90, padnets={"1": "+3V3", "2": "TEMP"})
-place(load("Resistor_THT", R), "R3", "330R", (149.0, 48.6), padnets={"1": "PIX_1Y", "2": "PIX_DIN"})
+place(load("Resistor_THT", R), "R3", "330R", (149.0, 48.6), padnets={"1": "PIX_1Y", "2": "PIX1_DIN"})
 place(load("Resistor_THT", R), "R1", "10k", (129.5, 32.4), rot=-90, padnets={"1": "+3V3", "2": "OE"})
-# pixel-supply sense: PIX+ -> R4 47k -> PIX_SENSE -> R5 10k -> GND, read on GPIO8 (ADC1). 12 V gives 2.1 V,
+# pixel-supply sense: PIX1+ -> R4 47k -> PIX1_SENSE -> R5 10k -> GND, read on GPIO8 (ADC1). 12 V gives 2.1 V,
 # 5 V gives 0.88 V, no jumper 0 V, so the firmware knows where JP3 is and caps 5 V pixels.
 RV = "R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
-place(load("Resistor_THT", RV), "R4", "47k", (172.0, 42.0), rot=-90, padnets={"1": "PIX+", "2": "PIX_SENSE"})
-place(load("Resistor_THT", RV), "R5", "10k", (176.0, 42.0), rot=-90, padnets={"1": "PIX_SENSE", "2": "GND"})
+place(load("Resistor_THT", RV), "R4", "47k", (172.0, 42.0), rot=-90, padnets={"1": "PIX1+", "2": "PIX1_SENSE"})
+place(load("Resistor_THT", RV), "R5", "10k", (176.0, 42.0), rot=-90, padnets={"1": "PIX1_SENSE", "2": "GND"})
+# strip 2: R18 330R on buffer 2's output, and its supply divider R19/R20 on GPIO6 (ADC1)
+place(load("Resistor_THT", RV), "R18", "330R", (162.2, 45.6), rot=-90, padnets={"1": "PIX_2Y", "2": "PIX2_DIN"})
+place(load("Resistor_THT", RV), "R19", "47k", (180.0, 42.0), rot=-90, padnets={"1": "PIX2+", "2": "PIX2_SENSE"})
+place(load("Resistor_THT", RV), "R20", "10k", (184.0, 42.0), rot=-90, padnets={"1": "PIX2_SENSE", "2": "GND"})
 # light-bank supply sense, same divider: LIGHTn+ (after JPn and its fuse) -> 47k -> BANKn_SENSE -> 10k -> GND,
 # read on GPIO4 / GPIO5 (ADC1). Shows each bank's 12V/5V jumper setting and a tripped F4 / F5.
 place(load("Resistor_THT", RV), "R6", "47k", (77.0, 69.0), rot=-90, padnets={"1": "LIGHT1+", "2": "BANK1_SENSE"})
@@ -247,7 +258,7 @@ for pad in board.FindFootprintByReference("U4").Pads():
         pad.SetNet(net(n))
 # I2C and OE on the ESP's pins: GPIO1 = SDA, GPIO2 = SCL, GPIO42 = OE
 for pad in board.FindFootprintByReference("U4").Pads():
-    alias = {"GPIO1": "SDA", "GPIO2": "SCL", "GPIO42": "OE", "GPIO10": "TEMP", "GPIO8": "PIX_SENSE", "GPIO4": "BANK1_SENSE", "GPIO5": "BANK2_SENSE"}.get(pad.GetNetname())
+    alias = {"GPIO1": "SDA", "GPIO2": "SCL", "GPIO42": "OE", "GPIO10": "TEMP", "GPIO8": "PIX1_SENSE", "GPIO6": "PIX2_SENSE", "GPIO4": "BANK1_SENSE", "GPIO5": "BANK2_SENSE"}.get(pad.GetNetname())
     if alias:
         pad.SetNet(net(alias))
 place(load("Diode_SMD", "D_SMA_Handsoldering"), "D2", "SS34", (174.5, 97.2), rot=180, padnets={"1": "ESP_5V", "2": "+5V"})
@@ -267,11 +278,11 @@ for j, lab in enumerate(["3V3", "TX 40", "RX 41", "GND"]):
     text(lab, 193.3, 66.5 + 2.54 * j, 0.8, bold=True, just=1)
 
 # ---- J21 spare GPIO, vertical on the right edge, pin 1 (3V3) at the top -------------------------------
-J21 = ["+3V3", "GND", "SDA", "SCL", "GPIO6", "GPIO7", "GPIO9", "GPIO21",
+J21 = ["+3V3", "GND", "SDA", "SCL", "GPIO7", "GPIO9",
        "GPIO39", "GPIO47", "GPIO43", "GPIO44", "GND", "ESP_5V"]
-J21L = ["3V3", "GND", "SDA 1", "SCL 2", "6 ADC", "7 ADC", "9 ADC", "21", "39", "47",
+J21L = ["3V3", "GND", "SDA 1", "SCL 2", "7 ADC", "9 ADC", "39", "47",
         "TX 43", "RX 44", "GND", "5V"]
-place(load("Connector_PinHeader_2.54mm", "PinHeader_1x14_P2.54mm_Vertical"), "J21", "Spare GPIO", (195.0, 22.0),
+place(load("Connector_PinHeader_2.54mm", "PinHeader_1x12_P2.54mm_Vertical"), "J21", "Spare GPIO", (195.0, 22.0),
       padnets={str(i + 1): n for i, n in enumerate(J21)})
 for i, lab in enumerate(J21L):
     text(lab, 193.3, 22.0 + 2.54 * i, 0.8, bold=not lab[0].isdigit(), just=1)
@@ -301,10 +312,13 @@ for k in range(2):
     text(f"RGB {k+1}", x, 12.4, 0.9, bold=True)
     text("1 LIGHT+  2 R-", x, 14.0, 0.8)
     text("3 G-  4 B-", x, 15.3, 0.8)
-ref_at("J11", 176.75, 11.0); text("OLED", 176.75, 12.4, 0.9, bold=True); text("GND VCC SCL SDA", 176.75, 13.8, 0.65); text("3V3 ONLY", 176.75, 15.0, 0.7, bold=True)
-ref_at("J12", 165.25, 11.0); text("TEMP", 165.25, 12.4, 0.9, bold=True); text("NTC 100k", 165.25, 13.8, 0.65)
-ref_at("J13", 153.5, 13.4); text("GND DIN PIX+", 153.5, 14.8, 0.7, bold=True)
-ref_at("JP3", 158.8, 21.45); text("12V", 150.96, 18.9, 0.7, bold=True); text("PIX+", 153.5, 18.9, 0.6); text("5V", 156.04, 18.9, 0.7, bold=True)
+ref_at("J11", 181.05, 11.0); text("OLED", 181.05, 12.4, 0.9, bold=True); text("GND VCC SCL SDA", 181.05, 13.8, 0.65); text("3V3 ONLY", 181.05, 15.0, 0.7, bold=True)
+ref_at("J12", 169.95, 11.0); text("TEMP", 169.95, 12.4, 0.9, bold=True); text("NTC 100k", 169.95, 13.8, 0.65)
+for ref, jp, x, k in [("J13", "JP3", 146.5, 1), ("J24", "JP4", 157.6, 2)]:
+    ref_at(ref, x + 2.5, 11.0); text(f"PIXELS {k}", x + 2.5, 12.4, 0.9, bold=True); text("+ DIN GND", x + 2.5, 13.8, 0.65)
+    jx = 150.96 if k == 1 else 162.0
+    ref_at(jp, jx + 2.54, 17.4, 0.8)
+    text("12V", jx, 19.3, 0.7, bold=True); text("5V", jx + 5.08, 19.3, 0.7, bold=True)
 for ref, x, lab in [("J20", 62.9, "CH 12-15"), ("J19", 75.6, "CH 8-11"), ("J16", 88.4, "CH 4-7"), ("J15", 101.1, "CH 0-3")]:
     ref_at(ref, x + 3.81, 17.6, 0.8)
     text(lab, x + 3.81, 18.9, 0.65)
@@ -361,7 +375,10 @@ text("BANK 1 SENSE", 78.75, 73.6, 0.8, bold=True)
 text("R6 47k  R7 10k", 78.75, 74.9, 0.8)
 text("BANK 2 SENSE", 103.15, 73.6, 0.8, bold=True)
 text("R8 47k  R9 10k", 103.15, 74.9, 0.8)
-text("47k 10k", 174.0, 47.4, 0.7, bold=True); text("PIX SENSE", 174.0, 48.7, 0.7)
+text("47k 10k", 174.0, 47.4, 0.7, bold=True); text("PIX1 SENSE", 174.0, 48.7, 0.7)
+ref_at("R19", 180.0, 39.6, 0.8); ref_at("R20", 184.0, 39.6, 0.8)
+text("47k 10k", 182.0, 47.4 + 2.6, 0.7, bold=True); text("PIX2 SENSE", 182.0, 48.7 + 2.6, 0.7)
+ref_at("R18", 164.6, 46.9, 0.8); ref_at("C9", 179.0, 27.6, 0.8)
 ref_at("R1", 132.6, 37.5, 0.8)
 ref_at("C7", 146.6, 52.0, 0.8)
 # part values and order numbers, so the board can be assembled from the silkscreen alone
@@ -373,6 +390,7 @@ VALUES = [  # (text, x, y, rotation)
     ("470uF 16V", 183.0, 93.1, 0),
     ("100nF", 70.5, 72.6, 0), ("100nF", 94.9, 72.6, 0), ("100nF", 151.5, 54.6, 0), ("100nF", 33.0, 66.1, 0),
     ("ULN2003A", 73.6, 58.5, 0), ("ULN2003A", 98.0, 58.5, 0), ("74AHCT125", 153.5, 37.5, 90),
+    ("1000uF 25V", 184.6, 21.0, 90), ("330R", 162.2, 50.7, 0),
     ("10k", 129.5, 37.5, 90), ("100k", 165.25, 37.5, 90), ("330R", 154.1, 48.6, 0),
 ]
 for t, x, y, r in VALUES:

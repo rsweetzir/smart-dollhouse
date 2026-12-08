@@ -33,23 +33,25 @@ The drawings in [circuits.md](circuits.md) use the same colours as the prototype
 ```
 12 V in (J1) ─ F1 ─ D1 ─┬─ +12V bus ─┬─ JP1 ─ F4 ─ LIGHT1+ ─ rooms 1-4, RGB 1, U1 COM
                         │            ├─ JP2 ─ F5 ─ LIGHT2+ ─ rooms 5-8, RGB 2, U2 COM
-                        │            └─ JP3 ──────── PIX+ ─ pixel strip (J13)
+                        │            ├─ JP3 ──────── PIX1+ ─ pixel strip 1 (J13)
+                        │            └─ JP4 ──────── PIX2+ ─ pixel strip 2 (J24)
                         D4 (TVS)
                         └─ U6 LM2596 ─ F2 ─ +5V bus ─┬─ D2 ─ ESP32 5V ─ ESP32 3.3 V regulator ─ 3.3 V rail
                                           D3 (TVS) ──┤                                          (PCA9685, OLED,
                                                      ├─ U3 74AHCT125                             thermistor, R1)
                                                      ├─ F3 ─ USB-C out (J22)
-                                                     └─ 5V side of JP1, JP2, JP3
+                                                     └─ 5V side of JP1-JP4
 
 ESP32 ─ I²C ─ PCA9685 ─ 4 ribbons ─ U1, U2 ULN2003A ─ room lights and RGB strips
-ESP32 ─ GPIO38 ─ U3 ─ R3 ─ pixel data (J13)
+ESP32 ─ GPIO38 ─ U3 ─ R3 ─ pixel data 1 (J13)
+ESP32 ─ GPIO21 ─ U3 ─ R18 ─ pixel data 2 (J24)
 Wall switches ─ R10-R17 ─ ESP32 GPIOs
 ```
 
-- The **ESP32-S3** runs the firmware. It reads the wall switches and the thermistor, and drives the PCA9685, the OLED and the pixel strip.
+- The **ESP32-S3** runs the firmware. It reads the wall switches and the thermistor, and drives the PCA9685, the OLED and the two pixel strips.
 - The **PCA9685** makes 16 PWM signals at 1 kHz. Channels 0-7 dim the rooms, 8-13 the RGB strips, 14-15 are spare.
 - Two **ULN2003A** chips switch each light's negative wire to ground in step with its PWM signal. The lights' positive wire stays on LIGHT+.
-- **Jumpers JP1-JP3** choose 12 V or 5 V for each light bank and for the pixel strip.
+- **Jumpers JP1-JP4** choose 12 V or 5 V for each light bank and each pixel strip.
 
 ## Modules
 
@@ -94,7 +96,7 @@ Pin 1 (power) sits away from pins 3-4, so a slipped crimp can only turn a light 
 | J9 | 7 | 6 | U2 3 / 14 | GPIO17 | R16 | 2 |
 | J10 | 8 | 7 | U2 4 / 13 | GPIO18 | R17 | 2 |
 
-Top-edge order, left to right: rooms 1-4, RGB 1, rooms 5-8, RGB 2, pixels, thermistor, OLED.
+Top-edge order, left to right: rooms 1-4, RGB 1, rooms 5-8, RGB 2, pixels 1, pixels 2, thermistor, OLED.
 
 ### J17, J18: RGB strips (JST-XH 4-pin, top edge)
 
@@ -112,17 +114,20 @@ Top-edge order, left to right: rooms 1-4, RGB 1, rooms 5-8, RGB 2, pixels, therm
 
 **Common-anode strips only** (pads marked 12V, R, G, B). Keep each colour under about 250 mA. **Pin 3 is not ground here**, unlike the room connectors.
 
-### J13: addressable pixels (3.5 mm pluggable terminal, top edge)
-
-Left to right on the board: GND, DIN, PIX+.
+### J13, J24: addressable pixel strips (JST-XH 3-pin, top edge)
 
 | Pin | Signal | What it does |
 |---|---|---|
-| 1 | PIX+ | Strip supply, 5 V or 12 V set by JP3. C4 (1000 µF) absorbs the switch-on surge |
-| 2 | DIN | Data, lifted to 5 V by U3, through R3 (330 Ω) |
+| 1 | PIXn+ | Strip supply, 5 V or 12 V, set by the strip's own jumper. A 1000 µF capacitor absorbs the switch-on surge |
+| 2 | DIN | Data, lifted to 5 V by U3, through a 330 Ω resistor |
 | 3 | GND | Ground |
 
-R4 (47 kΩ) and R5 (10 kΩ) divide PIX+ down to GPIO8, so the firmware can tell 5 V, 12 V and no jumper apart.
+| Connector | Strip | Data | Jumper | Capacitor | 330 Ω | Supply divider |
+|---|---|---|---|---|---|---|
+| J13 | Pixels 1 | GPIO38 → U3 buffer 1 | JP3 | C4 | R3 | R4 / R5 → GPIO8 |
+| J24 | Pixels 2 | GPIO21 → U3 buffer 2 | JP4 | C9 | R18 | R19 / R20 → GPIO6 |
+
+Each divider lets the firmware tell 5 V, 12 V and no jumper apart for its strip. The strips can be different types (one 5 V, one 12 V).
 
 ### J11: thermostat OLED (JST-XH 4-pin, top edge)
 
@@ -167,7 +172,7 @@ Each takes a 4-wire ribbon from one group of the module's PWM pins (the yellow r
 | J19 | 8-11 | U1 IN5-IN7 (RGB 1), U2 IN5 (RGB 2 red) |
 | J20 | 12-15 | U2 IN6-IN7 (RGB 2 green, blue); 14-15 spare |
 
-### J21: spare GPIO (1×14 header, right edge)
+### J21: spare GPIO (1×12 header, right edge)
 
 | Pin | Signal | Notes |
 |---|---|---|
@@ -175,14 +180,14 @@ Each takes a 4-wire ribbon from one group of the module's PWM pins (the yellow r
 | 2 | GND | |
 | 3 | SDA (GPIO1) | I²C bus, for extra sensors |
 | 4 | SCL (GPIO2) | |
-| 5-7 | GPIO6, 7, 9 | Analog inputs (ADC1, which works with Wi-Fi on), or general purpose |
-| 8-10 | GPIO21, 39, 47 | General purpose |
-| 11 | TX (GPIO43) | Shared with the USB serial port used for flashing |
-| 12 | RX (GPIO44) | |
-| 13 | GND | |
-| 14 | 5V | ESP32's 5 V (after D2), power only |
+| 5-6 | GPIO7, 9 | Analog inputs (ADC1, which works with Wi-Fi on), or general purpose |
+| 7-8 | GPIO39, 47 | General purpose |
+| 9 | TX (GPIO43) | Shared with the USB serial port used for flashing |
+| 10 | RX (GPIO44) | |
+| 11 | GND | |
+| 12 | 5V | ESP32's 5 V (after D2), power only |
 
-All signals are 3.3 V logic. GPIO6, 7 and 9 are the ESP32's only free analog pins: GPIO1 and 2 carry I²C, GPIO4 and 5 read the light-bank supplies, GPIO8 the pixel supply and GPIO10 the thermistor. The wall switches use digital-only pins (11-18) to keep the analog pins free. Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
+All signals are 3.3 V logic. GPIO7 and 9 are the ESP32's only free analog pins: GPIO1 and 2 carry I²C, GPIO4 and 5 read the light-bank supplies, GPIO8 and 6 the pixel supplies and GPIO10 the thermistor. The wall switches use digital-only pins (11-18) to keep the analog pins free. Left off on purpose: boot pins (0, 3, 45, 46), USB (19, 20), PSRAM (35-37) and the on-board LED (48).
 
 ### J22: USB-C power out (1×4 header, right edge)
 
@@ -214,9 +219,10 @@ Fit a shunt on two adjacent pins. **Set them before connecting lights.** 5 V lig
 |---|---|---|---|
 | JP1 | Rooms 1-4 and RGB 1 (LIGHT1+) | 12 V lights and strips | 5 V lights (they get about 3.9 V after the ULN's drop) |
 | JP2 | Rooms 5-8 and RGB 2 (LIGHT2+) | as JP1 | as JP1 |
-| JP3 | Pixel strip (PIX+) | WS2815, WS2814 | WS2812B, SK6812 |
+| JP3 | Pixel strip 1 (PIX1+) | WS2815, WS2814 | WS2812B, SK6812 |
+| JP4 | Pixel strip 2 (PIX2+) | as JP3 | as JP3 |
 
-The firmware measures all three supplies (after F4 and F5 for the banks) and shows the setting in Home Assistant, so a missing jumper or a tripped bank fuse is easy to spot.
+The firmware measures all four supplies (after F4 and F5 for the banks) and shows the setting in Home Assistant, so a missing jumper or a tripped bank fuse is easy to spot.
 
 ## Protection
 
@@ -231,7 +237,7 @@ The firmware measures all three supplies (after F4 and F5 for the banks) and sho
 | F4, F5 | 1 A polyfuse each | A short in a light bank's wiring (also the bank's current limit) |
 | R10-R17 | 4.7 kΩ (any 3.3-10 kΩ) | 12 V reaching a switch wire (limits it to about 2 mA) and static |
 | R1 | 10 kΩ | Lights flashing on at power-up before the firmware runs |
-| R4 + R5 | 47 kΩ / 10 kΩ divider to GPIO8 | A pixel strip overloading the 5 V supply: the firmware measures JP3's setting and caps 5 V strips |
+| R4 + R5, R19 + R20 | 47 kΩ / 10 kΩ dividers to GPIO8, GPIO6 | A pixel strip overloading the 5 V supply, or a 5 V strip on 12 V: the firmware measures JP3's and JP4's settings, caps each strip and switches a mismatched one off |
 | R6 + R7, R8 + R9 | 47 kΩ / 10 kΩ dividers to GPIO4, GPIO5 | Silent faults: each bank's supply is measured after its fuse, so a missing JP1/JP2 or a tripped F4/F5 shows in Home Assistant |
 | ULN COM | Internal diodes | Switch-off spikes from the lights |
 
@@ -242,9 +248,9 @@ The firmware measures all three supplies (after F4 and F5 for the banks) and sho
 | 12 V input | 3 A (F1) | Everything |
 | Each light bank | 1 A (F4 / F5) | 4 rooms + 1 RGB strip |
 | Each ULN channel | about 250 mA in practice | One room or one colour |
-| 5 V bus | about 2 A (LM2596, F2) | ESP32 (about 0.3 A), USB-C out (up to 1 A), 5 V pixels, 5 V lights |
+| 5 V bus | about 2 A (LM2596, F2) | ESP32 (about 0.3 A), USB-C out (up to 1 A), 5 V pixel strips, 5 V lights |
 
-The firmware measures the pixel supply and caps each pixel channel so the whole strip at full white stays inside its budget: about 1.2 A on 5 V, 1.5 A on 12 V. With 30 SK6812 pixels on 5 V that is 50 %. Use a 12 V strip for long runs. See [firmware.md](firmware.md#pixel-supply-and-current-limit).
+The firmware measures each strip's supply and caps its channels so the whole strip at full white stays inside its budget. The defaults split the spare 5 V (about 1.2 A) evenly: 600 mA per strip on 5 V, 750 mA on 12 V. With 30 SK6812 pixels per strip on 5 V that is 25 %; give one strip more if the other is unused. Use a 12 V strip for long runs. See [firmware.md](firmware.md#pixel-supply-and-current-limit).
 
 ## Parts list
 
@@ -256,13 +262,13 @@ The firmware measures the pixel supply and caps each pixel channel so the whole 
 | U1, U2 | ULN2003A | DIP-16 + socket | 2 |
 | U3 | 74AHCT125 | DIP-14 + socket | 1 |
 | J1 | Pluggable terminal, 2-pin, 5.08 mm (Phoenix MSTBA or compatible) | through-hole | 1 |
-| J13 | Pluggable terminal, 3-pin, 3.5 mm (Phoenix MC or compatible) | through-hole | 1 |
+| J13, J24 | JST-XH 3-pin vertical (B3B-XH-A) | through-hole | 2 |
 | J3-J11, J17, J18 | JST-XH 4-pin vertical (B4B-XH-A) | through-hole | 11 |
 | J12 | JST-XH 2-pin vertical (B2B-XH-A) | through-hole | 1 |
 | J14 | Pin header 1×5, 2.54 mm | through-hole | 1 |
 | J15, J16, J19, J20, J22, J23 | Pin header 1×4, 2.54 mm | through-hole | 6 |
-| J21 | Pin header 1×14, 2.54 mm | through-hole | 1 |
-| JP1-JP3 | Pin header 1×3 + shunt | through-hole | 3 |
+| J21 | Pin header 1×12, 2.54 mm | through-hole | 1 |
+| JP1-JP4 | Pin header 1×3 + shunt | through-hole | 4 |
 | F1 | Polyfuse 3 A hold (Bourns MF-RHT300 or similar, 5 mm leads, 16 V or more) | radial | 1 |
 | F2 | Polyfuse 2 A (MF-RHT200) | radial | 1 |
 | F3, F4, F5 | Polyfuse 1 A (MF-RHT100) | radial | 3 |
@@ -272,13 +278,14 @@ The firmware measures the pixel supply and caps each pixel channel so the whole 
 | D4 | 1.5KE18A (or SA15A) | DO-201 | 1 |
 | C1, C2 | 1000 µF 25 V electrolytic | radial 10 mm | 2 |
 | C3 | 470 µF 16 V electrolytic | radial 8 mm | 1 |
-| C4 | 1000 µF 25 V electrolytic | radial 8 mm | 1 |
+| C4, C9 | 1000 µF 25 V electrolytic | radial 8 mm | 2 |
 | C5-C8 | 100 nF ceramic | disc, 5 mm | 4 |
 | R1 | 10 kΩ | axial | 1 |
 | R2 | 100 kΩ | axial | 1 |
 | R3 | 330 Ω | axial | 1 |
-| R4 | 47 kΩ | axial, mounted upright | 1 |
-| R5 | 10 kΩ | axial, mounted upright | 1 |
+| R18 | 330 Ω | axial, mounted upright | 1 |
+| R4, R19 | 47 kΩ | axial, mounted upright | 2 |
+| R5, R20 | 10 kΩ | axial, mounted upright | 2 |
 | R6, R8 | 47 kΩ | axial, mounted upright | 2 |
 | R7, R9 | 10 kΩ | axial, mounted upright | 2 |
 | R10-R17 | 4.7 kΩ (any 3.3-10 kΩ) | axial, mounted upright | 8 |

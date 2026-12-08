@@ -21,7 +21,7 @@ const LABELS = {
 // channel count (4 = RGBW, 3 = RGB). Each board has only some of these; the others stay hidden.
 const RGBW = {
   "AUX RGBW strip": ["AUX", 4], "RGB strip 1": ["RGB 1", 3], "RGB strip 2": ["RGB 2", 3],
-  "Pixels (all)": ["Pixels", 4],
+  "Pixels 1": ["Pixels 1", 4], "Pixels 2": ["Pixels 2", 4],
 };
 const CHANNELS = [["Red", "#ff4d4d"], ["Green", "#3ddc84"], ["Blue", "#4d8dff"], ["White", "#fff4dc"]];
 // --------------------------------------------------------------------------------------------
