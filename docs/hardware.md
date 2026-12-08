@@ -229,7 +229,7 @@ The firmware measures all three supplies (after F4 and F5 for the banks) and sho
 | D2 | SS34 Schottky | The board's 5 V feeding back into a computer on the ESP32's USB-C |
 | F3 | 1 A polyfuse | A short on the USB-C power-out cable |
 | F4, F5 | 1 A polyfuse each | A short in a light bank's wiring (also the bank's current limit) |
-| R10-R17 | 4.7 kΩ | 12 V reaching a switch wire (limits it to about 2 mA) and static |
+| R10-R17 | 4.7 kΩ (any 3.3-10 kΩ) | 12 V reaching a switch wire (limits it to about 2 mA) and static |
 | R1 | 10 kΩ | Lights flashing on at power-up before the firmware runs |
 | R4 + R5 | 47 kΩ / 10 kΩ divider to GPIO8 | A pixel strip overloading the 5 V supply: the firmware measures JP3's setting and caps 5 V strips |
 | R6 + R7, R8 + R9 | 47 kΩ / 10 kΩ dividers to GPIO4, GPIO5 | Silent faults: each bank's supply is measured after its fuse, so a missing JP1/JP2 or a tripped F4/F5 shows in Home Assistant |
@@ -281,7 +281,7 @@ The firmware measures the pixel supply and caps each pixel channel so the whole 
 | R5 | 10 kΩ | axial, mounted upright | 1 |
 | R6, R8 | 47 kΩ | axial, mounted upright | 2 |
 | R7, R9 | 10 kΩ | axial, mounted upright | 2 |
-| R10-R17 | 4.7 kΩ | axial, mounted upright | 8 |
+| R10-R17 | 4.7 kΩ (any 3.3-10 kΩ) | axial, mounted upright | 8 |
 | | 4-wire ribbon (×4) and 5-wire ribbon (×1), female-female | | 5 |
 | | XN005 USB-C socket breakout (for J22) | | 1 |
 

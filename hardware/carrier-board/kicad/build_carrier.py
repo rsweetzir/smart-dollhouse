@@ -198,7 +198,7 @@ for ref, x, bank in [("JP1", 59.3, "LIGHT1_J"), ("JP2", 112.4, "LIGHT2_J")]:
 place(load("Fuse", "Fuse_Bourns_MF-RHT100"), "F4", "1A PTC", (44.0, 47.0), padnets={"1": "LIGHT1_J", "2": "LIGHT1+"})
 place(load("Fuse", "Fuse_Bourns_MF-RHT100"), "F5", "1A PTC", (100.0, 50.0), padnets={"1": "LIGHT2_J", "2": "LIGHT2+"})
 # series resistors on the switch lines: a pinched room cable can put 12 V (pin 1) on the switch wire (pin 4);
-# 4.7k limits that to about 2 mA into the ESP32's clamp diodes, and slows static from small fingers
+# 4.7k (any 3.3k-10k works) limits that to about 2 mA into the ESP32's clamp diodes, and slows static from small fingers
 for j in range(8):
     place(load("Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"), f"R{10+j}", "4.7k",
           (32.0 + 3.6 * j, 18.0), rot=-90, padnets={"1": f"SW{j+1}_EXT", "2": SW[j]})
@@ -291,7 +291,8 @@ for i in range(8):
 for j in range(8):
     board.FindFootprintByReference(f"R{10+j}").Reference().SetVisible(False)
     text(str(j + 1), 32.0 + 3.6 * j, 22.3, 0.8, bold=True)
-text("R10-R17 4.7k  SWITCH GUARD", 44.6, 23.8, 0.8, bold=True)
+text("R10-R17 4.7k (ANY 3.3k-10k)", 44.6, 23.8, 0.8, bold=True)
+text("SWITCH GUARD", 44.6, 25.1, 0.8, bold=True)
 for first in (0, 5):          # one pin legend under each group of four rooms
     text("1 LIGHT+  2 LIGHT-  3 GND  4 SW", (SLOT(first) + SLOT(first + 3)) / 2 + 3.75, 14.0, 0.9)
 for k in range(2):

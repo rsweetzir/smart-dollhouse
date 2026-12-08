@@ -56,7 +56,7 @@ All eight rooms are identical; room 1 is drawn.
 | JP1 → F4 → LIGHT1+ → J3 pin 1 | The light's positive: 12 V or 5 V, chosen by JP1, through bank 1's 1 A fuse |
 | LIGHT1+ → U1 COM (pin 9) | Connects the ULN's internal clamp diodes, which absorb the voltage spike when an inductive load switches off |
 | U1 GND (pin 8) → GND | |
-| J3 pin 4 (SW) → R10 (4.7 kΩ) → GPIO11 | The wall switch input. The ESP32's internal pull-up holds the pin at 3.3 V; pressing the switch pulls it to about 0.3 V. R10 limits the current to about 2 mA if 12 V ever touches the switch wire |
+| J3 pin 4 (SW) → R10 (4.7 kΩ) → GPIO11 | The wall switch input. The ESP32's internal pull-up holds the pin at 3.3 V; pressing the switch pulls it to about 0.3 V. R10 limits the current to about 2 mA if 12 V ever touches the switch wire. Any value from 3.3 kΩ to 10 kΩ works: lower protects less, and above 10 kΩ a press reads too close to the ESP32's 0.8 V limit |
 | J3 pin 3 → GND | The other side of the wall switch |
 | LIGHT1+ → R6 (47 kΩ) → GPIO4 → R7 (10 kΩ) → GND | Bank supply sense, one per bank (bank 2: R8, R9 on GPIO5). The firmware reads 12 V, 5 V, or 0 V for a missing jumper or a tripped fuse |
 
