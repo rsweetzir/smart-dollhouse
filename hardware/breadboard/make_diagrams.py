@@ -3,8 +3,8 @@
 """Draws the breadboard wiring diagrams in hardware/breadboard/img/.
 
 Wire colours match docs/img/make_circuits.py and the breadboard build:
-  yellow 12 V, red 5 V, orange 3.3 V, black ground, purple SDA / supply sense, grey SCL, white OE,
-  blue PWM channel, brown light return, teal pixel data.
+  yellow 12 V, red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE and thermistor,
+  blue PWM channel, brown light return, teal pixel data, dark blue supply sense (analog).
 Run:  python3 hardware/breadboard/make_diagrams.py
 """
 from pathlib import Path
@@ -13,7 +13,7 @@ OUT = Path(__file__).resolve().parent / "img"
 OUT.mkdir(exist_ok=True)
 
 V12, V5, V33, GND = "#eab308", "#dc2626", "#f97316", "#1f2328"
-SDA, SCL, OE, PWM, RET, DATA, SENSE = "#7c3aed", "#6b7280", "#ffffff", "#2563eb", "#92400e", "#0d9488", "#7c3aed"
+SDA, SCL, OE, PWM, RET, DATA, SENSE = "#7c3aed", "#6b7280", "#ffffff", "#2563eb", "#92400e", "#0d9488", "#1e3a8a"
 DATA2 = "#f57c00"   # strip 2 data, so the two strips are easy to tell apart
 
 

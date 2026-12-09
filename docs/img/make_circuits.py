@@ -4,7 +4,8 @@
 
 Wire colours follow the breadboard build:
   yellow VIN (the 12-24 V input), red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE,
-  blue PWM channel, brown light return, green wall switch, teal pixel data, cyan serial.
+  blue PWM channel, brown light return, green wall switch, teal pixel data, cyan serial,
+  dark blue supply sense (analog), white thermistor sense.
 Run:  python3 docs/img/make_circuits.py
 """
 from pathlib import Path
@@ -13,7 +14,7 @@ OUT = Path(__file__).resolve().parent
 COL = {
     "12V": "#eab308", "5V": "#dc2626", "3V3": "#f97316", "GND": "#1f2328",
     "SDA": "#7c3aed", "SCL": "#6b7280", "OE": "#ffffff", "PWM": "#2563eb",
-    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#7c3aed", "TEMP": "#0d9488",
+    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#1e3a8a", "TEMP": "#ffffff",
 }
 NAME = {
     "12V": "VIN (12-24 V input)", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
@@ -42,7 +43,7 @@ class D:
     def wire(self, pts, c, label=None, at=0, dx=0, dy=-6):
         self.use(c)
         d = "M" + " L".join(f"{x},{y}" for x, y in pts)
-        if c == "OE":                                     # white wire: thin black outline
+        if COL[c] == "#ffffff":                           # white wire: thin black outline
             self.el.append(f"<path d='{d}' fill='none' stroke='#1f2328' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>")
             self.el.append(f"<path d='{d}' fill='none' stroke='#ffffff' stroke-width='3.6' stroke-linejoin='round' stroke-linecap='round'/>")
         else:
@@ -121,7 +122,7 @@ class D:
         x = 16
         self.el.append(f"<line x1='12' y1='{y - 18}' x2='{self.w - 12}' y2='{y - 18}' stroke='#d0d7de'/>")
         for c in self.used:
-            if c == "OE":
+            if COL[c] == "#ffffff":
                 self.el.append(f"<rect x='{x}' y='{y - 7}' width='22' height='6' fill='#fff' stroke='#1f2328' stroke-width='1.2'/>")
             else:
                 self.el.append(f"<rect x='{x}' y='{y - 7}' width='22' height='6' fill='{COL[c]}'/>")

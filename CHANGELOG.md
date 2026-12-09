@@ -4,7 +4,8 @@
 
 ### Documentation
 - Breadboard build guide (`hardware/breadboard/`): parts, layout, power, pin map, light drivers, supply sense dividers, pixel driver and first power-up, with generated wiring diagrams
-- Thermostat drawing: the thermistor line has its own colour key
+- Bill of materials for manufacturing (`hardware/carrier-board/fabrication/carrier_v0.9_bom.csv`), generated from the board file by `make_bom.py`
+- Wire colours: supply sense lines are dark blue, the thermistor line white (drawings, breadboard diagrams and trace maps)
 
 ## v0.9 (December 2026): 30th Anniversary Edition
 

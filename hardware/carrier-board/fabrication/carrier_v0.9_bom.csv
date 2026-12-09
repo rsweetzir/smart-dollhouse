@@ -1,0 +1,45 @@
+Item,Qty,References,Value,Description,Footprint,Manufacturer,Example part number,Notes
+1,2,"U1, U2",TBD62003APG,"7-channel low-side driver, 0.5 A per channel",DIP-16_W7.62mm_Socket,Toshiba,TBD62003APG,"Fit in DIP-16 sockets. ULN2003A also fits, at about half the current"
+2,1,U3,74AHCT125,"Quad buffer, 5 V, TTL inputs",DIP-14_W7.62mm_Socket,Texas Instruments,SN74AHCT125N,Fit in a DIP-14 socket
+3,1,U4,ESP32-S3 board,Freenove ESP32-S3-WROOM board (N8R8),Freenove_ESP32-S3_socket,Freenove,ESP32-S3-WROOM (N8R8),Plugs into 2 x 1x20 female headers
+4,1,U6,LM2596 module,"LM2596 adjustable buck module, set to 5.0 V",LM2596_module_5V,,LM2596 DC-DC module,"About 43 x 21 mm; mounted on 2 x M3 standoffs, corner pads soldered"
+5,1,D1,SB540,Schottky diode 5 A 40 V (reverse-polarity protection),D_DO-201AD_P15.24mm_Horizontal,Vishay,SB540-E3/54,DO-201AD
+6,1,D2,SS34,Schottky diode 3 A 40 V (USB back-feed),D_SMA_Handsoldering,Vishay,SS34-E3/57T,"SMA, surface mount"
+7,1,D3,SA5.0A,TVS diode 5 V unidirectional (5 V rail),D_DO-15_P10.16mm_Horizontal,Littelfuse,SA5.0A,DO-15
+8,1,D4,1.5KE30A,"TVS diode 25.6 V standoff, unidirectional (input)",D_DO-201AD_P15.24mm_Horizontal,Littelfuse,1.5KE30A,DO-201; SA26A also fits
+9,1,F1,4 A PTC 30 V,"Resettable fuse 4 A hold, 30 V (input)",Fuse_Bourns_MF-RHT400,Bourns,MF-R400,5.1 mm lead spacing
+10,1,F2,2 A PTC,"Resettable fuse 2 A hold, 16 V or more (5 V output)",Fuse_Bourns_MF-RHT200,Bourns,MF-RHT200,5.1 mm lead spacing
+11,1,F3,1 A PTC,Resettable fuse 1 A hold (USB-C power out),Fuse_Bourns_MF-RHT100,Bourns,MF-RHT100,5.1 mm lead spacing
+12,2,"F4, F5",2 A PTC 30 V,"Resettable fuse 2 A hold, 30 V (light banks)",Fuse_Bourns_MF-RHT200,Bourns,MF-R200,5.1 mm lead spacing
+13,2,"C1, C2",1000 µF 25 V,"Electrolytic capacitor, low ESR, 105 °C",CP_Radial_D10.0mm_P5.00mm,,,"Radial, 10 mm diameter, 5.0 mm lead spacing"
+14,1,C3,470 µF 16 V,"Electrolytic capacitor, low ESR, 105 °C",CP_Radial_D8.0mm_P3.50mm,,,"Radial, 8 mm diameter, 3.5 mm lead spacing"
+15,2,"C4, C9",330 µF 35 V,"Electrolytic capacitor, low ESR, 105 °C",CP_Radial_D8.0mm_P3.50mm,,,"Radial, 8 mm diameter, 3.5 mm lead spacing; 35 V because a strip may be on VIN"
+16,4,"C5, C6, C7, C8",100 nF 50 V,"Ceramic capacitor, X7R",C_Disc_D5.0mm_W2.5mm_P5.00mm,Vishay,K104K15X7RF5TL2,5.0 mm lead spacing
+17,7,"R1, R5, R7, R9, R20, R22, R24",10 kΩ,Resistor 1/4 W 1 % metal film,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal / R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Yageo,MFR-25FBF52-10K,Brown-black-black-red-brown
+18,6,"R2, R4, R6, R8, R19, R21",100 kΩ,Resistor 1/4 W 1 % metal film,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal / R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Yageo,MFR-25FBF52-100K,Brown-black-black-orange-brown
+19,2,"R3, R18",330 Ω,Resistor 1/4 W 1 % metal film,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo,MFR-25FBF52-330R,Orange-orange-black-black-brown
+20,8,"R10, R11, R12, R13, R14, R15, R16, R17",4.7 kΩ,Resistor 1/4 W 1 % metal film,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Yageo,MFR-25FBF52-4K7,Wall-switch inputs; any 3.3-10 kΩ works. 7.62 mm spacing: bend the leads close to the body
+21,1,R23,22 kΩ,Resistor 1/4 W 1 % metal film,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo,MFR-25FBF52-22K,Red-red-black-red-brown
+22,1,J1,12-24 V DC in,"Pluggable terminal header, 2-pin, 5.08 mm","PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal",Phoenix Contact,"1757242 (MSTBA 2,5/2-G-5,08)","Mating plug: 1757019 (MSTB 2,5/2-ST-5,08)"
+23,11,"J3, J4, J5, J6, J7, J8, J9, J10, J11, J17, J18",JST-XH 4-pin,"Wire-to-board header, 4-pin, 2.50 mm, vertical",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,JST,B4B-XH-A,"Rooms 1-8, OLED, RGB strips 1-2"
+24,2,"J13, J24",JST-XH 3-pin,"Wire-to-board header, 3-pin, 2.50 mm, vertical",JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,JST,B3B-XH-A,Pixel strips 1-2
+25,1,J12,JST-XH 2-pin,"Wire-to-board header, 2-pin, 2.50 mm, vertical",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,JST,B2B-XH-A,Thermistor
+26,1,J14,1x5 header,"Pin header 1x5, 2.54 mm, vertical",PinHeader_1x05_P2.54mm_Vertical,,,PCA9685 control ribbon
+27,6,"J15, J16, J19, J20, J22, J23",1x4 header,"Pin header 1x4, 2.54 mm, vertical",PinHeader_1x04_P2.54mm_Vertical,,,"PCA9685 channel ribbons, USB-C breakout, RS-485 module"
+28,1,J21,1x10 header,"Pin header 1x10, 2.54 mm, vertical",PinHeader_1x10_P2.54mm_Vertical,,,Spare GPIO
+29,4,"JP1, JP2, JP3, JP4",1x3 header,"Pin header 1x3, 2.54 mm, vertical",PinHeader_1x03_P2.54mm_Vertical,,,Supply jumpers; one shunt each (listed below)
+30,4,"H1, H2, H3, H4",M3,"Board mounting hole, plated",MountingHole_3.2mm_M3_Pad,,,Hardware listed below
+31,4,"H5, H6, H7, H8",M3 standoff,PCA9685 module standoff hole,MountingHole_3.2mm_M3,,,Hardware listed below
+32,1,,PCB,"Carrier board v0.9, 198 x 100 mm, 2 layers, 1.6 mm, 1 oz",,,carrier_v0.9_gerbers.zip,Any PCB maker
+33,1,,PCA9685 module,"PCA9685 16-channel 12-bit PWM module, I²C",,,PCA9685 module (Adafruit 815 layout),Address 0x40; mounted on H5-H8
+34,2,,DIP-16 socket,"IC socket, DIP-16, 2.54 mm, 7.62 mm row spacing",,,,"For U1, U2"
+35,1,,DIP-14 socket,"IC socket, DIP-14, 2.54 mm, 7.62 mm row spacing",,,,For U3
+36,2,,1x20 female header,"Female socket header 1x20, 2.54 mm",,,,For U4 (ESP32-S3)
+37,4,,Shunt,"Jumper shunt, 2.54 mm",,,,JP1-JP4
+38,1,,USB-C breakout,"XN005 USB-C socket breakout, 4-pin",,,XN005,On J22
+39,4,,4-wire ribbon,"Dupont ribbon, 4-wire, female-female, 2.54 mm",,,,"PCA9685 channels to J15, J16, J19, J20"
+40,1,,5-wire ribbon,"Dupont ribbon, 5-wire, female-female, 2.54 mm",,,,PCA9685 control header to J14
+41,6,,M3 standoff,"M3 standoff, female-female, with 2 M3 screws each",,,,"4 for the PCA9685 (H5-H8), 2 for the LM2596 module; tall enough to clear the parts below"
+42,4,,M3 screw,M3 screw or standoff for board mounting,,,,H1-H4
+43,1,,Thermistor,"100 k NTC thermistor, B 3950",,,,"On J12, inside the dollhouse"
+44,1,,OLED,"SSD1306 OLED 0.91 in, 128 x 32, I²C",,,,"On J11, the thermostat display"

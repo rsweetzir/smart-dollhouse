@@ -144,13 +144,13 @@
 <circle cx='1150' cy='486' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
 <polyline points='1150,250 1230,250 1230,270' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
 <circle cx='1150' cy='250' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
-<rect x='1218' y='270' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<rect x='1218' y='270' width='24' height='44' rx='3' fill='#fff' stroke='#1e3a8a' stroke-width='3'/>
 <text x='1250' y='297.0' font-size='13' fill='#333' text-anchor='start'>100 kΩ</text>
-<polyline points='1230,314 1230,360' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
-<polyline points='1230,337 1290,337' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
-<rect x='1297.0' y='324' width='86' height='26' rx='4' fill='#7c3aed'/>
+<polyline points='1230,314 1230,360' fill='none' stroke='#1e3a8a' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='1230,337 1290,337' fill='none' stroke='#1e3a8a' stroke-width='4' stroke-linejoin='round'/>
+<rect x='1297.0' y='324' width='86' height='26' rx='4' fill='#1e3a8a'/>
 <text x='1340' y='342' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO4</text>
-<rect x='1218' y='360' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<rect x='1218' y='360' width='24' height='44' rx='3' fill='#fff' stroke='#1e3a8a' stroke-width='3'/>
 <text x='1250' y='387.0' font-size='13' fill='#333' text-anchor='start'>10 kΩ</text>
 <polyline points='1230,404 1230,426' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
 <rect x='1205.0' y='425' width='50' height='26' rx='4' fill='#1f2328'/>
@@ -264,13 +264,13 @@
 <circle cx='1150' cy='946' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
 <polyline points='1150,710 1230,710 1230,730' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
 <circle cx='1150' cy='710' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
-<rect x='1218' y='730' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<rect x='1218' y='730' width='24' height='44' rx='3' fill='#fff' stroke='#1e3a8a' stroke-width='3'/>
 <text x='1250' y='757.0' font-size='13' fill='#333' text-anchor='start'>100 kΩ</text>
-<polyline points='1230,774 1230,820' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
-<polyline points='1230,797 1290,797' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
-<rect x='1297.0' y='784' width='86' height='26' rx='4' fill='#7c3aed'/>
+<polyline points='1230,774 1230,820' fill='none' stroke='#1e3a8a' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='1230,797 1290,797' fill='none' stroke='#1e3a8a' stroke-width='4' stroke-linejoin='round'/>
+<rect x='1297.0' y='784' width='86' height='26' rx='4' fill='#1e3a8a'/>
 <text x='1340' y='802' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO5</text>
-<rect x='1218' y='820' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<rect x='1218' y='820' width='24' height='44' rx='3' fill='#fff' stroke='#1e3a8a' stroke-width='3'/>
 <text x='1250' y='847.0' font-size='13' fill='#333' text-anchor='start'>10 kΩ</text>
 <polyline points='1230,864 1230,886' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
 <rect x='1205.0' y='885' width='50' height='26' rx='4' fill='#1f2328'/>

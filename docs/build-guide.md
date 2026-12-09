@@ -11,6 +11,8 @@ Upload [`hardware/carrier-board/fabrication/carrier_v0.9_gerbers.zip`](../hardwa
 
 The zip has the copper, solder-mask, silkscreen and outline layers, and separate plated and non-plated drill files.
 
+Order the parts from the bill of materials, [`carrier_v0.9_bom.csv`](../hardware/carrier-board/fabrication/carrier_v0.9_bom.csv): references, values, footprints and example part numbers (equivalents with the same ratings and lead spacing are fine).
+
 ## 2. Paper test first (recommended)
 
 Print [`carrier_v0.9_1to1_paper_test.pdf`](../hardware/carrier-board/fabrication) at **100 % / actual size** and check the 50 mm scale bar. Tape it to cardboard and push the real parts through: the ESP32, the LM2596 module, the PCA9685's mounting holes, the JST connectors, sockets, polyfuses and terminals. A part that doesn't line up is cheaper to find on paper.
