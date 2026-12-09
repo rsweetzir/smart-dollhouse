@@ -1,0 +1,280 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1440' height='1130' viewBox='0 0 1440 1130' font-family='Helvetica, Arial, sans-serif'><rect width='1440' height='1130' fill='#fff'/><text x='40' y='46' font-size='24' fill='#222' text-anchor='start' font-weight='bold'>Lights: PCA9685 → 2 × ULN2003A → rooms and RGB strips</text>
+<text x='40' y='74' font-size='15' fill='#444' text-anchor='start'>Channel numbers match the firmware. Each light: + to 12 V, − to a ULN2003A output, which switches it to ground.</text>
+<rect x='40' y='120' width='170' height='300' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='125' y='146' font-size='17' fill='#222' text-anchor='middle' font-weight='bold'>ESP32-S3</text>
+<text x='198' y='195' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>GPIO42</text>
+<text x='198' y='235' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>GND</text>
+<text x='198' y='275' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>GPIO2</text>
+<text x='198' y='315' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>GPIO1</text>
+<text x='198' y='355' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>3V3</text>
+<rect x='360' y='120' width='230' height='930' rx='10' fill='#e8f5e9' stroke='#1f2328' stroke-width='2'/>
+<text x='475.0' y='146' font-size='17' fill='#222' text-anchor='middle' font-weight='bold'>PCA9685 module</text>
+<text x='475.0' y='166' font-size='13' fill='#555' text-anchor='middle'>I²C address 0x40</text>
+<text x='372' y='195' font-size='14' fill='#222' text-anchor='start' font-weight='bold'>OE</text>
+<polyline points='210,190 360,190' fill='none' stroke='#1f2328' stroke-width='7' stroke-linejoin='round'/>
+<polyline points='210,190 360,190' fill='none' stroke='#ffffff' stroke-width='4' stroke-linejoin='round'/>
+<text x='372' y='235' font-size='14' fill='#222' text-anchor='start' font-weight='bold'>GND</text>
+<polyline points='210,230 360,230' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
+<text x='372' y='275' font-size='14' fill='#222' text-anchor='start' font-weight='bold'>SCL</text>
+<polyline points='210,270 360,270' fill='none' stroke='#6b7280' stroke-width='4' stroke-linejoin='round'/>
+<text x='372' y='315' font-size='14' fill='#222' text-anchor='start' font-weight='bold'>SDA</text>
+<polyline points='210,310 360,310' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
+<text x='372' y='355' font-size='14' fill='#222' text-anchor='start' font-weight='bold'>VCC</text>
+<polyline points='210,350 360,350' fill='none' stroke='#f97316' stroke-width='4' stroke-linejoin='round'/>
+<text x='372' y='395' font-size='14' fill='#222' text-anchor='start' font-weight='bold'>V+</text>
+<text x='400' y='395' font-size='13' fill='#999' text-anchor='start'>empty</text>
+<polyline points='285,190 285,172' fill='none' stroke='#f97316' stroke-width='3' stroke-linejoin='round'/>
+<circle cx='285' cy='190' r='6' fill='#1f2328' stroke='#1f2328' stroke-width='1'/>
+<rect x='273' y='128' width='24' height='44' rx='3' fill='#fff' stroke='#f97316' stroke-width='3'/>
+<text x='305' y='155.0' font-size='13' fill='#333' text-anchor='start'>10 kΩ</text>
+<polyline points='285,128 285,118' fill='none' stroke='#f97316' stroke-width='3' stroke-linejoin='round'/>
+<rect x='261.0' y='93' width='48' height='26' rx='4' fill='#f97316'/>
+<text x='285' y='111' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>3V3</text>
+<text x='40' y='446' font-size='13' fill='#555' text-anchor='start'>OE is active low: the 10 kΩ pull-up keeps</text>
+<text x='40' y='464' font-size='13' fill='#555' text-anchor='start'>every light off until the firmware runs.</text>
+<text x='40' y='492' font-size='13' fill='#c62828' text-anchor='start'>VCC is 3.3 V, never 5 V or 12 V.</text>
+<text x='40' y='510' font-size='13' fill='#c62828' text-anchor='start'>Leave V+ empty.</text>
+<text x='40' y='548' font-size='13' fill='#555' text-anchor='start'>Each PCA channel has 3 pins</text>
+<text x='40' y='566' font-size='13' fill='#555' text-anchor='start'>(PWM, V+, GND): use only PWM.</text>
+<rect x='700' y='206' width='160' height='376' rx='6' fill='#222'/>
+<path d='M762.0,206 a18,18 0 0 0 36,0 z' fill='#fff'/>
+<text x='780.0' y='196' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>U1 · ULN2003A</text>
+<rect x='686' y='235' width='14' height='10' fill='#bbb'/><rect x='860' y='235' width='14' height='10' fill='#bbb'/>
+<text x='708' y='245' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>1</text>
+<text x='852' y='245' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>16</text>
+<text x='730' y='245' font-size='12' fill='#ccc' text-anchor='start'>IN1</text>
+<text x='830' y='245' font-size='12' fill='#ccc' text-anchor='end'>OUT1</text>
+<rect x='686' y='279' width='14' height='10' fill='#bbb'/><rect x='860' y='279' width='14' height='10' fill='#bbb'/>
+<text x='708' y='289' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>2</text>
+<text x='852' y='289' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>15</text>
+<text x='730' y='289' font-size='12' fill='#ccc' text-anchor='start'>IN2</text>
+<text x='830' y='289' font-size='12' fill='#ccc' text-anchor='end'>OUT2</text>
+<rect x='686' y='323' width='14' height='10' fill='#bbb'/><rect x='860' y='323' width='14' height='10' fill='#bbb'/>
+<text x='708' y='333' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>3</text>
+<text x='852' y='333' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>14</text>
+<text x='730' y='333' font-size='12' fill='#ccc' text-anchor='start'>IN3</text>
+<text x='830' y='333' font-size='12' fill='#ccc' text-anchor='end'>OUT3</text>
+<rect x='686' y='367' width='14' height='10' fill='#bbb'/><rect x='860' y='367' width='14' height='10' fill='#bbb'/>
+<text x='708' y='377' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>4</text>
+<text x='852' y='377' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>13</text>
+<text x='730' y='377' font-size='12' fill='#ccc' text-anchor='start'>IN4</text>
+<text x='830' y='377' font-size='12' fill='#ccc' text-anchor='end'>OUT4</text>
+<rect x='686' y='411' width='14' height='10' fill='#bbb'/><rect x='860' y='411' width='14' height='10' fill='#bbb'/>
+<text x='708' y='421' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>5</text>
+<text x='852' y='421' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>12</text>
+<text x='730' y='421' font-size='12' fill='#ccc' text-anchor='start'>IN5</text>
+<text x='830' y='421' font-size='12' fill='#ccc' text-anchor='end'>OUT5</text>
+<rect x='686' y='455' width='14' height='10' fill='#bbb'/><rect x='860' y='455' width='14' height='10' fill='#bbb'/>
+<text x='708' y='465' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>6</text>
+<text x='852' y='465' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>11</text>
+<text x='730' y='465' font-size='12' fill='#ccc' text-anchor='start'>IN6</text>
+<text x='830' y='465' font-size='12' fill='#ccc' text-anchor='end'>OUT6</text>
+<rect x='686' y='499' width='14' height='10' fill='#bbb'/><rect x='860' y='499' width='14' height='10' fill='#bbb'/>
+<text x='708' y='509' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>7</text>
+<text x='852' y='509' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>10</text>
+<text x='730' y='509' font-size='12' fill='#ccc' text-anchor='start'>IN7</text>
+<text x='830' y='509' font-size='12' fill='#ccc' text-anchor='end'>OUT7</text>
+<rect x='686' y='543' width='14' height='10' fill='#bbb'/><rect x='860' y='543' width='14' height='10' fill='#bbb'/>
+<text x='708' y='553' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>8</text>
+<text x='852' y='553' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>9</text>
+<text x='730' y='553' font-size='12' fill='#ccc' text-anchor='start'>GND</text>
+<text x='830' y='553' font-size='12' fill='#ccc' text-anchor='end'>COM</text>
+<text x='578' y='245' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 0</text>
+<polyline points='590,240 686,240' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='289' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 1</text>
+<polyline points='590,284 686,284' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='333' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 2</text>
+<polyline points='590,328 686,328' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='377' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 3</text>
+<polyline points='590,372 686,372' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='421' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 8</text>
+<polyline points='590,416 686,416' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='465' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 9</text>
+<polyline points='590,460 686,460' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='509' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 10</text>
+<polyline points='590,504 686,504' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='686,548 650,548 650,578' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
+<rect x='625.0' y='577' width='50' height='26' rx='4' fill='#1f2328'/>
+<text x='650' y='595' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<polyline points='1150,190 1150,548' fill='none' stroke='#eab308' stroke-width='5' stroke-linejoin='round'/>
+<rect x='1085.0' y='163' width='130' height='26' rx='4' fill='#eab308'/>
+<text x='1150' y='181' font-size='14' fill='#111' text-anchor='middle' font-weight='bold'>12 V · bank 1</text>
+<polyline points='874,548 1150,548' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='548' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<text x='890' y='540' font-size='12' fill='#555' text-anchor='start'>COM to the same 12 V (clamps switch-off spikes)</text>
+<polyline points='874,240 930,240' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='226' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='245' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='245' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='245' font-size='14' fill='#222' text-anchor='middle'>Room 1</text>
+<polyline points='1090,240 1150,240' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='240' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,284 930,284' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='270' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='289' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='289' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='289' font-size='14' fill='#222' text-anchor='middle'>Room 2</text>
+<polyline points='1090,284 1150,284' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='284' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,328 930,328' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='314' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='333' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='333' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='333' font-size='14' fill='#222' text-anchor='middle'>Room 3</text>
+<polyline points='1090,328 1150,328' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='328' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,372 930,372' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='358' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='377' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='377' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='377' font-size='14' fill='#222' text-anchor='middle'>Room 4</text>
+<polyline points='1090,372 1150,372' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='372' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,416 930,416' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='874,460 930,460' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='874,504 930,504' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='400' width='160' height='120' rx='6' fill='#fff' stroke='#555' stroke-width='2'/>
+<text x='938' y='421' font-size='13' fill='#222' text-anchor='start' font-weight='bold'>R−</text>
+<text x='938' y='465' font-size='13' fill='#222' text-anchor='start' font-weight='bold'>G−</text>
+<text x='938' y='509' font-size='13' fill='#222' text-anchor='start' font-weight='bold'>B−</text>
+<text x='1024.0' y='452' font-size='14' fill='#222' text-anchor='middle' font-weight='bold'>RGB 1 strip</text>
+<text x='1024.0' y='470' font-size='12' fill='#555' text-anchor='middle'>common anode</text>
+<text x='1082' y='490' font-size='13' fill='#222' text-anchor='end' font-weight='bold'>+12V</text>
+<polyline points='1090,486 1150,486' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='486' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='1150,250 1230,250 1230,270' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='250' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<rect x='1218' y='270' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<text x='1250' y='297.0' font-size='13' fill='#333' text-anchor='start'>100 kΩ</text>
+<polyline points='1230,314 1230,360' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='1230,337 1290,337' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
+<rect x='1297.0' y='324' width='86' height='26' rx='4' fill='#7c3aed'/>
+<text x='1340' y='342' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO4</text>
+<rect x='1218' y='360' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<text x='1250' y='387.0' font-size='13' fill='#333' text-anchor='start'>10 kΩ</text>
+<polyline points='1230,404 1230,426' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
+<rect x='1205.0' y='425' width='50' height='26' rx='4' fill='#1f2328'/>
+<text x='1230' y='443' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<text x='1210' y='472' font-size='13' fill='#555' text-anchor='start'>Bank 1 sense</text>
+<rect x='700' y='666' width='160' height='376' rx='6' fill='#222'/>
+<path d='M762.0,666 a18,18 0 0 0 36,0 z' fill='#fff'/>
+<text x='780.0' y='656' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>U2 · ULN2003A</text>
+<rect x='686' y='695' width='14' height='10' fill='#bbb'/><rect x='860' y='695' width='14' height='10' fill='#bbb'/>
+<text x='708' y='705' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>1</text>
+<text x='852' y='705' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>16</text>
+<text x='730' y='705' font-size='12' fill='#ccc' text-anchor='start'>IN1</text>
+<text x='830' y='705' font-size='12' fill='#ccc' text-anchor='end'>OUT1</text>
+<rect x='686' y='739' width='14' height='10' fill='#bbb'/><rect x='860' y='739' width='14' height='10' fill='#bbb'/>
+<text x='708' y='749' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>2</text>
+<text x='852' y='749' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>15</text>
+<text x='730' y='749' font-size='12' fill='#ccc' text-anchor='start'>IN2</text>
+<text x='830' y='749' font-size='12' fill='#ccc' text-anchor='end'>OUT2</text>
+<rect x='686' y='783' width='14' height='10' fill='#bbb'/><rect x='860' y='783' width='14' height='10' fill='#bbb'/>
+<text x='708' y='793' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>3</text>
+<text x='852' y='793' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>14</text>
+<text x='730' y='793' font-size='12' fill='#ccc' text-anchor='start'>IN3</text>
+<text x='830' y='793' font-size='12' fill='#ccc' text-anchor='end'>OUT3</text>
+<rect x='686' y='827' width='14' height='10' fill='#bbb'/><rect x='860' y='827' width='14' height='10' fill='#bbb'/>
+<text x='708' y='837' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>4</text>
+<text x='852' y='837' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>13</text>
+<text x='730' y='837' font-size='12' fill='#ccc' text-anchor='start'>IN4</text>
+<text x='830' y='837' font-size='12' fill='#ccc' text-anchor='end'>OUT4</text>
+<rect x='686' y='871' width='14' height='10' fill='#bbb'/><rect x='860' y='871' width='14' height='10' fill='#bbb'/>
+<text x='708' y='881' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>5</text>
+<text x='852' y='881' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>12</text>
+<text x='730' y='881' font-size='12' fill='#ccc' text-anchor='start'>IN5</text>
+<text x='830' y='881' font-size='12' fill='#ccc' text-anchor='end'>OUT5</text>
+<rect x='686' y='915' width='14' height='10' fill='#bbb'/><rect x='860' y='915' width='14' height='10' fill='#bbb'/>
+<text x='708' y='925' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>6</text>
+<text x='852' y='925' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>11</text>
+<text x='730' y='925' font-size='12' fill='#ccc' text-anchor='start'>IN6</text>
+<text x='830' y='925' font-size='12' fill='#ccc' text-anchor='end'>OUT6</text>
+<rect x='686' y='959' width='14' height='10' fill='#bbb'/><rect x='860' y='959' width='14' height='10' fill='#bbb'/>
+<text x='708' y='969' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>7</text>
+<text x='852' y='969' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>10</text>
+<text x='730' y='969' font-size='12' fill='#ccc' text-anchor='start'>IN7</text>
+<text x='830' y='969' font-size='12' fill='#ccc' text-anchor='end'>OUT7</text>
+<rect x='686' y='1003' width='14' height='10' fill='#bbb'/><rect x='860' y='1003' width='14' height='10' fill='#bbb'/>
+<text x='708' y='1013' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>8</text>
+<text x='852' y='1013' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>9</text>
+<text x='730' y='1013' font-size='12' fill='#ccc' text-anchor='start'>GND</text>
+<text x='830' y='1013' font-size='12' fill='#ccc' text-anchor='end'>COM</text>
+<text x='578' y='705' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 4</text>
+<polyline points='590,700 686,700' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='749' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 5</text>
+<polyline points='590,744 686,744' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='793' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 6</text>
+<polyline points='590,788 686,788' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='837' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 7</text>
+<polyline points='590,832 686,832' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='881' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 11</text>
+<polyline points='590,876 686,876' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='925' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 12</text>
+<polyline points='590,920 686,920' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<text x='578' y='969' font-size='14' fill='#222' text-anchor='end' font-weight='bold'>CH 13</text>
+<polyline points='590,964 686,964' fill='none' stroke='#2563eb' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='686,1008 650,1008 650,1038' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
+<rect x='625.0' y='1037' width='50' height='26' rx='4' fill='#1f2328'/>
+<text x='650' y='1055' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<polyline points='1150,650 1150,1008' fill='none' stroke='#eab308' stroke-width='5' stroke-linejoin='round'/>
+<rect x='1085.0' y='623' width='130' height='26' rx='4' fill='#eab308'/>
+<text x='1150' y='641' font-size='14' fill='#111' text-anchor='middle' font-weight='bold'>12 V · bank 2</text>
+<polyline points='874,1008 1150,1008' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='1008' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<text x='890' y='1000' font-size='12' fill='#555' text-anchor='start'>COM to the same 12 V (clamps switch-off spikes)</text>
+<polyline points='874,700 930,700' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='686' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='705' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='705' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='705' font-size='14' fill='#222' text-anchor='middle'>Room 5</text>
+<polyline points='1090,700 1150,700' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='700' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,744 930,744' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='730' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='749' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='749' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='749' font-size='14' fill='#222' text-anchor='middle'>Room 6</text>
+<polyline points='1090,744 1150,744' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='744' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,788 930,788' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='774' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='793' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='793' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='793' font-size='14' fill='#222' text-anchor='middle'>Room 7</text>
+<polyline points='1090,788 1150,788' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='788' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,832 930,832' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='818' width='160' height='28' rx='14' fill='#fff8e1' stroke='#b8860b' stroke-width='2'/>
+<text x='940' y='837' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>−</text>
+<text x='1080' y='837' font-size='16' fill='#222' text-anchor='end' font-weight='bold'>+</text>
+<text x='1010.0' y='837' font-size='14' fill='#222' text-anchor='middle'>Room 8</text>
+<polyline points='1090,832 1150,832' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='832' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='874,876 930,876' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='874,920 930,920' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='874,964 930,964' fill='none' stroke='#92400e' stroke-width='4' stroke-linejoin='round'/>
+<rect x='930' y='860' width='160' height='120' rx='6' fill='#fff' stroke='#555' stroke-width='2'/>
+<text x='938' y='881' font-size='13' fill='#222' text-anchor='start' font-weight='bold'>R−</text>
+<text x='938' y='925' font-size='13' fill='#222' text-anchor='start' font-weight='bold'>G−</text>
+<text x='938' y='969' font-size='13' fill='#222' text-anchor='start' font-weight='bold'>B−</text>
+<text x='1024.0' y='912' font-size='14' fill='#222' text-anchor='middle' font-weight='bold'>RGB 2 strip</text>
+<text x='1024.0' y='930' font-size='12' fill='#555' text-anchor='middle'>common anode</text>
+<text x='1082' y='950' font-size='13' fill='#222' text-anchor='end' font-weight='bold'>+12V</text>
+<polyline points='1090,946 1150,946' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='946' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='1150,710 1230,710 1230,730' fill='none' stroke='#eab308' stroke-width='4' stroke-linejoin='round'/>
+<circle cx='1150' cy='710' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<rect x='1218' y='730' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<text x='1250' y='757.0' font-size='13' fill='#333' text-anchor='start'>100 kΩ</text>
+<polyline points='1230,774 1230,820' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
+<polyline points='1230,797 1290,797' fill='none' stroke='#7c3aed' stroke-width='4' stroke-linejoin='round'/>
+<rect x='1297.0' y='784' width='86' height='26' rx='4' fill='#7c3aed'/>
+<text x='1340' y='802' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO5</text>
+<rect x='1218' y='820' width='24' height='44' rx='3' fill='#fff' stroke='#7c3aed' stroke-width='3'/>
+<text x='1250' y='847.0' font-size='13' fill='#333' text-anchor='start'>10 kΩ</text>
+<polyline points='1230,864 1230,886' fill='none' stroke='#1f2328' stroke-width='4' stroke-linejoin='round'/>
+<rect x='1205.0' y='885' width='50' height='26' rx='4' fill='#1f2328'/>
+<text x='1230' y='903' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<text x='1210' y='932' font-size='13' fill='#555' text-anchor='start'>Bank 2 sense</text>
+<text x='40' y='1085' font-size='14' fill='#333' text-anchor='start'>ULN2003A: notch at the top, pin 1 top-left. IN n drives OUT n straight across. Pin 8 to GND, pin 9 (COM) to the bank's 12 V. Keep each output under about 250 mA.</text>
+<text x='40' y='1104' font-size='14' fill='#333' text-anchor='start'>A TBD62003APG fits the same holes and handles about 0.5 A per output. Lights rated 5 V go on the 5 V rail instead, with COM on 5 V too.</text></svg>

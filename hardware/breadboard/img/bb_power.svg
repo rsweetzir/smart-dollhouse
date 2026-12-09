@@ -1,0 +1,50 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='660' viewBox='0 0 1080 660' font-family='Helvetica, Arial, sans-serif'><rect width='1080' height='660' fill='#fff'/><text x='40' y='46' font-size='24' fill='#222' text-anchor='start' font-weight='bold'>Breadboard power</text>
+<text x='40' y='74' font-size='15' fill='#444' text-anchor='start'>One 12 V supply feeds both breadboards. A 12 V → 5 V converter makes the 5 V; the ESP32 board makes 3.3 V.</text>
+<rect x='20' y='110' width='160' height='74' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='34' y='134' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>12 V supply</text>
+<text x='34' y='156' font-size='13.5' fill='#444' text-anchor='start'>5 A, + and −</text>
+<polyline points='180,140 240,140' fill='none' stroke='#eab308' stroke-width='5' stroke-linejoin='round'/>
+<circle cx='240' cy='140' r='6' fill='#eab308' stroke='#1f2328' stroke-width='1'/>
+<polyline points='240,140 320,140' fill='none' stroke='#eab308' stroke-width='5' stroke-linejoin='round'/>
+<rect x='320' y='104' width='330' height='92' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='334' y='128' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>Main breadboard: 12 V rail</text>
+<text x='334' y='150' font-size='13.5' fill='#444' text-anchor='start'>Room lights +, RGB strips +</text>
+<text x='334' y='169' font-size='13.5' fill='#444' text-anchor='start'>ULN2003A COM (pin 9), bank dividers</text>
+<polyline points='240,140 240,260 320,260' fill='none' stroke='#eab308' stroke-width='5' stroke-linejoin='round'/>
+<rect x='320' y='224' width='330' height='74' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='334' y='248' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>Pixel breadboard: 12 V row</text>
+<text x='334' y='270' font-size='13.5' fill='#444' text-anchor='start'>12 V pixel strips, strip 2 divider</text>
+<polyline points='240,260 240,384 320,384' fill='none' stroke='#eab308' stroke-width='5' stroke-linejoin='round'/>
+<rect x='320' y='344' width='200' height='80' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='334' y='368' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>12 V → 5 V converter</text>
+<text x='334' y='390' font-size='13.5' fill='#444' text-anchor='start'>IN from 12 V, OUT 5 V</text>
+<text x='334' y='409' font-size='13.5' fill='#444' text-anchor='start'>5 A</text>
+<polyline points='520,384 600,384' fill='none' stroke='#dc2626' stroke-width='5' stroke-linejoin='round'/>
+<circle cx='600' cy='384' r='6' fill='#dc2626' stroke='#1f2328' stroke-width='1'/>
+<polyline points='600,384 680,384' fill='none' stroke='#dc2626' stroke-width='5' stroke-linejoin='round'/>
+<rect x='680' y='340' width='380' height='92' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='694' y='364' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>Main breadboard: 5 V rail</text>
+<text x='694' y='386' font-size='13.5' fill='#444' text-anchor='start'>→ Schottky diode → ESP32 5V pin</text>
+<text x='694' y='405' font-size='13.5' fill='#444' text-anchor='start'>1000 µF across 5V and GND at the ESP32</text>
+<polyline points='600,384 600,500 680,500' fill='none' stroke='#dc2626' stroke-width='5' stroke-linejoin='round'/>
+<rect x='680' y='460' width='380' height='92' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='694' y='484' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>Pixel breadboard: 5 V row</text>
+<text x='694' y='506' font-size='13.5' fill='#444' text-anchor='start'>74AHCT125 pin 14, 5 V pixel strips</text>
+<text x='694' y='525' font-size='13.5' fill='#444' text-anchor='start'>Strip 1 divider</text>
+<rect x='680' y='104' width='380' height='196' rx='10' fill='#fff7ed' stroke='#1f2328' stroke-width='2'/>
+<text x='694' y='128' font-size='16' fill='#c2410c' text-anchor='start' font-weight='bold'>ESP32-S3 3V3 pin → 3.3 V</text>
+<text x='694' y='150' font-size='13.5' fill='#444' text-anchor='start'>PCA9685 VCC</text>
+<text x='694' y='169' font-size='13.5' fill='#444' text-anchor='start'>OLED VCC</text>
+<text x='694' y='188' font-size='13.5' fill='#444' text-anchor='start'>Thermistor divider (100 kΩ)</text>
+<text x='694' y='207' font-size='13.5' fill='#444' text-anchor='start'>PCA9685 OE pull-up (10 kΩ)</text>
+<text x='694' y='226' font-size='13.5' fill='#444' text-anchor='start'></text>
+<text x='694' y='245' font-size='13.5' fill='#444' text-anchor='start'>Never put 5 V or 12 V on 3.3 V parts.</text>
+<text x='20' y='470.0' font-size='13.5' fill='#444' text-anchor='start'>One common ground:</text>
+<text x='20' y='488.5' font-size='13.5' fill='#444' text-anchor='start'>the supply −, the converter's IN− and</text>
+<text x='20' y='507.0' font-size='13.5' fill='#444' text-anchor='start'>OUT−, the ESP32, both breadboards.</text>
+<text x='20' y='525.5' font-size='13.5' fill='#444' text-anchor='start'></text>
+<text x='20' y='544.0' font-size='13.5' fill='#444' text-anchor='start'>Join the two breadboards' ground</text>
+<text x='20' y='562.5' font-size='13.5' fill='#444' text-anchor='start'>rails with a short, thick wire, near</text>
+<text x='20' y='581.0' font-size='13.5' fill='#444' text-anchor='start'>the ESP32, so the lights' return</text>
+<text x='20' y='599.5' font-size='13.5' fill='#444' text-anchor='start'>current doesn't shift the sense</text>
+<text x='20' y='618.0' font-size='13.5' fill='#444' text-anchor='start'>readings.</text></svg>

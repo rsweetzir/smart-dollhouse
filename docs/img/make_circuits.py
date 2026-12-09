@@ -13,12 +13,12 @@ OUT = Path(__file__).resolve().parent
 COL = {
     "12V": "#eab308", "5V": "#dc2626", "3V3": "#f97316", "GND": "#1f2328",
     "SDA": "#7c3aed", "SCL": "#6b7280", "OE": "#ffffff", "PWM": "#2563eb",
-    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#7c3aed",
+    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#7c3aed", "TEMP": "#0d9488",
 }
 NAME = {
     "12V": "VIN (12-24 V input)", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
     "OE": "PCA9685 OE", "PWM": "PWM channel", "RET": "Light return (switched to ground)", "SW": "Wall switch",
-    "DATA": "Pixel data", "UART": "Serial (UART)", "SENSE": "Supply sense (analog)",
+    "DATA": "Pixel data", "UART": "Serial (UART)", "SENSE": "Supply sense (analog)", "TEMP": "Thermistor sense (analog)",
 }
 FONT = "font-family='Helvetica, Arial, sans-serif'"
 
@@ -332,13 +332,13 @@ for c, a, b, y in [("3V3", "3V3", "2 VCC", 130), ("SDA", "GPIO1", "4 SDA", 165),
     d.pin(170, y, a, "r"); d.pin(380, y, b, "l"); d.wire([(170, y), (380, y)], c)
 d.pin(380, 235, "1 GND", "l"); d.wire([(380, 235), (350, 235), (350, 250)], "GND"); d.gnd(350, 250)
 d.pin(170, 270, "GPIO10", "r")
-d.wire([(170, 270), (640, 270)], "DATA", "TEMP", 0, -170)
-d.dot(640, 270, "DATA")
+d.wire([(170, 270), (640, 270)], "TEMP", "TEMP", 0, -170)
+d.dot(640, 270, "TEMP")
 r2 = d.part(640, 200, "R", "R2", "100 kΩ", vertical=True)
-d.wire([r2[1], (640, 270)], "DATA"); d.wire([r2[0], (640, 130), (600, 130)], "3V3"); d.text(596, 134, "3V3", 11, "end", "600")
+d.wire([r2[1], (640, 270)], "TEMP"); d.wire([r2[0], (640, 130), (600, 130)], "3V3"); d.text(596, 134, "3V3", 11, "end", "600")
 d.box(700, 225, 140, 95, "J12  TEMP", "100 k NTC, B 3950")
 d.pin(700, 270, "1", "l"); d.pin(700, 300, "2", "l")
-d.wire([(640, 270), (700, 270)], "DATA")
+d.wire([(640, 270), (700, 270)], "TEMP")
 d.wire([(700, 300), (675, 300), (675, 318)], "GND"); d.gnd(675, 318)
 d.save("circuit_thermostat.svg")
 

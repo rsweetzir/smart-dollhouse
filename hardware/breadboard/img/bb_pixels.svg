@@ -1,0 +1,107 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700' font-family='Helvetica, Arial, sans-serif'><rect width='1200' height='700' fill='#fff'/><text x='40' y='46' font-size='24' fill='#222' text-anchor='start' font-weight='bold'>Pixel driver: 74AHCT125, two strips (top view, notch on the left)</text>
+<text x='40' y='74' font-size='15' fill='#444' text-anchor='start'>Pin 1 is bottom-left, next to the notch. Pins count anticlockwise: 1-7 along the bottom, 8-14 back along the top.</text>
+<rect x='250' y='270' width='420' height='130' rx='8' fill='#222'/>
+<path d='M250,310 a25,25 0 0 1 0,50 z' fill='#fff'/><circle cx='285' cy='375' r='7' fill='#666'/>
+<text x='460' y='343' font-size='22' fill='#eee' text-anchor='middle' font-weight='bold'>74AHCT125</text>
+<rect x='282' y='400' width='16' height='22' fill='#bbb'/><rect x='282' y='248' width='16' height='22' fill='#bbb'/>
+<text x='290' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>1</text>
+<text x='290' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>14</text>
+<text x='290' y='442' font-size='13' fill='#333' text-anchor='middle'>1OE</text>
+<text x='290' y='238' font-size='13' fill='#333' text-anchor='middle'>VCC</text>
+<rect x='339' y='400' width='16' height='22' fill='#bbb'/><rect x='339' y='248' width='16' height='22' fill='#bbb'/>
+<text x='347' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>2</text>
+<text x='347' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>13</text>
+<text x='347' y='442' font-size='13' fill='#333' text-anchor='middle'>1A</text>
+<text x='347' y='238' font-size='13' fill='#333' text-anchor='middle'>4OE</text>
+<rect x='396' y='400' width='16' height='22' fill='#bbb'/><rect x='396' y='248' width='16' height='22' fill='#bbb'/>
+<text x='404' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>3</text>
+<text x='404' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>12</text>
+<text x='404' y='442' font-size='13' fill='#333' text-anchor='middle'>1Y</text>
+<text x='404' y='238' font-size='13' fill='#333' text-anchor='middle'>4A</text>
+<rect x='453' y='400' width='16' height='22' fill='#bbb'/><rect x='453' y='248' width='16' height='22' fill='#bbb'/>
+<text x='461' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>4</text>
+<text x='461' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>11</text>
+<text x='461' y='442' font-size='13' fill='#333' text-anchor='middle'>2OE</text>
+<text x='461' y='238' font-size='13' fill='#333' text-anchor='middle'>4Y</text>
+<rect x='510' y='400' width='16' height='22' fill='#bbb'/><rect x='510' y='248' width='16' height='22' fill='#bbb'/>
+<text x='518' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>5</text>
+<text x='518' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>10</text>
+<text x='518' y='442' font-size='13' fill='#333' text-anchor='middle'>2A</text>
+<text x='518' y='238' font-size='13' fill='#333' text-anchor='middle'>3OE</text>
+<rect x='567' y='400' width='16' height='22' fill='#bbb'/><rect x='567' y='248' width='16' height='22' fill='#bbb'/>
+<text x='575' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>6</text>
+<text x='575' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>9</text>
+<text x='575' y='442' font-size='13' fill='#333' text-anchor='middle'>2Y</text>
+<text x='575' y='238' font-size='13' fill='#333' text-anchor='middle'>3A</text>
+<rect x='624' y='400' width='16' height='22' fill='#bbb'/><rect x='624' y='248' width='16' height='22' fill='#bbb'/>
+<text x='632' y='392' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>7</text>
+<text x='632' y='292' font-size='16' fill='#ffd54a' text-anchor='middle' font-weight='bold'>8</text>
+<text x='632' y='442' font-size='13' fill='#333' text-anchor='middle'>GND</text>
+<text x='632' y='238' font-size='13' fill='#333' text-anchor='middle'>3Y</text>
+<polyline points='290,222 290,180' fill='none' stroke='#dc2626' stroke-width='5' stroke-linejoin='round'/>
+<rect x='266.0' y='154' width='48' height='26' rx='4' fill='#dc2626'/>
+<text x='290' y='172' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>5V</text>
+<polyline points='347,222 347,180' fill='none' stroke='#dc2626' stroke-width='5' stroke-linejoin='round'/>
+<rect x='323.0' y='154' width='48' height='26' rx='4' fill='#dc2626'/>
+<text x='347' y='172' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>5V</text>
+<polyline points='404,222 404,180' fill='none' stroke='#1f2328' stroke-width='5' stroke-linejoin='round'/>
+<rect x='380.0' y='154' width='48' height='26' rx='4' fill='#1f2328'/>
+<text x='404' y='172' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<polyline points='518,222 518,180' fill='none' stroke='#dc2626' stroke-width='5' stroke-linejoin='round'/>
+<rect x='494.0' y='154' width='48' height='26' rx='4' fill='#dc2626'/>
+<text x='518' y='172' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>5V</text>
+<polyline points='575,222 575,180' fill='none' stroke='#1f2328' stroke-width='5' stroke-linejoin='round'/>
+<rect x='551.0' y='154' width='48' height='26' rx='4' fill='#1f2328'/>
+<text x='575' y='172' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<text x='461' y='200' font-size='14' fill='#999' text-anchor='middle'>empty</text>
+<text x='632' y='200' font-size='14' fill='#999' text-anchor='middle'>empty</text>
+<text x='250' y='130' font-size='14' fill='#555' text-anchor='start'>Buffers 3 and 4 unused: OE (10, 13) to 5V switches them off, inputs (9, 12) to GND</text>
+<polyline points='290,448 290,490' fill='none' stroke='#1f2328' stroke-width='5' stroke-linejoin='round'/>
+<rect x='266.0' y='490' width='48' height='26' rx='4' fill='#1f2328'/>
+<text x='290' y='508' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<polyline points='461,448 461,490' fill='none' stroke='#1f2328' stroke-width='5' stroke-linejoin='round'/>
+<rect x='437.0' y='490' width='48' height='26' rx='4' fill='#1f2328'/>
+<text x='461' y='508' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<polyline points='632,448 632,490' fill='none' stroke='#1f2328' stroke-width='5' stroke-linejoin='round'/>
+<rect x='608.0' y='490' width='48' height='26' rx='4' fill='#1f2328'/>
+<text x='632' y='508' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GND</text>
+<text x='40' y='530' font-size='14' fill='#555' text-anchor='start'>OE pins 1 and 4 on GND</text>
+<text x='40' y='549' font-size='14' fill='#555' text-anchor='start'>switch buffers 1 and 2 on</text>
+<polyline points='347,448 347,530' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
+<rect x='300.0' y='531' width='94' height='26' rx='4' fill='#0d9488'/>
+<text x='347' y='549' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO38</text>
+<polyline points='404,448 404,650 720,650' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
+<rect x='720' y='638' width='70' height='24' rx='4' fill='#ccfbf1' stroke='#0d9488' stroke-width='2'/>
+<text x='755' y='655' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>330 Ω</text>
+<polyline points='790,650 830,650' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
+<rect x='830.0' y='637' width='150' height='26' rx='4' fill='#0d9488'/>
+<text x='905' y='655' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>strip 1 DIN</text>
+<polyline points='518,448 518,530' fill='none' stroke='#f57c00' stroke-width='5' stroke-linejoin='round'/>
+<rect x='471.0' y='531' width='94' height='26' rx='4' fill='#f57c00'/>
+<text x='518' y='549' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO21</text>
+<polyline points='575,448 575,600 720,600' fill='none' stroke='#f57c00' stroke-width='5' stroke-linejoin='round'/>
+<rect x='720' y='588' width='70' height='24' rx='4' fill='#ffe0b2' stroke='#f57c00' stroke-width='2'/>
+<text x='755' y='605' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>330 Ω</text>
+<polyline points='790,600 830,600' fill='none' stroke='#f57c00' stroke-width='5' stroke-linejoin='round'/>
+<rect x='830.0' y='587' width='150' height='26' rx='4' fill='#f57c00'/>
+<text x='905' y='605' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>strip 2 DIN</text>
+<text x='40' y='300' font-size='15' fill='#444' text-anchor='start'>100 nF</text>
+<text x='40' y='320' font-size='15' fill='#444' text-anchor='start'>from pin 14 (5V)</text>
+<text x='40' y='340' font-size='15' fill='#444' text-anchor='start'>to pin 7 (GND),</text>
+<text x='40' y='360' font-size='15' fill='#444' text-anchor='start'>close to the chip</text>
+<rect x='820' y='120' width='350' height='420' rx='10' fill='#f6f8fa' stroke='#1f2328' stroke-width='2'/>
+<text x='834' y='144' font-size='16' fill='#222' text-anchor='start' font-weight='bold'>Each strip's power</text>
+<text x='834' y='166' font-size='13.5' fill='#444' text-anchor='start'>Strip + → its supply row:</text>
+<text x='834' y='185' font-size='13.5' fill='#444' text-anchor='start'>5 V for WS2812B / SK6812,</text>
+<text x='834' y='204' font-size='13.5' fill='#444' text-anchor='start'>12 V for WS2815.</text>
+<text x='834' y='223' font-size='13.5' fill='#444' text-anchor='start'>Strip GND → GND.</text>
+<text x='834' y='242' font-size='13.5' fill='#444' text-anchor='start'></text>
+<text x='834' y='261' font-size='13.5' fill='#444' text-anchor='start'>330-1000 µF across + and GND,</text>
+<text x='834' y='280' font-size='13.5' fill='#444' text-anchor='start'>stripe (−) to GND.</text>
+<text x='834' y='299' font-size='13.5' fill='#444' text-anchor='start'></text>
+<text x='834' y='318' font-size='13.5' fill='#444' text-anchor='start'>The supply dividers (bb_sense.svg)</text>
+<text x='834' y='337' font-size='13.5' fill='#444' text-anchor='start'>read each strip's supply on</text>
+<text x='834' y='356' font-size='13.5' fill='#444' text-anchor='start'>GPIO8 (strip 1) and GPIO6 (strip 2).</text>
+<text x='834' y='375' font-size='13.5' fill='#444' text-anchor='start'></text>
+<text x='834' y='394' font-size='13.5' fill='#444' text-anchor='start'>Set pixel1_supply / pixel2_supply</text>
+<text x='834' y='413' font-size='13.5' fill='#444' text-anchor='start'>in dollhouse.yaml to match.</text></svg>

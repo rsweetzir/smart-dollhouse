@@ -24,6 +24,7 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 |---|---|
 | [`firmware/`](firmware) | ESPHome configs for the controller (`dollhouse.yaml`) and the touch remote (`dollhouse_remote_s3.yaml`), the custom web page and the remote's artwork |
 | [`hardware/carrier-board/`](hardware/carrier-board) | KiCad board, the scripts that build, route and check it, Gerbers and a 1:1 paper test |
+| [`hardware/breadboard/`](hardware/breadboard) | The same circuit on two breadboards: wiring guide and diagrams |
 | [`cad/`](cad) | OpenSCAD sources and STLs for the 1:12 wall switch and the wall carving guide |
 | [`docs/`](docs) | Everything below |
 
@@ -35,6 +36,7 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 4. [Touch remote](docs/remote.md): hardware, wiring, calibration and the link to the controller
 5. [Building the board](docs/build-guide.md): ordering, soldering, setting up and testing
 6. [Printed parts](docs/printed-parts.md): wall switch and carving guide
+7. [Breadboard build](hardware/breadboard/README.md): the whole controller on two breadboards, with wiring diagrams
 
 ## Quick start
 

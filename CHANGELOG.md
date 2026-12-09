@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.91 (in progress)
+
+### Documentation
+- Breadboard build guide (`hardware/breadboard/`): parts, layout, power, pin map, light drivers, supply sense dividers, pixel driver and first power-up, with generated wiring diagrams
+- Thermostat drawing: the thermistor line has its own colour key
+
 ## v0.9 (December 2026): 30th Anniversary Edition
 
 First published version.
