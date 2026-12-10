@@ -28,8 +28,7 @@ CATS = [
     ("SW",    "#16a34a", None,      "Wall switch"),
     ("DATA",  "#0d9488", None,      "Pixel data"),
     ("UART",  "#0891b2", None,      "Serial (UART)"),
-    ("SENSE", "#1e3a8a", "#ffffff", "Supply sense (analog)"),
-    ("TEMP",  "#ffffff", "#1e3a8a", "Thermistor sense (analog)"),
+    ("SENSE", "#1e3a8a", "#ffffff", "Analog sense (supply dividers, thermistor)"),
     ("SPARE", "#94a3b8", None,      "Spare GPIO"),
 ]
 COL = {k: (c, d) for k, c, d, _ in CATS}
@@ -58,9 +57,7 @@ def cat(net):
         return "DATA"
     if net in ("GPIO40", "GPIO41", "GPIO43", "GPIO44"):
         return "UART"
-    if net == "TEMP":
-        return "TEMP"
-    if net.endswith("_SENSE"):
+    if net.endswith("_SENSE") or net == "TEMP":
         return "SENSE"
     return "SPARE"
 

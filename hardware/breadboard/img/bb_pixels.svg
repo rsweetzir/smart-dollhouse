@@ -76,14 +76,14 @@
 <polyline points='790,650 830,650' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
 <rect x='830.0' y='637' width='150' height='26' rx='4' fill='#0d9488'/>
 <text x='905' y='655' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>strip 1 DIN</text>
-<polyline points='518,448 518,530' fill='none' stroke='#f57c00' stroke-width='5' stroke-linejoin='round'/>
-<rect x='471.0' y='531' width='94' height='26' rx='4' fill='#f57c00'/>
+<polyline points='518,448 518,530' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
+<rect x='471.0' y='531' width='94' height='26' rx='4' fill='#0d9488'/>
 <text x='518' y='549' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>GPIO21</text>
-<polyline points='575,448 575,600 720,600' fill='none' stroke='#f57c00' stroke-width='5' stroke-linejoin='round'/>
-<rect x='720' y='588' width='70' height='24' rx='4' fill='#ffe0b2' stroke='#f57c00' stroke-width='2'/>
+<polyline points='575,448 575,600 720,600' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
+<rect x='720' y='588' width='70' height='24' rx='4' fill='#ccfbf1' stroke='#0d9488' stroke-width='2'/>
 <text x='755' y='605' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>330 Ω</text>
-<polyline points='790,600 830,600' fill='none' stroke='#f57c00' stroke-width='5' stroke-linejoin='round'/>
-<rect x='830.0' y='587' width='150' height='26' rx='4' fill='#f57c00'/>
+<polyline points='790,600 830,600' fill='none' stroke='#0d9488' stroke-width='5' stroke-linejoin='round'/>
+<rect x='830.0' y='587' width='150' height='26' rx='4' fill='#0d9488'/>
 <text x='905' y='605' font-size='14' fill='#fff' text-anchor='middle' font-weight='bold'>strip 2 DIN</text>
 <text x='40' y='300' font-size='15' fill='#444' text-anchor='start'>100 nF</text>
 <text x='40' y='320' font-size='15' fill='#444' text-anchor='start'>from pin 14 (5V)</text>

@@ -21,13 +21,15 @@ The drawings in [circuits.md](circuits.md) use the same colours as the prototype
 | Black | Ground |
 | Purple | I²C SDA |
 | Grey | I²C SCL |
-| White | PCA9685 OE (output enable), thermistor sense |
+| White | PCA9685 OE (output enable) |
 | Blue | PWM channel |
 | Brown | Light return, switched to ground by the driver chip |
 | Green | Wall switch |
 | Teal | Pixel data |
-| Dark blue | Supply sense (analog): the voltage dividers |
+| Dark blue | Analog sense: the supply dividers and the thermistor |
 | Cyan | Serial (RS-485 module) |
+
+The power colours follow the PC power supply convention of Intel's ATX12V Power Supply Design Guide: yellow +12 V, red +5 V, orange +3.3 V, black ground. PWM is blue, as on 4-wire PC fans (Intel's 4-wire PWM fan specification). The analog sense lines (the supply dividers and the thermistor) are dark blue, as IEC 60204-1 recommends for DC control circuits. Green-and-yellow (protective earth) and light blue (neutral) are not used, so no wire can be mistaken for either.
 
 ## How the board works
 
@@ -131,6 +133,7 @@ Top-edge order, left to right: rooms 1-4, RGB 1, rooms 5-8, RGB 2, pixels 1, pix
 | J24 | Pixels 2 | GPIO21 → U3 buffer 2 | JP4 | C9 | R18 | R19 / R20 → GPIO6 |
 
 Each divider lets the firmware tell 5 V, 12 V, 24 V and no jumper apart for its strip. The strips can be different types (one 5 V, one on VIN).
+
 
 ### J11: thermostat OLED (JST-XH 4-pin, top edge)
 

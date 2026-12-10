@@ -5,7 +5,7 @@
 Wire colours follow the breadboard build:
   yellow VIN (the 12-24 V input), red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE,
   blue PWM channel, brown light return, green wall switch, teal pixel data, cyan serial,
-  dark blue supply sense (analog), white thermistor sense.
+  dark blue analog sense (supply dividers and thermistor).
 Run:  python3 docs/img/make_circuits.py
 """
 from pathlib import Path
@@ -14,12 +14,12 @@ OUT = Path(__file__).resolve().parent
 COL = {
     "12V": "#eab308", "5V": "#dc2626", "3V3": "#f97316", "GND": "#1f2328",
     "SDA": "#7c3aed", "SCL": "#6b7280", "OE": "#ffffff", "PWM": "#2563eb",
-    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#1e3a8a", "TEMP": "#ffffff",
+    "RET": "#92400e", "SW": "#16a34a", "DATA": "#0d9488", "UART": "#0891b2", "SENSE": "#1e3a8a", "TEMP": "#1e3a8a",
 }
 NAME = {
     "12V": "VIN (12-24 V input)", "5V": "5 V", "3V3": "3.3 V", "GND": "Ground", "SDA": "I²C SDA", "SCL": "I²C SCL",
     "OE": "PCA9685 OE", "PWM": "PWM channel", "RET": "Light return (switched to ground)", "SW": "Wall switch",
-    "DATA": "Pixel data", "UART": "Serial (UART)", "SENSE": "Supply sense (analog)", "TEMP": "Thermistor sense (analog)",
+    "DATA": "Pixel data", "UART": "Serial (UART)", "SENSE": "Analog sense (supply divider)", "TEMP": "Analog sense (thermistor)",
 }
 FONT = "font-family='Helvetica, Arial, sans-serif'"
 

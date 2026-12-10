@@ -3,8 +3,8 @@
 """Draws the breadboard wiring diagrams in hardware/breadboard/img/.
 
 Wire colours match docs/img/make_circuits.py and the breadboard build:
-  yellow 12 V, red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE and thermistor,
-  blue PWM channel, brown light return, teal pixel data, dark blue supply sense (analog).
+  yellow 12 V, red 5 V, orange 3.3 V, black ground, purple SDA, grey SCL, white OE,
+  blue PWM channel, brown light return, teal pixel data (both strips), dark blue analog sense.
 Run:  python3 hardware/breadboard/make_diagrams.py
 """
 from pathlib import Path
@@ -14,7 +14,6 @@ OUT.mkdir(exist_ok=True)
 
 V12, V5, V33, GND = "#eab308", "#dc2626", "#f97316", "#1f2328"
 SDA, SCL, OE, PWM, RET, DATA, SENSE = "#7c3aed", "#6b7280", "#ffffff", "#2563eb", "#92400e", "#0d9488", "#1e3a8a"
-DATA2 = "#f57c00"   # strip 2 data, so the two strips are easy to tell apart
 
 
 class Svg:
@@ -222,10 +221,10 @@ d.line([(347, 448), (347, 530)], DATA, 5); d.tag(347, 544, "GPIO38", DATA, w=94)
 d.line([(404, 448), (404, 650), (720, 650)], DATA, 5)
 d.el.append(f"<rect x='720' y='638' width='70' height='24' rx='4' fill='#ccfbf1' stroke='{DATA}' stroke-width='2'/>"); d.t(755, 655, "330 Ω", 15, anchor="middle", bold=True)
 d.line([(790, 650), (830, 650)], DATA, 5); d.tag(905, 650, "strip 1 DIN", DATA, w=150)
-d.line([(518, 448), (518, 530)], DATA2, 5); d.tag(518, 544, "GPIO21", DATA2, w=94)
-d.line([(575, 448), (575, 600), (720, 600)], DATA2, 5)
-d.el.append(f"<rect x='720' y='588' width='70' height='24' rx='4' fill='#ffe0b2' stroke='{DATA2}' stroke-width='2'/>"); d.t(755, 605, "330 Ω", 15, anchor="middle", bold=True)
-d.line([(790, 600), (830, 600)], DATA2, 5); d.tag(905, 600, "strip 2 DIN", DATA2, w=150)
+d.line([(518, 448), (518, 530)], DATA, 5); d.tag(518, 544, "GPIO21", DATA, w=94)
+d.line([(575, 448), (575, 600), (720, 600)], DATA, 5)
+d.el.append(f"<rect x='720' y='588' width='70' height='24' rx='4' fill='#ccfbf1' stroke='{DATA}' stroke-width='2'/>"); d.t(755, 605, "330 Ω", 15, anchor="middle", bold=True)
+d.line([(790, 600), (830, 600)], DATA, 5); d.tag(905, 600, "strip 2 DIN", DATA, w=150)
 d.note(40, 300, ["100 nF", "from pin 14 (5V)", "to pin 7 (GND),", "close to the chip"], 15)
 d.box(820, 120, 350, 420, "Each strip's power", ["Strip + → its supply row:", "5 V for WS2812B / SK6812,", "12 V for WS2815.", "Strip GND → GND.", "",
                                                  "330-1000 µF across + and GND,", "stripe (−) to GND.", "",
