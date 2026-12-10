@@ -9,7 +9,7 @@ A 2.8" touch screen showing the same house drawing as the web page. Tap a window
 | Freenove ESP32-S3-WROOM (N8R8) | The same board as the controller |
 | 2.8" SPI TFT, ILI9341, 240 × 320, with XPT2046 resistive touch | The common red "2.8 TFT SPI 240x320" module |
 
-Power comes from the carrier board's **J22** USB-C socket: a USB-C cable from J22 to the remote ESP32's USB-C socket. J22 supplies 5 V up to 1 A; the remote uses about 0.3 A.
+Power comes from the carrier board's **J26** USB-C socket: a USB-C cable from J26 to the remote ESP32's USB-C socket. J26 supplies 5 V up to 1 A; the remote uses about 0.3 A.
 
 ### Wiring
 

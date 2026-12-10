@@ -365,6 +365,10 @@
       },
       {
         "netclass": "Input",
+        "pattern": "VIN_D"
+      },
+      {
+        "netclass": "Input",
         "pattern": "VIN"
       },
       {

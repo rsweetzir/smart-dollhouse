@@ -1,8 +1,8 @@
-# Supply meters on the 5 V buck module (U6), on the last two ADC1 pins. Included by dollhouse.yaml with these vars:
-#   vin_pin, vin_ratio   divider from VIN, the 12-24 V input after D1 (R21 100k / R22 10k, ratio 11)
-#   v5_pin, v5_ratio     divider from +5V, the module's output after F2 (R23 22k / R24 10k, ratio 3.2)
+# Supply meters on the 5 V buck module (U1), on the last two ADC1 pins. Included by dollhouse.yaml with these vars:
+#   vin_pin, vin_ratio   divider from VIN, the 12-24 V input after D2 and the shunt R12 (R3 100k / R4 10k, ratio 11)
+#   v5_pin, v5_ratio     divider from +5V, the module's output after F2 (R8 22k / R9 10k, ratio 3.2)
 # "Input supply" shows the input voltage; "5V supply" the module's output, with a status that flags a module set
-# wrong or overloaded. Only the log and the status react: the hardware (F2, D3) protects the 5 V parts.
+# wrong or overloaded. Only the log and the status react: the hardware (F2, D1) protects the 5 V parts.
 # Copyright (c) 2026 JRS. GPL-3.0.
 
 sensor:

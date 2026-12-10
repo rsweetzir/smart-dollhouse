@@ -5,7 +5,7 @@
 #   sense_pin    supply divider pin                ratio       the divider's (top + bottom) / bottom
 #   supply       "5V", "12V" or "24V": the strip   max_ma      one pixel at full white, all channels (mA)
 #   budget_5v, budget_vin   current this strip may draw on 5V and on VIN (mA)
-#   jumper       its supply jumper (JP3 or JP4), named in the log
+#   jumper       its supply jumper (JP5 or JP6), named in the log
 # The carrier board measures each strip's supply (PIXn+, set by its jumper: VIN or 5V) through a 100k / 10k
 # divider, and sorts it into 5 V, 12 V or 24 V.
 # - The cap scales every channel so the whole strip at full white stays inside its supply's budget.

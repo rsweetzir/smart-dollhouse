@@ -1,0 +1,27 @@
+# Optional INA226 module on the carrier's J5 (v0.91 and later): the input voltage, the whole board's current and
+# its power, measured across the 0.01 ohm shunt R12 after D2. Included by dollhouse.yaml only when uncommented there.
+# Module: CJMCU-226 / GY-INA226 (pins VCC GND SDA SCL ALE VBS IN- IN+), plugged into J5, lying flat on two M2.5 standoffs.
+#   - Remove the module's own 0.1 ohm shunt (marked R100) before fitting: J5 senses R12 instead.
+#   - Bridge its A0 pad to VCC: address 0x41. The default 0x40 is the PCA9685's.
+# Range: the INA226 reads up to 81.92 mV across the shunt, so up to about 8 A; F1 limits the board to 4 A.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+sensor:
+  - platform: ina226
+    address: 0x41
+    shunt_resistance: 0.01 ohm
+    max_current: 8A
+    adc_averaging: 16
+    update_interval: 1s
+    bus_voltage:
+      name: "Input voltage (INA226)"
+      accuracy_decimals: 2
+      entity_category: diagnostic
+    current:
+      name: "Input current"
+      accuracy_decimals: 3
+      entity_category: diagnostic
+    power:
+      name: "Input power"
+      accuracy_decimals: 1
+      entity_category: diagnostic

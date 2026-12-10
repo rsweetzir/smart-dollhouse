@@ -164,8 +164,8 @@ def chip(y1, name, chans, rooms, bank, sense_gpio):
     d.t(1210, ys + 222, f"Bank {bank} sense", 13, "#555")
 
 
-chip(240, "U1", [0, 1, 2, 3, 8, 9, 10], ["Room 1", "Room 2", "Room 3", "Room 4"], 1, "GPIO4")
-chip(700, "U2", [4, 5, 6, 7, 11, 12, 13], ["Room 5", "Room 6", "Room 7", "Room 8"], 2, "GPIO5")
+chip(240, "U2", [0, 1, 2, 3, 8, 9, 10], ["Room 1", "Room 2", "Room 3", "Room 4"], 1, "GPIO4")
+chip(700, "U4", [4, 5, 6, 7, 11, 12, 13], ["Room 5", "Room 6", "Room 7", "Room 8"], 2, "GPIO5")
 d.note(40, 1085, ["ULN2003A: notch at the top, pin 1 top-left. IN n drives OUT n straight across. Pin 8 to GND, pin 9 (COM) to the bank's 12 V. Keep each output under about 250 mA.",
                   "A TBD62003APG fits the same holes and handles about 0.5 A per output. Lights rated 5 V go on the 5 V rail instead, with COM on 5 V too."], 14, "#333")
 d.save("bb_lights.svg")

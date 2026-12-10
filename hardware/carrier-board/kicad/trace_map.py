@@ -22,7 +22,7 @@ CATS = [
     ("GND",   "#1f2328", None,      "Ground (tracks; the pour is not drawn)"),
     ("SDA",   "#7c3aed", None,      "I²C SDA"),
     ("SCL",   "#6b7280", None,      "I²C SCL"),
-    ("OE",    "#ffffff", None,      "PCA9685 OE"),
+    ("OE",    "#ffffff", None,      "Output enable (PCA9685, pixel buffers 3-4)"),
     ("PWM",   "#2563eb", None,      "PWM channel to driver"),
     ("RET",   "#92400e", None,      "Light return (switched to ground)"),
     ("SW",    "#16a34a", None,      "Wall switch"),
@@ -35,7 +35,7 @@ COL = {k: (c, d) for k, c, d, _ in CATS}
 
 
 def cat(net):
-    if net in ("VIN_IN", "VIN_F", "VIN"):
+    if net in ("VIN_IN", "VIN_F", "VIN_D", "VIN"):
         return "VIN"
     if net in ("LIGHT1_J", "LIGHT2_J", "LIGHT1+", "LIGHT2+", "PIX1+", "PIX2+"):
         return "SEL"
@@ -53,11 +53,13 @@ def cat(net):
         return "RET"
     if net.startswith("SW") or net in [f"GPIO{n}" for n in range(11, 19)]:
         return "SW"
-    if net in ("GPIO38", "GPIO21", "PIX_1Y", "PIX_2Y", "PIX1_DIN", "PIX2_DIN"):
+    if net in ("OE3", "OE4"):
+        return "OE"
+    if net in ("GPIO38", "GPIO21", "GPIO39", "GPIO47") or re.fullmatch(r"PIX(_\dY|\d_DIN|\d_IN)", net):
         return "DATA"
     if net in ("GPIO40", "GPIO41", "GPIO43", "GPIO44"):
         return "UART"
-    if net.endswith("_SENSE") or net == "TEMP":
+    if net.endswith("_SENSE") or net in ("TEMP", "ISNS_P", "ISNS_N"):
         return "SENSE"
     return "SPARE"
 
@@ -90,7 +92,7 @@ def draw(layer, title, fname):
             if p.GetAttribute() == P.PAD_ATTRIB_NPTH or f.GetReference().startswith("H"):
                 r = P.ToMM(p.GetDrillSize().x) * S / 2
                 el.append(f"<circle cx='{x}' cy='{y}' r='{r:.1f}' fill='#eaeef2' stroke='#57606a' stroke-width='1'/>")
-                if f.GetReference() in ("H5", "H6", "H7", "H8", "U6"):
+                if f.GetReference() in ("H5", "H7", "H6", "H8", "U1"):
                     el.append(f"<circle cx='{x}' cy='{y}' r='{3.5 * S:.1f}' fill='none' stroke='#8c959f' stroke-width='0.8' stroke-dasharray='3 3'/>")
             elif p.GetShape(layer) == P.PAD_SHAPE_CIRCLE:
                 el.append(f"<circle cx='{x}' cy='{y}' r='{sx:.1f}' fill='none' stroke='#afb8c1' stroke-width='1'/>")

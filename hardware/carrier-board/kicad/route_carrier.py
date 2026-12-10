@@ -30,8 +30,8 @@ default.SetViaDrill(mm(0.45))
 ns.ClearNetclassPatternAssignments()     # the project file keeps old assignments otherwise, and the first match wins
 CLASSES = {
     # VIN input path (12-24 V): up to 4 A (F1), 1.8 mm on 1 oz copper (IPC-2221, about 10 C rise)
-    "Input": (1.8, ["VIN_IN", "VIN_F", "VIN"]),
-    # 5 V supply paths (about 2 A) and the two light-bank supplies (2 A each, F4 / F5)
+    "Input": (1.8, ["VIN_IN", "VIN_F", "VIN_D", "VIN"]),
+    # 5 V supply paths (about 2 A) and the two light-bank supplies (2 A each, F3 / F4)
     "Power": (1.0, ["5V_RAW", "+5V", "PIX1+", "PIX2+", "USB_5V", "LIGHT1+", "LIGHT2+", "LIGHT1_J", "LIGHT2_J"]),
     # light returns (up to 0.5 A per channel), ground, the ESP32's 5 V feed
     "Light": (0.6, ["GND", "ESP_5V"] + [f"LIGHT{i}-" for i in range(1, 9)]
@@ -56,6 +56,36 @@ for t in list(board.GetTracks()):
 for z in list(board.Zones()):
     if not z.GetIsRuleArea():          # keep the standoff keepouts from build_carrier.py; only old pours go
         board.Remove(z)
+
+# ---- Kelvin sense lines for the VIN shunt, drawn here and locked --------------------------------------------
+# The shunt's sense tabs touch its lead pads (a net tie), which Freerouting sees as a short and will not route
+# to. Each sense line runs from its tab to the INA226 socket: IN+ on the front (with a via to the back for its
+# last leg), IN- on the front, both clear of the tracks that carry the board's current.
+def pads_on(name):
+    return [p_ for p_ in board.GetPads() if p_.GetNetname() == name]
+
+def seg(a, b, layer, net):
+    t = P.PCB_TRACK(board)
+    t.SetStart(P.VECTOR2I(*a)); t.SetEnd(P.VECTOR2I(*b))
+    t.SetLayer(layer); t.SetWidth(mm(0.3)); t.SetNet(board.FindNet(net)); t.SetLocked(True)
+    board.Add(t)
+
+def tab_and_pins(name):
+    ps = pads_on(name)
+    tab = [p_ for p_ in ps if p_.GetAttribute() == P.PAD_ATTRIB_SMD][0].GetPosition()
+    pins = sorted((p_.GetPosition() for p_ in ps if p_.GetAttribute() == P.PAD_ATTRIB_PTH), key=lambda v: v.x)
+    return (tab.x, tab.y), [(v.x, v.y) for v in pins]
+
+(tp, (pp,)) = tab_and_pins("ISNS_P")                    # IN+: tab beside the D2-side lead, socket pin 8
+yp = tp[1] + mm(2.0)
+seg(tp, (tp[0], yp), P.F_Cu, "ISNS_P"); seg((tp[0], yp), (pp[0], yp), P.F_Cu, "ISNS_P")
+v = P.PCB_VIA(board); v.SetPosition(P.VECTOR2I(pp[0], yp)); v.SetDrill(mm(0.4)); v.SetWidth(mm(0.8))
+v.SetNet(board.FindNet("ISNS_P")); v.SetLocked(True); board.Add(v)
+seg((pp[0], yp), pp, P.B_Cu, "ISNS_P")
+(tn, pins_n) = tab_and_pins("ISNS_N")                   # IN- and VBS: tab beside the VIN-side lead, socket pins 6, 7
+yn = tn[1] + mm(3.3)
+seg(tn, (tn[0], yn), P.F_Cu, "ISNS_N"); seg((tn[0], yn), (pins_n[-1][0], yn), P.F_Cu, "ISNS_N")
+seg((pins_n[-1][0], yn), pins_n[-1], P.F_Cu, "ISNS_N"); seg(pins_n[0], pins_n[-1], P.F_Cu, "ISNS_N")
 
 P.SaveBoard(PCB, board)
 assert P.ExportSpecctraDSN(board, DSN), "DSN export failed"

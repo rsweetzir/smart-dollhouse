@@ -4,7 +4,7 @@
 # read from a 100 k NTC thermistor (B 3950) in a divider on ${thermistor_pin}: 3V3 -> fixed resistor (thermistor_fixed,
 # 10 k) -> pin -> NTC -> GND.
 # HEAT or COOL depends on the temperature against the set point (21 °C); a 3 x 3 grid shows the 8 zones. Nothing heats or cools.
-# Included by dollhouse.yaml (thermistor on J12, read on GPIO10).
+# Included by dollhouse.yaml (thermistor on J22, read on GPIO10).
 
 sensor:
   - platform: adc

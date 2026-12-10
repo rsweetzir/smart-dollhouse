@@ -38,7 +38,7 @@
 <text x='40' y='566' font-size='13' fill='#555' text-anchor='start'>(PWM, V+, GND): use only PWM.</text>
 <rect x='700' y='206' width='160' height='376' rx='6' fill='#222'/>
 <path d='M762.0,206 a18,18 0 0 0 36,0 z' fill='#fff'/>
-<text x='780.0' y='196' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>U1 · ULN2003A</text>
+<text x='780.0' y='196' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>U2 · ULN2003A</text>
 <rect x='686' y='235' width='14' height='10' fill='#bbb'/><rect x='860' y='235' width='14' height='10' fill='#bbb'/>
 <text x='708' y='245' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>1</text>
 <text x='852' y='245' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>16</text>
@@ -158,7 +158,7 @@
 <text x='1210' y='472' font-size='13' fill='#555' text-anchor='start'>Bank 1 sense</text>
 <rect x='700' y='666' width='160' height='376' rx='6' fill='#222'/>
 <path d='M762.0,666 a18,18 0 0 0 36,0 z' fill='#fff'/>
-<text x='780.0' y='656' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>U2 · ULN2003A</text>
+<text x='780.0' y='656' font-size='15' fill='#222' text-anchor='middle' font-weight='bold'>U4 · ULN2003A</text>
 <rect x='686' y='695' width='14' height='10' fill='#bbb'/><rect x='860' y='695' width='14' height='10' fill='#bbb'/>
 <text x='708' y='705' font-size='13' fill='#ffd54a' text-anchor='start' font-weight='bold'>1</text>
 <text x='852' y='705' font-size='13' fill='#ffd54a' text-anchor='end' font-weight='bold'>16</text>

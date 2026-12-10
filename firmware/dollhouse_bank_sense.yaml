@@ -2,8 +2,8 @@
 #   bank   1 or 2                      pin    the ESP32 pin on the divider's middle
 #   ratio  (top + bottom) / bottom     jumper, fuse, rooms   names used in the log
 # Each driver bank's supply (LIGHT1+ for rooms 1-4 and RGB 1, LIGHT2+ for rooms 5-8 and RGB 2) is set by
-# JP1 / JP2 (VIN or 5V) and passes through the bank's polyfuse (F4 / F5). The carrier board measures it after
-# the fuse through a 100k / 10k divider (ratio 11): R6/R7 for bank 1, R8/R9 for bank 2.
+# JP1 / JP2 (VIN or 5V) and passes through the bank's polyfuse (F3 / F4). The carrier board measures it after
+# the fuse through a 100k / 10k divider (ratio 11): R14/R15 for bank 1, R16/R17 for bank 2.
 # The state shows the supply the lights get (5V, or VIN as 12V or 24V), or "No supply" when the jumper is
 # missing, the input is off, or the fuse has tripped on a short.
 # Copyright (c) 2026 JRS. GPL-3.0.

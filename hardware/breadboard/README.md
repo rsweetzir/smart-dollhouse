@@ -1,6 +1,6 @@
 # Breadboard build
 
-The whole controller on two solderless breadboards: the same circuit as the [v0.9 carrier board](../carrier-board), with the same ESP32 pins, divider values and firmware. It's a good way to try the project, or to test changes, before building the board.
+The whole controller on two solderless breadboards: the same circuit as the [carrier board](../carrier-board) (part references as on v0.91), with the same ESP32 pins, divider values and firmware. It's a good way to try the project, or to test changes, before building the board.
 
 > This is a hobbyist design with no warranty: build and use it at your own risk ([WARRANTY.md](../../WARRANTY.md)).
 
@@ -24,12 +24,12 @@ The power colours follow the PC power supply convention of Intel's ATX12V Power 
 
 ## How it differs from the carrier board
 
-| | Carrier board v0.9 | Breadboard |
+| | Carrier board | Breadboard |
 |---|---|---|
-| 5 V supply | LM2596 module, F2, D3 | A 12 V → 5 V DC-DC converter (5 A) |
-| Input protection | F1, D1, D4 | None: use a supply with its own protection, and check polarity |
-| Light supply | JP1 / JP2 choose VIN or 5 V; F4, F5 per bank | Lights wired straight to the 12 V rail |
-| Pixel supply | JP3 / JP4 | Each strip wired to the 5 V or 12 V row |
+| 5 V supply | LM2596 module, F2, D1 | A 12 V → 5 V DC-DC converter (5 A) |
+| Input protection | F1, D2, D3 | None: use a supply with its own protection, and check polarity |
+| Light supply | JP1 / JP2 choose VIN or 5 V; F3, F4 per bank | Lights wired straight to the 12 V rail |
+| Pixel supply | JP5 / JP6 | Each strip wired to the 5 V or 12 V row |
 | Light drivers | TBD62003APG (about 0.5 A per output) | ULN2003A (about 250 mA per output); the TBD62003APG fits the same holes |
 | Room connectors | JST-XH | Wires straight to the breadboard |
 | Supply meters (GPIO7, GPIO9) | Built in | Optional (see [Firmware](#firmware)) |
@@ -64,7 +64,7 @@ Long breadboards often split each side rail in the middle: bridge the halves if 
 ![Breadboard power](img/bb_power.svg)
 
 - **12 V rail:** room lights +, RGB strips +, both ULN2003A COM pins (pin 9) and the bank dividers.
-- **5 V rail:** the ESP32's 5V pin through the Schottky diode (anode on the rail, band toward the ESP32), with 1000 µF across 5V and GND at the ESP32. As D2 does on the carrier, the diode stops the rail and a USB cable from feeding each other.
+- **5 V rail:** the ESP32's 5V pin through the Schottky diode (anode on the rail, band toward the ESP32), with 1000 µF across 5V and GND at the ESP32. As D4 does on the carrier, the diode stops the rail and a USB cable from feeding each other.
 - **3.3 V:** comes from the ESP32's 3V3 pin and feeds only the PCA9685's VCC, the OLED, the thermistor divider and the OE pull-up.
 - **Ground:** one ground for everything. Join the two breadboards' ground rails with a short, thick wire near the ESP32: the lights' return current then has its own path and doesn't upset the sense readings.
 
@@ -109,7 +109,7 @@ Each room's button goes from its GPIO, through a 4.7 kΩ resistor, to ground. Th
   - Pin 8 goes to GND, and pin 9 (COM) to 12 V.
 - **Rooms and RGB strips:** **+** to 12 V, **−** to their ULN2003A output. RGB strips must be **common anode** (pads marked 12V, R, G, B).
 
-| | First ULN2003A (U1) | Second ULN2003A (U2) |
+| | First ULN2003A (U2) | Second ULN2003A (U4) |
 |---|---|---|
 | IN1-IN4 | PCA CH 0-3 → rooms 1-4 | PCA CH 4-7 → rooms 5-8 |
 | IN5-IN7 | PCA CH 8-10 → RGB 1 (R, G, B) | PCA CH 11-13 → RGB 2 (R, G, B) |

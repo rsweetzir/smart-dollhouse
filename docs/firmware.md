@@ -14,6 +14,7 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_pixel_strip.yaml` | One pixel strip: its light, colour faders, supply check and current limit; included once per strip |
 | `dollhouse_bank_sense.yaml` | Measures one light bank's supply (JP1/JP2 setting, tripped fuse); included once per bank |
 | `dollhouse_supply_meter.yaml` | The input (VIN) and 5 V meters on the buck module |
+| `dollhouse_vin_current.yaml` | Optional: an INA226 module on J5 for input voltage, current and power (commented out in `dollhouse.yaml`) |
 | `dollhouse_light_guard.yaml`, `dollhouse_guard.h` | The light guard: each light's rated voltage and brightness cap |
 | `dollhouse_levels.h` | C++ helpers: per-channel colour levels, and the wall-switch hold-to-dim and double-click logic |
 | `dollhouse_remote_s3.yaml` | **The touch remote** (see [remote.md](remote.md)) |
@@ -53,10 +54,10 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 |---|---|---|
 | `i2c_sda`, `i2c_scl` | GPIO1, GPIO2 | I²C bus (PCA9685 at 0x40, OLED at 0x3C), 400 kHz |
 | `pca_oe` | GPIO42 | PCA9685 output enable (active low) |
-| `pixel1_pin`, `pixel2_pin` | GPIO38, GPIO21 | Pixel data, through U3 buffers 1 and 2 |
-| `pixel1_sense_pin`, `pixel2_sense_pin` | GPIO8, GPIO6 | Pixel supply dividers (R4/R5, R19/R20) |
-| `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R6/R7, R8/R9) |
-| `vin_sense_pin`, `v5_sense_pin` | GPIO7, GPIO9 | Input and 5 V meters (R21/R22, R23/R24) |
+| `pixel1_pin`, `pixel2_pin` | GPIO38, GPIO21 | Pixel data, through U6 buffers 1 and 2 |
+| `pixel1_sense_pin`, `pixel2_sense_pin` | GPIO8, GPIO6 | Pixel supply dividers (R28/R29, R30/R31) |
+| `bank1_sense_pin`, `bank2_sense_pin` | GPIO4, GPIO5 | Light-bank supply dividers (R14/R15, R16/R17) |
+| `vin_sense_pin`, `v5_sense_pin` | GPIO7, GPIO9 | Input and 5 V meters (R3/R4, R8/R9) |
 | `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel1_sense_ratio`, `pixel2_sense_ratio`, `vin_sense_ratio` | 11.0 | Each divider's (top + bottom) / bottom: (100k + 10k) / 10k. Change it if you fit other resistor values |
 | `v5_sense_ratio` | 3.2 | The 5 V meter: (22k + 10k) / 10k |
 | `pixelN_num` | 30 | Pixel count of strip N (1 or 2) |
@@ -68,8 +69,8 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `z1_volts` … `z8_volts`, `rgb1_volts`, `rgb2_volts` | 12 | Each room light's and RGB strip's rated voltage: `5`, `12` or `24` ([light guard](#light-guard)) |
 | `z1_max` … `z8_max`, `rgb1_max`, `rgb2_max` | 100 | Brightness cap in %: 100 % brightness drives the light at this duty |
 | `thermistor_pin` | GPIO10 | Thermistor divider |
-| `thermistor_fixed` | 100 kΩ | Value of R2 |
-| `thermistor_nominal` | 100 kΩ | The thermistor's resistance at 25 °C (B 3950). For a 10 k NTC, set this and R2 to 10 kΩ |
+| `thermistor_fixed` | 100 kΩ | Value of R27 |
+| `thermistor_nominal` | 100 kΩ | The thermistor's resistance at 25 °C (B 3950). For a 10 k NTC, set this and R27 to 10 kΩ |
 
 PCA9685 channels: 0-7 zones 1-8; 8, 9, 10 RGB strip 1 (red, green, blue); 11, 12, 13 RGB strip 2; 14-15 spare. PWM frequency 1 kHz.
 
@@ -87,17 +88,17 @@ Switches are debounced (20 ms). The same gestures work on the web page's switch 
 
 ### Power-up
 
-Every light starts **off**. R1 keeps the PCA9685's outputs disabled until the firmware has started, then the firmware enables them.
+Every light starts **off**. R18 keeps the PCA9685's outputs disabled until the firmware has started, then the firmware enables them.
 
 ### Pixel supply and current limit
 
-Every 0.5 s the controller measures each strip's supply (PIX1+ through R4/R5, PIX2+ through R19/R20) and compares it with that strip's `pixelN_supply`:
+Every 0.5 s the controller measures each strip's supply (PIX1+ through R28/R29, PIX2+ through R30/R31) and compares it with that strip's `pixelN_supply`:
 
 | Measured | `pixelN_supply` | Result |
 |---|---|---|
 | The same as `pixelN_supply` (5, 12 or 24 V) | | Normal. Limit from the 5 V budget, or the VIN budget for 12 V and 24 V |
 | Lower than `pixelN_supply` | | Warning (strip will be dim) |
-| Higher than `pixelN_supply` | | **Error:** the strip is switched off and the log says to unplug it and check its jumper (JP3 or JP4). A strip on too high a voltage is likely already damaged; the firmware can't prevent that |
+| Higher than `pixelN_supply` | | **Error:** the strip is switched off and the log says to unplug it and check its jumper (JP5 or JP6). A strip on too high a voltage is likely already damaged; the firmware can't prevent that |
 | below 3.5 V | | "No supply": jumper missing or no input |
 
 The measured supply is sorted into 5 V (3.5-8 V), 12 V (8-18 V) or 24 V (above 18 V).
@@ -106,7 +107,7 @@ The limit is the strip's budget divided by `pixelN_num × pixelN_max_ma`, applie
 
 ### Light-bank supplies
 
-Every 0.5 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F4 or F5) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
+Every 0.5 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F3 or F4) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
 
 ### Light guard
 
@@ -125,7 +126,9 @@ Every room light and RGB strip has a rated voltage (`zN_volts`, `rgbN_volts`). E
 
 ### Supply meters
 
-Every 0.5 s the controller measures the buck module's input (**Input supply**, VIN after D1, so about 0.4 V below the supply) and its output (**5V supply**). **5V supply status** reads OK between 4.6 V and 5.4 V, otherwise Low or High, and the log says what to check. Nothing is switched off: F2 and D3 protect the 5 V parts.
+Every 0.5 s the controller measures the buck module's input (**Input supply**, VIN after D2, so about 0.4 V below the supply) and its output (**5V supply**). **5V supply status** reads OK between 4.6 V and 5.4 V, otherwise Low or High, and the log says what to check. Nothing is switched off: F2 and D1 protect the 5 V parts.
+
+With an INA226 module on J5 ([Hardware: J5](hardware.md)), uncomment `vin_current` in `dollhouse.yaml`: it adds **Input voltage (INA226)**, **Input current** and **Input power**, the whole board's draw, every second at address 0x41.
 
 ### Thermostat display
 

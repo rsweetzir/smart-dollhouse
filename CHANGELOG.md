@@ -2,6 +2,17 @@
 
 ## v0.91 (in progress)
 
+### Hardware: carrier board
+- Pixel strips 3 and 4 (J19 below J18, J21 below J20) on U6's spare buffers 3 and 4. Each has an enable jumper beside its OE pin (JP8, JP7: GND on, 5V off; 10 kΩ pull-ups R21, R22 make "no shunt" off), a data jumper from a spare GPIO (JP3: GPIO39, JP4: GPIO47), a 10 kΩ input pull-down (R19, R20) and a 330 Ω output resistor (R25, R26). Strip 3 shares strip 1's supply, strip 4 strip 2's
+- Pixel jumpers JP5 and JP6, U6 and the pixel sense resistors moved to make room; rerouted; silkscreen v0.91
+- Bill of materials `carrier_v0.91_bom.csv` (v0.9's stays as ordered)
+- Part references renumbered by position: per letter, left to right, top to bottom within each column. `build_carrier.py` assigns them as its last step and writes the old-to-new list to `refs_by_position.txt`; the docs, drawings, BoM and checks use the new numbers
+- Pixel sense labels read PIX 1 & 3 and PIX 2 & 4 (each divider measures a shared supply)
+- Optional INA226 module on J5 for input voltage, current and power: a 0.01 Ω 1 W through-hole shunt (R12) in the VIN line after D2, sensed by its own tracks from copper tabs on its lead pads; the module lies flat on two M2.5 standoffs (H3, H4) so the board can hang upside down; firmware package `dollhouse_vin_current.yaml` (commented out by default)
+- Every part through-hole: D4 is now a 1N5819 (DO-41) instead of the surface-mount SS34
+- Smaller input parts in a tidy row: D2 (SB540) on 12.7 mm leads; the input TVS D3 is a P6KE30A (DO-15, 600 W) instead of a 1.5KE30A
+- Silkscreen names each function's GPIO; supply parts grouped in columns (C2, F2, D1, VIN meter; C3, 5V meter); bank fuses F3, F4 centred above their drivers
+
 ### Documentation
 - Breadboard build guide (`hardware/breadboard/`): parts, layout, power, pin map, light drivers, supply sense dividers, pixel driver and first power-up, with generated wiring diagrams
 - Bill of materials for manufacturing (`hardware/carrier-board/fabrication/carrier_v0.9_bom.csv`), generated from the board file by `make_bom.py`
