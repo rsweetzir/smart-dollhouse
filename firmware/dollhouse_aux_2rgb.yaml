@@ -4,6 +4,7 @@
 #   RGB strip 1: PCA9685 channels 8, 9, 10 (R, G, B) -> first driver  (rooms 1-4 bank, JP1 sets its supply)
 #   RGB strip 2: PCA9685 channels 11, 12, 13 (R, G, B) -> second driver (rooms 5-8 bank, JP2 sets its supply)
 # The strips must be common anode ("12V, R, G, B"): the driver only switches each colour's negative.
+# Effects (shown as buttons on the web page's Accents tab): colour cycle, random colours, breathe, candle.
 # Keep each colour under 0.5 A with a TBD62003APG (about 250 mA with a ULN2003A). Included by dollhouse.yaml.
 
 light:
@@ -14,6 +15,33 @@ light:
     green: aux2_out
     blue: aux3_out
     restore_mode: RESTORE_DEFAULT_OFF
+    effects:
+      - lambda:
+          name: "Colour cycle"
+          update_interval: 50ms
+          lambda: |-
+            static float hue = 0;            // one full round of the colour wheel every 12 s
+            hue = fmodf(hue + 1.5f, 360.0f);
+            float r, g, b;
+            hsv_to_rgb((int) hue, 1.0f, 1.0f, r, g, b);
+            auto call = id(rgb1).turn_on();
+            call.set_rgb(r, g, b);
+            call.set_transition_length(0);
+            call.set_publish(false);
+            call.set_save(false);
+            call.perform();
+      - random:
+          name: "Random colours"
+          transition_length: 2s
+          update_interval: 3s
+      - pulse:
+          name: "Breathe"
+          transition_length: 1.5s
+          update_interval: 1.5s
+      - flicker:
+          name: "Candle"
+          alpha: 94%
+          intensity: 12%
     on_state:
       - lambda: |-
           float lv[4];
@@ -28,6 +56,33 @@ light:
     green: aux5_out
     blue: aux6_out
     restore_mode: RESTORE_DEFAULT_OFF
+    effects:
+      - lambda:
+          name: "Colour cycle"
+          update_interval: 50ms
+          lambda: |-
+            static float hue = 0;            // one full round of the colour wheel every 12 s
+            hue = fmodf(hue + 1.5f, 360.0f);
+            float r, g, b;
+            hsv_to_rgb((int) hue, 1.0f, 1.0f, r, g, b);
+            auto call = id(rgb2).turn_on();
+            call.set_rgb(r, g, b);
+            call.set_transition_length(0);
+            call.set_publish(false);
+            call.set_save(false);
+            call.perform();
+      - random:
+          name: "Random colours"
+          transition_length: 2s
+          update_interval: 3s
+      - pulse:
+          name: "Breathe"
+          transition_length: 1.5s
+          update_interval: 1.5s
+      - flicker:
+          name: "Candle"
+          alpha: 94%
+          intensity: 12%
     on_state:
       - lambda: |-
           float lv[4];
