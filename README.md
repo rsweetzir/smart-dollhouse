@@ -4,7 +4,7 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 
 **Version 0.9: the 30th Anniversary Edition carrier board.**
 
-![Carrier board v0.9, top side](docs/img/carrier_v0.9_front.png)
+![Carrier board v0.91, top side](docs/img/carrier_v0.91_front.png)
 
 > **No warranty.** This is a hobbyist design, made with Claude (an AI assistant). It is provided as is, with no warranty and no expectation of fitness for any purpose. Use it at your own risk. See [WARRANTY.md](WARRANTY.md).
 
@@ -40,7 +40,7 @@ Lighting control for a 1:12 scale dollhouse: eight dimmable rooms with working w
 
 ## Quick start
 
-1. Order the board from [`hardware/carrier-board/fabrication/carrier_v0.9_gerbers.zip`](hardware/carrier-board/fabrication) (2 layers, 198 × 100 mm, 1.6 mm).
+1. Order the board from [`hardware/carrier-board/fabrication/carrier_v0.91_gerbers.zip`](hardware/carrier-board/fabrication) (2 layers, 198 × 100 mm, 1.6 mm).
 2. Build it with [Building the board](docs/build-guide.md). **Set the LM2596 module to 5.0 V and the three voltage jumpers before connecting any lights.**
 3. Flash the controller:
    ```sh
