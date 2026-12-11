@@ -171,6 +171,7 @@ Two more strips, driven by U6's buffers 3 and 4 (unused on v0.9).
 - **Enable jumpers JP7 (pixels 4) and JP8 (pixels 3)** sit beside the buffer's OE pins, labelled ON (GND), PIX4 / PIX3, OFF (5V). A 10 kΩ pull-up (R22, R21) holds OE high, so **no shunt = off**: fit a shunt on ON only for a strip in use. The two 5V pins face each other, so a shunt across the gap joins 5V to 5V.
 - **Data jumpers JP3, JP4** ("connect to enable pixels 3 / 4") link the spare GPIO39 / GPIO47 to the buffer input. With no shunt, the 10 kΩ pull-down holds the input low, so the buffer never floats. GPIO39 and GPIO47 stay on J24 too: leave the shunt off to use them there.
 - **Shared supply:** strips 3 and 4 run at their partner's voltage and share its current budget.
+- **Firmware:** uncomment `pixels3` / `pixels4` in `dollhouse.yaml` ([Firmware: pixel strips 3 and 4](firmware.md#pixel-strips-3-and-4-v091-board)).
 - With both shunts off, the board behaves exactly like v0.9.
 
 ### J23: thermostat OLED (JST-XH 4-pin, top edge)

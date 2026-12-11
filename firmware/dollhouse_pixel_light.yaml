@@ -1,0 +1,68 @@
+# One addressable pixel strip's light and its per-channel level faders (Red, Green, Blue, White on the web page's
+# Accents tab). Included by dollhouse_pixel_strip.yaml (strips 1, 2) and dollhouse_pixel_strip_shared.yaml (3, 4),
+# with vars n, pin, num, chipset, rgbw, order.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: pixels${n}
+    name: "Pixels ${n}"
+    pin: ${pin}
+    chipset: ${chipset}
+    is_rgbw: ${rgbw}
+    rgb_order: ${order}
+    num_leds: ${num}
+    rmt_symbols: 48                  # the ESP32-S3 has 192 RMT transmit symbols in all: 48 each lets 4 strips run
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - lambda: |-
+          float lv[4];
+          dh_read_levels(id(pixels${n}), lv);
+          id(px${n}_r).publish_state(lv[0]);
+          id(px${n}_g).publish_state(lv[1]);
+          id(px${n}_b).publish_state(lv[2]);
+          id(px${n}_w).publish_state(lv[3]);
+
+# Per-channel levels (0-100 %), shown as faders on the web page's Accents tab. They follow the light when it is
+# changed elsewhere (Home Assistant) through its on_state.
+number:
+  - platform: template
+    id: px${n}_r
+    name: "Pixels ${n} Red"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), x, id(px${n}_g).state, id(px${n}_b).state, id(px${n}_w).state);'
+  - platform: template
+    id: px${n}_g
+    name: "Pixels ${n} Green"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, x, id(px${n}_b).state, id(px${n}_w).state);'
+  - platform: template
+    id: px${n}_b
+    name: "Pixels ${n} Blue"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, id(px${n}_g).state, x, id(px${n}_w).state);'
+  - platform: template
+    id: px${n}_w
+    name: "Pixels ${n} White"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, id(px${n}_g).state, id(px${n}_b).state, x);'

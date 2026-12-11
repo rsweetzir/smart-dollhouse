@@ -11,7 +11,9 @@ Both boards run [ESPHome](https://esphome.io) (2026.10 or later) on the ESP-IDF 
 | `dollhouse_aux_2rgb.yaml` | The two RGB strips on PCA channels 8-13 |
 | `dollhouse_thermostat.yaml` | Thermistor, temperature, set point and the OLED thermostat display |
 | `dollhouse_remote_link.yaml` | The controller's side of the link to the touch remote |
-| `dollhouse_pixel_strip.yaml` | One pixel strip: its light, colour faders, supply check and current limit; included once per strip |
+| `dollhouse_pixel_strip.yaml` | Pixel strip 1 or 2: supply check and current limit; included once per strip |
+| `dollhouse_pixel_strip_shared.yaml` | Optional pixel strip 3 or 4 (v0.91 board): reads its partner's supply and shares its budget; commented out until fitted |
+| `dollhouse_pixel_light.yaml` | One pixel strip's light and colour faders, used by both of the above |
 | `dollhouse_bank_sense.yaml` | Measures one light bank's supply (JP1/JP2 setting, tripped fuse); included once per bank |
 | `dollhouse_supply_meter.yaml` | The input (VIN) and 5 V meters on the buck module |
 | `dollhouse_vin_current.yaml` | Optional: an INA226 module on J5 for input voltage, current and power (commented out in `dollhouse.yaml`) |
@@ -60,11 +62,12 @@ Set as substitutions in `dollhouse.yaml`. [`check_carrier.py`](../hardware/carri
 | `vin_sense_pin`, `v5_sense_pin` | GPIO7, GPIO9 | Input and 5 V meters (R3/R4, R8/R9) |
 | `bank1_sense_ratio`, `bank2_sense_ratio`, `pixel1_sense_ratio`, `pixel2_sense_ratio`, `vin_sense_ratio` | 11.0 | Each divider's (top + bottom) / bottom: (100k + 10k) / 10k. Change it if you fit other resistor values |
 | `v5_sense_ratio` | 3.2 | The 5 V meter: (22k + 10k) / 10k |
-| `pixelN_num` | 30 | Pixel count of strip N (1 or 2) |
+| `pixel3_pin`, `pixel4_pin` | GPIO39, GPIO47 | Pixel data for the optional strips 3 and 4, through JP3 / JP4 and U6 buffers 3 and 4 |
+| `pixelN_num` | 30 | Pixel count of strip N (1-4) |
 | `pixelN_chipset`, `pixelN_rgbw`, `pixelN_order` | SK6812, true, GRB | The strip type |
 | `pixelN_supply` | 5V | The fitted strip's voltage: `5V`, `12V` or `24V` |
 | `pixelN_max_ma` | 80 | One pixel at full white: SK6812 RGBW 80, WS2812B 60, WS2815 15 |
-| `pixelN_budget_5v_ma`, `pixelN_budget_vin_ma` | 600, 750 | Current allowed for the strip on 5 V and on VIN. Both strips share the 5 V spare (about 1200 mA), so keep the two 5 V budgets within it |
+| `pixelN_budget_5v_ma`, `pixelN_budget_vin_ma` | 600, 750 | Strips 1 and 2: current allowed on 5 V and on VIN. Both share the 5 V spare (about 1200 mA), so keep the two 5 V budgets within it. Strip 3 shares strip 1's budget and strip 4 strip 2's: there are no separate budgets for 3 and 4 |
 | `sw1` … `sw8` | GPIO11-18 | Wall switches 1-8 (internal pull-ups on). Digital-only pins, so the analog pins stay free |
 | `z1_volts` … `z8_volts`, `rgb1_volts`, `rgb2_volts` | 12 | Each room light's and RGB strip's rated voltage: `5`, `12` or `24` ([light guard](#light-guard)) |
 | `z1_max` … `z8_max`, `rgb1_max`, `rgb2_max` | 100 | Brightness cap in %: 100 % brightness drives the light at this duty |
@@ -105,6 +108,17 @@ The measured supply is sorted into 5 V (3.5-8 V), 12 V (8-18 V) or 24 V (above 1
 
 The limit is the strip's budget divided by `pixelN_num × pixelN_max_ma`, applied to every colour channel. With the defaults (30 SK6812 pixels on 5 V, 600 mA) every channel tops out at 25 %, so each strip at full white draws about 0.6 A. With only one strip fitted, raise its 5 V budget to 1200. Single colours are limited the same way, which errs on the safe side.
 
+### Pixel strips 3 and 4 (v0.91 board)
+
+Strips 3 (J19, GPIO39) and 4 (J21, GPIO47) are optional. To use one:
+
+1. **Board:** fit a shunt on its data jumper (JP3 for strip 3, JP4 for strip 4) and on its enable jumper at **ON** (JP8 for strip 3, JP7 for strip 4).
+2. **Firmware:** in `dollhouse.yaml`, set the strip's `pixel3_…` or `pixel4_…` substitutions and uncomment its three `pixels3:` or `pixels4:` lines under `packages`.
+
+Strip 3 runs on strip 1's supply (PIX1+, set by JP5) and strip 4 on strip 2's (JP6), so each must be made for its partner's voltage. It has no divider of its own: it reads its partner's supply and gets the same checks (a too-high supply switches it off). The partner's budget covers both strips: the limit is that budget divided by both strips' full-white current, `(pixel1_num × pixel1_max_ma) + (pixel3_num × pixel3_max_ma)`, and both strips get it. With the defaults (two 30-pixel SK6812 strips on 600 mA) each channel tops out at 12.5 %.
+
+Each strip has 48 of the ESP32-S3's 192 RMT transmit symbols, so all four can run at once.
+
 ### Light-bank supplies
 
 Every 0.5 s the controller also measures LIGHT1+ and LIGHT2+, after each bank's jumper and fuse. 5V, 12V (VIN) or 24V (VIN) shows the jumper setting; anything below 3.5 V means **No supply** (with no input, a couple of volts can leak back onto the rail): the jumper is missing, the input is off, or the bank's fuse (F3 or F4) has tripped on a short. The log names the bank and what to check. Nothing is switched off: the fuse has already done that.
@@ -141,14 +155,14 @@ The OLED (128 × 32, mounted upright) shows the temperature, **HEAT** if it is b
 | Zone 1 … Zone 8 | Light, dimmable |
 | RGB strip 1, RGB strip 2 | Light, RGB |
 | RGB 1 Red / Green / Blue, RGB 2 Red / Green / Blue | Number, 0-100 % per channel |
-| Pixels 1, Pixels 2 | Light, RGBW |
+| Pixels 1, Pixels 2 (Pixels 3, Pixels 4 when fitted) | Light, RGBW |
 | Pixels 1 Red / Green / Blue / White, Pixels 2 … | Number, 0-100 % per channel |
 | Switch 1 … Switch 8 | Binary sensor (the wall switches) |
 | Dollhouse temperature | Sensor, °C |
 | Thermostat set point | Number, 15-28 °C |
 | All off | Button |
 | Pixels 1 supply, Pixels 2 supply | Sensor, V (diagnostic) |
-| Pixels 1 supply setting, Pixels 2 supply setting | Text: 5V, 12V, 24V, No supply, or a warning (diagnostic) |
+| Pixels 1 supply setting … Pixels 4 supply setting | Text: 5V, 12V, 24V, No supply, or a warning (diagnostic) |
 | Light bank 1 supply, Light bank 2 supply | Sensor, V (diagnostic) |
 | Light bank 1 setting, Light bank 2 setting | Text: 5V, 12V (VIN), 24V (VIN), or No supply (diagnostic) |
 | Input supply, 5V supply | Sensor, V (diagnostic) |

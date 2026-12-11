@@ -1,0 +1,75 @@
+# Pixel strip 3 or 4 (carrier v0.91): on the 74AHCT125's spare buffers, sharing strip 1's or 2's supply (PIXn+).
+# Included by dollhouse.yaml (commented out until a strip is fitted), with these vars:
+#   n            3 or 4                       partner     1 or 2: the strip whose supply it shares
+#   pin          data pin (GPIO39 or GPIO47)  num, chipset, rgbw, order, supply, max_ma   as for strips 1 and 2
+#   p_num, p_max_ma           the partner strip's pixel count and full-white current per pixel
+#   budget_5v, budget_vin     the partner's budgets: they cover both strips together
+#   en_jumper, data_jumper    its enable (JP8 / JP7) and data (JP3 / JP4) jumpers, named in the log
+# There is no divider of its own: it reads the partner's supply sensor. Both strips get the same channel limit,
+# so the pair at full white stays inside the partner's budget. A supply higher than this strip's `supply` switches
+# it off, as for strips 1 and 2. On the board both jumpers need a shunt: the data jumper links the GPIO, the
+# enable jumper (ON) switches the buffer on.
+# Copyright (c) 2026 JRS. GPL-3.0.
+
+packages:
+  light: !include
+    file: dollhouse_pixel_light.yaml
+    vars: { n: "${n}", pin: "${pin}", num: "${num}", chipset: "${chipset}", rgbw: "${rgbw}", order: "${order}" }
+
+esphome:
+  on_boot:
+    priority: 800                    # before the first supply reading
+    then:
+      - lambda: 'id(pix${partner}_extra_ma) = ${num} * ${max_ma};'
+
+globals:
+  - id: pix${n}_cap
+    type: float
+    initial_value: "1.0"
+
+interval:
+  - interval: 500ms
+    then:
+      - lambda: |-
+          const float x = id(pix${partner}_sense_v).state;
+          if (std::isnan(x)) return;
+          const std::string cfg = "${supply}";
+          const int want = cfg == "24V" ? 24 : cfg == "12V" ? 12 : 5;
+          const int got = x < 3.5f ? 0 : x < 8.0f ? 5 : x < 18.0f ? 12 : 24;
+          std::string state;
+          float budget;
+          if (got == 0) {
+            state = "No supply (check pixels ${partner}'s jumper)";
+            budget = ${budget_5v};
+          } else if (got > want) {
+            state = "ERROR: " + std::to_string(got) + " V on a " + cfg + " strip";
+            budget = 0;
+          } else {
+            state = std::to_string(got) + "V" + (got < want ? " (strip is " + cfg + ", will be dim)" : "");
+            budget = got == 5 ? ${budget_5v} : ${budget_vin};
+          }
+          const float cap = std::min(1.0f, budget / (${p_num} * ${p_max_ma} + ${num} * ${max_ma}));
+          if (state != id(pix${n}_supply_state).state) {
+            if (budget == 0)
+              ESP_LOGE("pixels", "Pixel strip ${n} gets %d V but is a %s strip: unplug it", got, cfg.c_str());
+            else if (got && got < want)
+              ESP_LOGW("pixels", "Pixel strip ${n} gets %d V but is set to %s: it will be dim", got, cfg.c_str());
+            ESP_LOGI("pixels", "Pixel strip ${n} supply %.1f V (shared with strip ${partner}): %s, channel limit %.0f %% "
+                     "(needs shunts on ${data_jumper} and ${en_jumper} ON)", x, state.c_str(), cap * 100);
+            id(pix${n}_supply_state).publish_state(state);
+          }
+          if (cap != id(pix${n}_cap)) {
+            id(pix${n}_cap) = cap;
+            auto *out = static_cast<light::AddressableLight *>(id(pixels${n})->get_output());
+            out->set_correction(cap, cap, cap, cap);
+            if (budget == 0)
+              id(pixels${n})->turn_off().perform();
+            else if (id(pixels${n})->current_values.is_on())
+              id(pixels${n})->make_call().set_transition_length(0).perform();
+          }
+
+text_sensor:
+  - platform: template
+    id: pix${n}_supply_state
+    name: "Pixels ${n} supply setting"
+    entity_category: diagnostic

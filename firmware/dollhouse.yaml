@@ -1,4 +1,4 @@
-# Smart Dollhouse lighting controller - carrier board v0.9 (30th Anniversary Edition)
+# Smart Dollhouse lighting controller - carrier board v0.91 (30th Anniversary Edition)
 # Freenove ESP32-S3-WROOM board (N8R8: 8 MB flash, 8 MB octal PSRAM) plugged into the carrier board.
 # Pin map: docs/hardware.md. Behaviour: docs/firmware.md.
 # Wi-Fi is entered on the "Dollhouse Setup" hotspot the first time it starts; no credentials are stored here.
@@ -40,8 +40,10 @@ substitutions:
   vin_sense_ratio: "11.0"       # (100k + 10k) / 10k
   v5_sense_pin: GPIO9           # R8/R9 divider from +5V (the buck module's output, after F2)
   v5_sense_ratio: "3.2"         # (22k + 10k) / 10k
-  # Two pixel strips, each with its own VIN/5V jumper (JP5, JP6) and supply divider. The 5 V budget is shared:
+  # Pixel strips 1 and 2, each with its own VIN/5V jumper (JP5, JP6) and supply divider. The 5 V budget is shared:
   # keep pixel1_budget_5v_ma + pixel2_budget_5v_ma within about 1200 mA (what the LM2596 has spare).
+  # Strips 3 and 4 (optional, below) share strip 1's and 2's supply: strip 1's budget then covers strips 1 and 3
+  # together, strip 2's covers 2 and 4.
   pixel1_pin: GPIO38            # 74AHCT125 buffer 1 -> R23 -> J18
   pixel1_num: "30"
   pixel1_chipset: SK6812        # SK6812 (5 V RGBW), WS2812 (5 V RGB), WS2815 / WS2814 (12 V)
@@ -64,6 +66,23 @@ substitutions:
   pixel2_max_ma: "80"
   pixel2_budget_5v_ma: "600"
   pixel2_budget_vin_ma: "750"
+  # Strip 3 (J19: GPIO39 -> JP3 -> 74AHCT125 buffer 3 -> R25; on strip 1's supply; enable jumper JP8) and
+  # strip 4 (J21: GPIO47 -> JP4 -> buffer 4 -> R26; on strip 2's supply; enable jumper JP7). Each must be made for
+  # its partner's supply voltage. Uncomment pixels3 / pixels4 under packages when one is fitted.
+  pixel3_pin: GPIO39
+  pixel3_num: "30"
+  pixel3_chipset: SK6812
+  pixel3_rgbw: "true"
+  pixel3_order: GRB
+  pixel3_supply: "5V"
+  pixel3_max_ma: "80"
+  pixel4_pin: GPIO47
+  pixel4_num: "30"
+  pixel4_chipset: SK6812
+  pixel4_rgbw: "true"
+  pixel4_order: GRB
+  pixel4_supply: "5V"
+  pixel4_max_ma: "80"
   sw1: GPIO11
   sw2: GPIO12
   sw3: GPIO13
@@ -115,6 +134,13 @@ packages:
     vars: { n: "2", pin: "${pixel2_pin}", num: "${pixel2_num}", chipset: "${pixel2_chipset}", rgbw: "${pixel2_rgbw}", order: "${pixel2_order}",
             sense_pin: "${pixel2_sense_pin}", ratio: "${pixel2_sense_ratio}", supply: "${pixel2_supply}", max_ma: "${pixel2_max_ma}",
             budget_5v: "${pixel2_budget_5v_ma}", budget_vin: "${pixel2_budget_vin_ma}", jumper: JP6 }
+  # Optional pixel strips 3 and 4 (v0.91 board): uncomment the three lines of each strip that is fitted.
+  # pixels3: !include
+  #   file: dollhouse_pixel_strip_shared.yaml
+  #   vars: { n: "3", partner: "1", pin: "${pixel3_pin}", num: "${pixel3_num}", chipset: "${pixel3_chipset}", rgbw: "${pixel3_rgbw}", order: "${pixel3_order}", supply: "${pixel3_supply}", max_ma: "${pixel3_max_ma}", p_num: "${pixel1_num}", p_max_ma: "${pixel1_max_ma}", budget_5v: "${pixel1_budget_5v_ma}", budget_vin: "${pixel1_budget_vin_ma}", en_jumper: JP8, data_jumper: JP3 }
+  # pixels4: !include
+  #   file: dollhouse_pixel_strip_shared.yaml
+  #   vars: { n: "4", partner: "2", pin: "${pixel4_pin}", num: "${pixel4_num}", chipset: "${pixel4_chipset}", rgbw: "${pixel4_rgbw}", order: "${pixel4_order}", supply: "${pixel4_supply}", max_ma: "${pixel4_max_ma}", p_num: "${pixel2_num}", p_max_ma: "${pixel2_max_ma}", budget_5v: "${pixel2_budget_5v_ma}", budget_vin: "${pixel2_budget_vin_ma}", en_jumper: JP7, data_jumper: JP4 }
   light_guard: !include dollhouse_light_guard.yaml
   bank1_sense: !include
     file: dollhouse_bank_sense.yaml
@@ -129,7 +155,10 @@ packages:
   # vin_current: !include dollhouse_vin_current.yaml
 
 script:
-  - id: pixels_off                # used by "All off" (dollhouse_common.yaml)
+  - id: pixels_off                # used by "All off" (dollhouse_common.yaml): every "Pixels n" strip fitted
     then:
-      - light.turn_off: pixels1
-      - light.turn_off: pixels2
+      - lambda: |-
+          for (auto *l : App.get_lights()) {
+            const std::string name = l->get_name().c_str();
+            if (name.rfind("Pixels ", 0) == 0) l->turn_off().perform();
+          }

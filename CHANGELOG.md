@@ -14,6 +14,9 @@
 - Smaller input parts in a tidy row: D2 (SB540) on 12.7 mm leads; the input TVS D3 is a P6KE30A (DO-15, 600 W) instead of a 1.5KE30A
 - Silkscreen names each function's GPIO; supply parts grouped in columns (C2, F2, D1, VIN meter; C3, 5V meter); bank fuses F3, F4 centred above their drivers
 
+### Firmware
+- Firmware for pixel strips 3 and 4 (`dollhouse_pixel_strip_shared.yaml`, optional): each reads its partner's supply and shares its current budget; every strip now uses 48 RMT symbols so all four can run (the S3 default of 192 each left room for only one); "All off" switches off every pixel strip fitted; the web page shows Pixels 3 and 4
+
 ### Documentation
 - Breadboard build guide (`hardware/breadboard/`): parts, layout, power, pin map, light drivers, supply sense dividers, pixel driver and first power-up, with generated wiring diagrams
 - Bill of materials for manufacturing (`hardware/carrier-board/fabrication/carrier_v0.9_bom.csv`), generated from the board file by `make_bom.py`

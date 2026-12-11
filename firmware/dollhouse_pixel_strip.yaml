@@ -1,4 +1,4 @@
-# One addressable pixel strip: its light, per-channel level faders, supply check and current cap.
+# One addressable pixel strip (1 or 2): its light and level faders (dollhouse_pixel_light.yaml), supply check and current cap.
 # Included once per strip by dollhouse.yaml, with these vars:
 #   n            1 or 2                            pin         data pin (through the 74AHCT125)
 #   num          pixel count                       chipset, rgbw, order   the strip type (SK6812, true, GRB)
@@ -8,79 +8,25 @@
 #   jumper       its supply jumper (JP5 or JP6), named in the log
 # The carrier board measures each strip's supply (PIXn+, set by its jumper: VIN or 5V) through a 100k / 10k
 # divider, and sorts it into 5 V, 12 V or 24 V.
-# - The cap scales every channel so the whole strip at full white stays inside its supply's budget.
+# - The cap scales every channel so the whole strip at full white stays inside its supply's budget. If strip 3 or 4
+#   shares this supply (dollhouse_pixel_strip_shared.yaml), the budget covers both strips together.
 # - A supply lower than the strip's `supply` is a warning (the strip will be dim).
 # - A supply higher than the strip's `supply` (a 5 V strip on VIN, a 12 V strip on a 24 V input) is an error:
 #   the strip is switched off and the state says so.
 # Copyright (c) 2026 JRS. GPL-3.0.
 
-light:
-  - platform: esp32_rmt_led_strip
-    id: pixels${n}
-    name: "Pixels ${n}"
-    pin: ${pin}
-    chipset: ${chipset}
-    is_rgbw: ${rgbw}
-    rgb_order: ${order}
-    num_leds: ${num}
-    restore_mode: RESTORE_DEFAULT_OFF
-    on_state:
-      - lambda: |-
-          float lv[4];
-          dh_read_levels(id(pixels${n}), lv);
-          id(px${n}_r).publish_state(lv[0]);
-          id(px${n}_g).publish_state(lv[1]);
-          id(px${n}_b).publish_state(lv[2]);
-          id(px${n}_w).publish_state(lv[3]);
-
-# Per-channel levels (0-100 %), shown as faders on the web page's Accents tab. They follow the light when it is
-# changed elsewhere (Home Assistant) through its on_state.
-number:
-  - platform: template
-    id: px${n}_r
-    name: "Pixels ${n} Red"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels${n}), x, id(px${n}_g).state, id(px${n}_b).state, id(px${n}_w).state);'
-  - platform: template
-    id: px${n}_g
-    name: "Pixels ${n} Green"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, x, id(px${n}_b).state, id(px${n}_w).state);'
-  - platform: template
-    id: px${n}_b
-    name: "Pixels ${n} Blue"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, id(px${n}_g).state, x, id(px${n}_w).state);'
-  - platform: template
-    id: px${n}_w
-    name: "Pixels ${n} White"
-    min_value: 0
-    max_value: 100
-    step: 1
-    unit_of_measurement: "%"
-    optimistic: true
-    set_action:
-      - lambda: 'dh_apply_levels(id(pixels${n}), id(px${n}_r).state, id(px${n}_g).state, id(px${n}_b).state, x);'
+packages:
+  light: !include
+    file: dollhouse_pixel_light.yaml
+    vars: { n: "${n}", pin: "${pin}", num: "${num}", chipset: "${chipset}", rgbw: "${rgbw}", order: "${order}" }
 
 globals:
   - id: pix${n}_cap
     type: float
     initial_value: "1.0"
+  - id: pix${n}_extra_ma           # full-white current of a strip sharing this supply (strip 3 or 4), set at boot
+    type: float
+    initial_value: "0.0"
 
 sensor:
   - platform: adc
@@ -116,7 +62,7 @@ sensor:
             state = std::to_string(got) + "V" + (got < want ? " (strip is " + cfg + ", will be dim)" : "");
             budget = got == 5 ? ${budget_5v} : ${budget_vin};
           }
-          const float cap = std::min(1.0f, budget / (n * max_ma));
+          const float cap = std::min(1.0f, budget / (n * max_ma + id(pix${n}_extra_ma)));   // shared with strip 3 / 4 if fitted
           if (state != id(pix${n}_supply_state).state) {
             if (budget == 0)
               ESP_LOGE("pixels", "Pixel strip ${n} gets %d V but is a %s strip: unplug it and check ${jumper}", got, cfg.c_str());
